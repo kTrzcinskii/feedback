@@ -1,7 +1,3 @@
-## Headless check of the physical parry gym (FB209, ruleset §2.5.B): the pit is wider than a
-## normal jump, an un-parried lunge deals damage without killing, and parrying the lunge and
-## jumping carries the player across. The impulse is horizontal only, so the jump is required.
-## Run: godot --headless --path . --import && godot --headless --path . -s res://tests/physical_parry_test.gd
 extends SceneTree
 
 const GYM := preload("res://scenes/levels/physical_parry_gym.tscn")
@@ -41,7 +37,6 @@ func _run() -> void:
 	_check(dummy.get_attack_category() == &"physical", "gym: the lunge is a physical attack")
 	_check(gap > 0.0, "gym: a pit of %.0f px (%.1f CH) separates the floors" % [gap, gap / ch])
 
-	# §3.2: the ordinary jump range derived from the tunables must stay below the pit width
 	var jump_range: float = 2.0 * player.jump_velocity_ch / player.gravity_ch * player.ground_movement_speed_ch * ch
 	_check(jump_range < gap, "design: normal jump range %.0f px (%.1f CH) < pit %.0f px (%.1f CH)"
 			% [jump_range, jump_range / ch, gap, gap / ch])
@@ -57,11 +52,7 @@ func _run() -> void:
 	quit(1 if failures else 0)
 
 
-## Best-case ordinary running jumps from the lip of the pit must not reach the far ledge:
-## one from a step before the edge and one from the last tick the player is still grounded.
 func _check_normal_jump_fails(left_edge: float, right_edge: float) -> void:
-	# Count the running ticks the player stays grounded (the settle after a reset drifts by
-	# ~1e-5 px, so the takeoff is keyed on the tick count rather than a recorded position).
 	await _reset()
 	var grounded_ticks := 0
 	for i in 300:
@@ -101,7 +92,6 @@ func _attempt_running_jump(should_jump: Callable, takeoff: String, right_edge: f
 			% [takeoff, takeoff_x, max_x, right_edge, deaths > deaths_before])
 
 
-## Contact with the un-parried lunge costs 1 HP and grants invulnerability (§3.6).
 func _check_unparried_lunge() -> void:
 	await _reset()
 	var phases: Array = [_phase_name()]
@@ -118,7 +108,6 @@ func _check_unparried_lunge() -> void:
 	_check(player.is_invulnerable(), "hit: grants temporary invulnerability")
 
 
-## Parry the lunge, then jump: the impulse carries the player over the pit.
 func _check_parry_crosses(jump_delay: int, label: String, right_edge: float) -> void:
 	await _reset()
 	var ch: float = player.character_height
@@ -147,8 +136,6 @@ func _check_parry_crosses(jump_delay: int, label: String, right_edge: float) -> 
 	_check(landed, "%s: lands on the far ledge (x = %.0f, HP %d/%d)" % [label, player.global_position.x, player.hp, player.max_hp])
 
 
-## The physical impulse is horizontal only: without the jump the player slides into the pit.
-## On the ground the slide bleeds off through friction instead of keeping its speed.
 func _check_parry_needs_jump(right_edge: float) -> void:
 	await _reset()
 	var parries_before: int = parries.size()
@@ -169,8 +156,6 @@ func _check_parry_needs_jump(right_edge: float) -> void:
 			break
 	_check(parries.size() == parries_before + 1 and not landed and deaths > deaths_before,
 			"parry only: momentum alone drops into the pit (max x %.0f), so the jump is required" % max_x)
-	# Samples before the lunge lands are 0, so compare the peak with the last grounded speed:
-	# without friction the slide would still run at its launch speed when it reaches the edge.
 	var peak_vx: float = grounded_vx.max() if not grounded_vx.is_empty() else 0.0
 	var last_vx: float = grounded_vx[grounded_vx.size() - 1] if not grounded_vx.is_empty() else 0.0
 	_check(grounded_vx.size() >= 2 and last_vx < peak_vx, "parry only: the grounded slide decelerates (%.0f -> %.0f px/s over %d grounded ticks)"
@@ -187,8 +172,6 @@ func _check_reset() -> void:
 			"reset: player restored at %s with full HP" % player.global_position)
 
 
-## Waits for the lunge to approach, then parries towards the dummy (left) for a single tick.
-## jump_delay >= 0 presses jump that many ticks after the parry tick (0 = same tick); -1 never jumps.
 func _parry_when_lunging(jump_delay: int) -> void:
 	for i in 600:
 		if dummy.phase == StrikeDummy.Phase.STRIKE and player.global_position.x - dummy.global_position.x <= 150.0:
