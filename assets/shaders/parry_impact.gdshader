@@ -15,9 +15,15 @@ uniform float impact_progress : hint_range(0.0, 1.0) = 1.0;
 /// Intensity of the parry effect, 0..1. 0 disables it.
 uniform float impact_strength : hint_range(0.0, 1.0) = 0.0;
 /// Chromatic aberration at the peak, in pixels.
-uniform float aberration_px : hint_range(0.0, 40.0) = 5.0;
+uniform float aberration_px : hint_range(0.0, 40.0) = 2.5;
 /// Half-width of the shockwave ring, in screen heights.
-uniform float ring_width : hint_range(0.0, 0.5) = 0.035;
+uniform float ring_width : hint_range(0.0, 0.5) = 0.025;
+/// Brightness of the shockwave ring, 0..1.
+uniform float ring_intensity : hint_range(0.0, 1.0) = 0.45;
+/// Strength of the flash right after the hit, 0..1.
+uniform float flash_strength : hint_range(0.0, 1.0) = 0.45;
+/// Strength of the vignette pulse that pulls the eye to the impact, 0..1.
+uniform float vignette_strength : hint_range(0.0, 1.0) = 0.18;
 /// Colour of the shockwave and the flash.
 uniform vec4 impact_color : source_color = vec4(0.80, 0.74, 1.0, 1.0);
 /// Colour of the damage tint; alpha is the tint's peak opacity at the edges.
@@ -53,13 +59,13 @@ void fragment() {
 	// Shockwave ring expanding from the impact, thinning out as it goes.
 	float radius = mix(0.06, 1.0, impact_progress);
 	float ring = 1.0 - smoothstep(0.0, ring_width, abs(dist - radius));
-	color += impact_color.rgb * ring * active * 0.9;
+	color += impact_color.rgb * ring * active * ring_intensity;
 
 	// Flash right after the hit, brightest at the impact point.
-	color = mix(color, impact_color.rgb, active * fade * (0.10 + 0.55 * near_impact));
+	color = mix(color, impact_color.rgb, active * fade * (0.10 + 0.55 * near_impact) * flash_strength);
 
 	// Vignette pulse pulls the eye to the impact for the first moments only.
-	color *= 1.0 - smoothstep(0.45, 1.1, dist) * active * fade * 0.35;
+	color *= 1.0 - smoothstep(0.45, 1.1, dist) * active * fade * vignette_strength;
 
 	// --- Damage: a tint that grows in from the screen edges ---
 	vec2 aspect = vec2(screen_px.x / screen_px.y, 1.0);

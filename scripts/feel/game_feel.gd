@@ -14,7 +14,7 @@ extends Node
 
 @export_group("Parry Impact")
 ## Trauma added by parrying an attack (projectile or physical)
-@export var attack_parry_shake: float = 0.55
+@export var attack_parry_shake: float = 0.45
 ## Trauma added by parrying a surface; lighter so bounce chains stay fluid
 @export var surface_parry_shake: float = 0.3
 
