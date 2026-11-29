@@ -52,7 +52,7 @@ enum ParryState {
 @export var gravity_ch: float = 22.0
 ## Airborne horizontal control acceleration (in CH/s²)
 @export var air_control_acceleration_ch: float = 18.0
-## Deceleration of parry momentum while on the ground (in CH/s²); in the air it is kept (Section 3.4)
+## Parry momentum drag while on the ground (CH/s²); kept in the air
 @export var ground_momentum_drag_ch: float = 30.0
 
 @export_group("Health & Collision")
@@ -349,8 +349,6 @@ func _update_movement_and_gravity(delta: float, input_x: float, jump_just_presse
 		# ordinary horizontal movement
 		velocity.x = move_sign * max_ground_movement_speed
 	elif grounded and has_parry_momentum:
-		# Parry momentum on the ground bleeds off through friction (it is kept in the air),
-		# towards a stop, or towards ordinary running speed when a direction is held.
 		var target_vx: float = move_sign * max_ground_movement_speed if has_h_input else 0.0
 		var drag: float = ground_momentum_drag_ch * character_height
 		if has_h_input:
@@ -360,7 +358,7 @@ func _update_movement_and_gravity(delta: float, input_x: float, jump_just_presse
 			velocity.x = target_vx
 			has_parry_momentum = false
 	else:
-		# Airborne (or the takeoff tick): air control adjusts parry momentum but never discards it
+		# Airborne movement or parry-generated momentum preservation & adjustment
 		if has_h_input:
 			var target_vx: float = move_sign * max_ground_movement_speed
 			if signf(velocity.x) == move_sign and absf(velocity.x) > max_ground_movement_speed:
@@ -598,9 +596,6 @@ func apply_parry_impulse(delta_v: Vector2) -> void:
 ## Environmental surface parry reflection & impulse
 ## v_reflected = v - (1 + e) * dot(v, n) * n if dot(v, n) < 0, else v
 ## v_new = v_reflected + J * (-parry_direction)
-## The player pushes off the surface the way they parried into it: a straight parry launches along
-## the surface normal, a down-left parry launches up-right, regardless of whether the surface hit
-## was the floor or a wall.
 func apply_surface_parry_bounce(
 		surface_normal: Vector2,
 		restitution: float=-1.0,

@@ -1,15 +1,9 @@
-## Headless check of parry momentum on the ground and of diagonal surface launches (§3.1, §3.4, §3.5).
-## A parry impulse that does not lift the player off the floor slides with friction instead of
-## forever; jumping during the slide keeps the momentum. A surface parry launches the player the
-## opposite way to the parry direction, so a down-left parry launches up-right.
-## Run: godot --headless --path . --import && godot --headless --path . -s res://tests/parry_momentum_test.gd
 extends SceneTree
 
 const ROOM := preload("res://scenes/levels/collision_test_room.tscn")
 
 var player: PlayerCharacter
 var failures: int = 0
-## [category, resulting velocity] per successful parry, in order
 var outcomes: Array = []
 
 
@@ -26,8 +20,7 @@ func _run() -> void:
 		outcomes.append([category, v]))
 	var ch := player.character_height
 
-	# --- Ground friction: a wall parry while standing slides to a stop ---
-	await _settle(Vector2(24.0, 8.0))  # against the left wall
+	await _settle(Vector2(24.0, 8.0))
 	await _parry(Vector2.LEFT)
 	_check(_last_category() == &"surface", "wall parry: succeeds against the wall (%s)" % [_last_category()])
 	var launch_vx := player.velocity.x
@@ -40,7 +33,6 @@ func _run() -> void:
 	_check(not player.has_parry_momentum and player.velocity.x == 0.0 and player.is_on_floor(),
 			"slide: momentum is cleared once the slide ends")
 
-	# Holding the away direction settles into an ordinary run at ordinary speed.
 	await _settle(Vector2(24.0, 8.0))
 	await _parry(Vector2.LEFT)
 	var run := await _measure_slide(Vector2.RIGHT)
@@ -49,7 +41,6 @@ func _run() -> void:
 			"slide: holding the same direction settles into an ordinary run (%.0f px/s after %d ticks, %.1f CH)"
 			% [player.velocity.x, run["ticks"], run["distance"] / ch])
 
-	# Holding the opposite direction brakes faster than friction alone.
 	await _settle(Vector2(24.0, 8.0))
 	await _parry(Vector2.LEFT)
 	var brake := await _measure_slide(Vector2.LEFT)
@@ -57,8 +48,6 @@ func _run() -> void:
 			"slide: pushing against the momentum stops it sooner (zero after %d ticks vs %d with no input)"
 			% [brake["zero_ticks"], slide["zero_ticks"]])
 
-	# Jumping during the slide keeps the momentum in the air. (From the right wall: the flight
-	# path there is clear, unlike the left side which passes under the low ceiling.)
 	await _settle(Vector2(1918.0, 8.0))
 	await _parry(Vector2.RIGHT)
 	_check(_last_category() == &"surface" and player.velocity.x < 0.0, "wall parry: the right wall launches the player left")
@@ -83,17 +72,15 @@ func _run() -> void:
 	await _hold(Vector2.ZERO, 2)
 	_check(not player.has_parry_momentum and player.velocity.x == 0.0, "jump: landing clears the momentum")
 
-	# A horizontal physical attack parry received on the ground slides the same way.
 	await _settle(Vector2(120.0, 8.0))
 	player.apply_parry_impulse(Vector2(12.0 * ch, 0.0))
 	var lunge := await _measure_slide(Vector2.ZERO)
 	_check(lunge["stopped"] and lunge["ticks"] <= 60 and lunge["distance"] < 4.0 * ch,
 			"physical: a grounded 12 CH/s impulse slides to a stop (%d ticks, %.1f CH)" % [lunge["ticks"], lunge["distance"] / ch])
 
-	# --- Diagonal launch: the impulse mirrors the parry direction, not the surface normal ---
 	var up_right := Vector2(1.0, -1.0).normalized()
 	var before: int = outcomes.size()
-	await _settle(Vector2(120.0, 8.0))  # open floor
+	await _settle(Vector2(120.0, 8.0))
 	await _parry(Vector2(-1.0, 1.0).normalized())
 	_check(outcomes.size() == before + 1 and _last_category() == &"surface",
 			"diagonal: a down-left parry hits the floor (%s)" % [_last_category()])
@@ -104,13 +91,12 @@ func _run() -> void:
 	await _until_grounded()
 
 	before = outcomes.size()
-	await _settle(Vector2(24.0, 8.0))  # against the left wall
+	await _settle(Vector2(24.0, 8.0))
 	await _parry(Vector2(-1.0, 1.0).normalized())
 	_check(outcomes.size() == before + 1 and _last_velocity().normalized().dot(up_right) > 0.999,
 			"diagonal: a down-left parry next to a wall launches up-right too (%s)" % [_last_velocity()])
 	await _until_grounded()
 
-	# Straight parries still launch along the surface normal.
 	before = outcomes.size()
 	await _settle(Vector2(24.0, 8.0))
 	await _parry(Vector2.LEFT)
@@ -135,8 +121,6 @@ func _last_velocity() -> Vector2:
 	return outcomes[outcomes.size() - 1][1] if not outcomes.is_empty() else Vector2.ZERO
 
 
-## Holds move_dir from just after an impulse until the parry momentum is gone, or for 90 ticks.
-## zero_ticks is the tick the horizontal speed first reaches zero (0 if it never does).
 func _measure_slide(move_dir: Vector2) -> Dictionary:
 	var start_x := player.global_position.x
 	var start_sign: float = signf(player.velocity.x)
@@ -150,7 +134,6 @@ func _measure_slide(move_dir: Vector2) -> Dictionary:
 		if absf(player.velocity.x) > last_vx + 1e-6:
 			monotonic = false
 		last_vx = absf(player.velocity.x)
-		# Crossing zero counts (move_toward can step straight past it).
 		if zero_ticks == 0 and (last_vx <= 1e-6 or signf(player.velocity.x) != start_sign):
 			zero_ticks = ticks
 		if not player.has_parry_momentum:
@@ -159,8 +142,6 @@ func _measure_slide(move_dir: Vector2) -> Dictionary:
 			"distance": absf(player.global_position.x - start_x), "monotonic": monotonic}
 
 
-## Presses parry in p_dir for the player to process (physics_frame is emitted before
-## _physics_process, so two frames guarantee one processed tick).
 func _parry(p_dir: Vector2) -> void:
 	player.sim_parry_dir = p_dir
 	player.sim_parry_pressed = true
