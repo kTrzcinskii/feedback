@@ -136,11 +136,10 @@ func _physics_process(delta: float) -> void:
 		if player != null:
 			player.reset_cooldown_on_surface_parry = not player.reset_cooldown_on_surface_parry
 
-	# Bottomless pits, out of bounds etc. death (y grows down)
+	# Bottomless pits, out of bounds etc. death (y grows down). The reset follows after the
+	# regular death delay so the death feedback is not cut short.
 	if player != null and not _reset_pending and player.global_position.y > fall_limit_y:
 		player.instant_kill(self)
-		reset_room()
-		return
 
 	if _reset_pending:
 		_reset_timer -= delta
@@ -158,6 +157,8 @@ func _physics_process(delta: float) -> void:
 func reset_room() -> void:
 	_reset_pending = false
 	_reset_timer = 0.0
+	_pip_flash_timer = 0.0
+	_pip_flash_index = -1
 
 	for proj in get_tree().get_nodes_in_group("projectiles"):
 		if is_instance_valid(proj):

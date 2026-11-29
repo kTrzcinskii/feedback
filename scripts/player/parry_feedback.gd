@@ -38,7 +38,8 @@ func _draw() -> void:
 	if _flash_timer <= 0.0:
 		return
 	var alpha: float = _flash_timer / _flash_total
-	draw_arc(_get_body_center(), _FLASH_RADIUS, 0.0, TAU, 48,
+	# This node sits at the parry origin (the body centre), see PlayerCharacter._set_parry_hitbox_enabled
+	draw_arc(Vector2.ZERO, _FLASH_RADIUS, 0.0, TAU, 48,
 			Color(_flash_color, _flash_color.a * alpha), _flash_width)
 
 
@@ -57,13 +58,6 @@ func clear_outcomes() -> void:
 	_death_sound.stop()
 	_flash_timer = 0.0
 	queue_redraw()
-
-
-func _get_body_center() -> Vector2:
-	var player := get_parent() as PlayerCharacter
-	if player != null:
-		return -player.parry_origin_offset
-	return Vector2(0.0, 32.0)
 
 
 func _flash(color: Color, duration: float, width: float) -> void:
