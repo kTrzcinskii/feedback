@@ -34,9 +34,7 @@ func get_ring_display() -> Dictionary:
 	if _player.is_parry_active():
 		return {"state": STATE_ACTIVE, "progress": 0.0}
 	if _player.is_parry_on_cooldown():
-		var total: float = maxf(1e-6, _player.parry_cooldown)
-		var charged: float = clampf(1.0 - _player.parry_timer / total, 0.0, 1.0)
-		return {"state": STATE_COOLDOWN, "progress": charged}
+		return {"state": STATE_COOLDOWN, "progress": _player.get_cooldown_progress()}
 	return {"state": STATE_READY, "progress": 1.0}
 
 

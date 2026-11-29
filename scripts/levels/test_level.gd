@@ -122,7 +122,7 @@ func _setup_hud() -> void:
 	layout.add_child(controls)
 	controls.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	controls.position += Vector2(28, -40)
-	controls.text = "A / D  or  ← / →   MOVE / AIM       SPACE   JUMP       E / J / SHIFT   PARRY       R   RESET       T   SURFACE CD"
+	controls.text = "A / D  or  ← / →   MOVE / AIM       SPACE   JUMP       E / J / SHIFT   PARRY       R   RESET"
 	controls.add_theme_font_size_override("font_size", 12)
 	controls.add_theme_color_override("font_color", Color("a0afbc"))
 
@@ -131,10 +131,6 @@ func _physics_process(delta: float) -> void:
 	if InputMap.has_action("Restart") and Input.is_action_just_pressed("Restart"):
 		reset_room()
 		return
-
-	if InputMap.has_action("ToggleCooldownReset") and Input.is_action_just_pressed("ToggleCooldownReset"):
-		if player != null:
-			player.reset_cooldown_on_surface_parry = not player.reset_cooldown_on_surface_parry
 
 	# Bottomless pits, out of bounds etc. death (y grows down). The reset follows after the
 	# regular death delay so the death feedback is not cut short.
@@ -274,9 +270,7 @@ func _update_hud() -> void:
 			_format_dir(player.get_aim_direction_preview()), _format_dir(player.parry_direction),
 		],
 		"RANGE %.1f CH  ±%.1f°" % [player.parry_hitbox_range_ch, player.parry_angular_coverage_deg],
-		"CD RESET: ATTACK %s / SURFACE %s" % [
-			str(player.reset_cooldown_on_attack_parry), str(player.reset_cooldown_on_surface_parry),
-		],
+		"CD  SUCCESS %.2fs  /  MISS %.2fs" % [player.parry_success_cooldown, player.parry_cooldown],
 	])
 
 

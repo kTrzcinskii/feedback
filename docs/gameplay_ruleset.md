@@ -77,22 +77,24 @@ The parry has two distinct time intervals:
 
 **Cooldown:** The period after the active window during which another parry cannot be initiated.
 
+The length of the cooldown depends on the outcome of the parry:
+
+- **Successful parry** (an attack or surface was parried during the active window): a short cooldown. Consecutive attacks can be parried with only a brief pause, and surface-parry chains (wall and ceiling bounces) stay fluid.
+- **Missed parry** (the active window ended without a success): the full cooldown, which is noticeably longer, so spamming the parry button is punished.
+
 Initial parameters:
 
 | Parameter | Proposed value |
 | --- | ---: |
 | Active duration | 0.20 s |
-| Cooldown | 0.20 s |
-| Total time between activations | 0.40 s |
+| Cooldown after a successful parry | 0.10 s |
+| Cooldown after a missed parry | 0.35 s |
+| Total time between activations (success) | 0.30 s |
+| Total time between activations (miss) | 0.55 s |
 
 The active window begins immediately upon button activation. There is no startup animation that delays the hitbox.
 
-The cooldown starts when the active window ends.
-
-A successful parry against an enemy attack resets the parry cooldown, allowing the player to initiate another parry immediately after the current active window ends.
-This allows consecutive enemy attacks to be parried without requiring the player to wait for the original cooldown to expire.
-
-A successful environmental surface parry does not reset the cooldown. TODO: change after gameplay tests
+The cooldown starts when the active window ends. Its length is decided at that moment: a success anywhere in the window earns the short cooldown.
 
 ### 2.5. Successful parry resolution
 
@@ -308,7 +310,8 @@ The following table collects the parameters that should be exposed for testing a
 | Parameter | Initial value | Unit |
 | --- | ---: | --- |
 | Parry active duration | 0.20 | s |
-| Parry cooldown | 0.20 | s |
+| Parry cooldown after a successful parry | 0.10 | s |
+| Parry cooldown after a missed parry | 0.35 | s |
 | Parry hitbox range | 1.0 | CH |
 | Parry angular coverage | ±22.5 | degrees |
 | Ground movement speed | TBD | CH/s |

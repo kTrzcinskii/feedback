@@ -23,18 +23,16 @@ enum ParryState {
 @export_group("Parry Parameters")
 ## Active window duration in seconds
 @export var parry_active_duration: float = 0.20
-## Cooldown duration in seconds after active window ends
-@export var parry_cooldown: float = 0.20
+## Cooldown duration in seconds after a missed parry (the window ended without a success)
+@export var parry_cooldown: float = 0.35
+## Cooldown duration in seconds after a successful parry, attack or surface (Section 2.4)
+@export var parry_success_cooldown: float = 0.10
 ## Seconds after the active parry ends during which a projectile hit can trigger the failure cue
 @export var parry_failure_cue_grace_duration: float = 0.4
 ## Hitbox range in Character Heights
 @export var parry_hitbox_range_ch: float = 1.0
 ## Angular coverage in degrees from the locked direction
 @export var parry_angular_coverage_deg: float = 22.5
-## Successful parry against an attack resets the cooldown
-@export var reset_cooldown_on_attack_parry: bool = true
-## A successful environmental surface parry does not reset the cooldown
-@export var reset_cooldown_on_surface_parry: bool = false
 ## Impulse magnitude granted by parrying a physical attack, in CH/s (Section 2.5.B & Section 4).
 @export var physical_attack_impulse_ch: float = 10.0
 ## Default impulse magnitude 'J' granted by parrying a solid environmental surface, in CH/s (Section 3.5 & Section 4).
@@ -76,7 +74,7 @@ var visual_motion: String = ""
 var _parry_requires_release: bool = false
 var _parry_failure_cue_grace_remaining: float = 0.0
 var _parry_succeeded_in_current_window: bool = false
-var _cooldown_reset_earned_in_current_window: bool = false
+var _cooldown_total: float = 0.0
 var _surface_parried_in_current_window: bool = false
 var _parried_targets_in_current_window: Array[int] = []
 var _parried_targets_this_tick: Array[int] = []
@@ -221,6 +219,13 @@ func is_parry_active() -> bool:
 
 func is_parry_on_cooldown() -> bool:
 	return parry_state == ParryState.COOLDOWN
+
+
+## Progress through the cooldown currently running, 0.0 to 1.0; 1.0 when not cooling down.
+func get_cooldown_progress() -> float:
+	if parry_state != ParryState.COOLDOWN or _cooldown_total <= 1e-6:
+		return 1.0
+	return clampf(1.0 - parry_timer / _cooldown_total, 0.0, 1.0)
 
 
 func get_parry_state_name() -> String:
@@ -416,7 +421,6 @@ func _start_parry(dir_input: Vector2) -> void:
 	parry_timer = parry_active_duration
 	_parry_requires_release = true
 	_parry_succeeded_in_current_window = false
-	_cooldown_reset_earned_in_current_window = false
 	_surface_parried_in_current_window = false
 	_parried_targets_in_current_window.clear()
 
@@ -437,18 +441,19 @@ func _end_active_parry_window(overflow: float=0.0) -> void:
 	_parry_failure_cue_grace_remaining = maxf(0.0, parry_failure_cue_grace_duration - overflow)
 	_set_parry_hitbox_enabled(false)
 	parry_window_ended.emit(was_successful)
+	_start_cooldown(parry_success_cooldown if was_successful else parry_cooldown, overflow)
 
-	if _cooldown_reset_earned_in_current_window or parry_cooldown <= 1e-6:
-		parry_state = ParryState.IDLE
+
+## A successful parry is followed by the short cooldown, a missed one by the full cooldown.
+func _start_cooldown(duration: float, overflow: float=0.0) -> void:
+	_cooldown_total = maxf(0.0, duration)
+	parry_timer = maxf(0.0, _cooldown_total - overflow)
+	if parry_timer <= 1e-6:
 		parry_timer = 0.0
+		parry_state = ParryState.IDLE
 		parry_cooldown_ended.emit()
 	else:
 		parry_state = ParryState.COOLDOWN
-		parry_timer = maxf(0.0, parry_cooldown - overflow)
-		if parry_timer <= 1e-6:
-			parry_timer = 0.0
-			parry_state = ParryState.IDLE
-			parry_cooldown_ended.emit()
 
 
 ## Same-tick parry and death priority
@@ -619,13 +624,6 @@ func apply_surface_parry_bounce(
 
 func _on_parry_success(target: Object, category: StringName, _fx_global_pos: Vector2) -> void:
 	_parry_succeeded_in_current_window = true
-	if category == &"surface":
-		if reset_cooldown_on_surface_parry:
-			_cooldown_reset_earned_in_current_window = true
-	else:
-		if reset_cooldown_on_attack_parry:
-			_cooldown_reset_earned_in_current_window = true
-
 	parry_succeeded.emit(target, category, parry_direction, velocity)
 
 
@@ -793,7 +791,7 @@ func reset_player_state(spawn_global_position: Vector2) -> void:
 	has_parry_momentum = false
 	_parry_requires_release = false
 	_parry_succeeded_in_current_window = false
-	_cooldown_reset_earned_in_current_window = false
+	_cooldown_total = 0.0
 	_surface_parried_in_current_window = false
 	_parried_targets_in_current_window.clear()
 	_parried_targets_this_tick.clear()

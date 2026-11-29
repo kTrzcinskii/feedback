@@ -72,61 +72,61 @@ func _check_damage_cues() -> void:
 	await _free(player)
 
 
-## §2.4: the ring reads the state machine, so the cycle it displays is checked tick by tick.
+## §2.4: a successful parry (attack or surface) gets the short cooldown, a missed one the full cooldown.
 func _check_parry_cycle() -> void:
 	var player := _spawn_player()
 	await _ticks(2)
 	_check(player.parry_state == PlayerCharacter.ParryState.IDLE and not player.is_parry_active()
 			and not player.is_parry_on_cooldown(), "ready: starts idle")
+	_check(player.parry_cooldown > player.parry_success_cooldown, "design: a miss cools down longer than a success (%.2f s > %.2f s)"
+			% [player.parry_cooldown, player.parry_success_cooldown])
+	var expected_active: int = _ticks_for(player.parry_active_duration)
+	var expected_miss: int = _ticks_for(player.parry_cooldown)
+	var expected_success: int = _ticks_for(player.parry_success_cooldown)
 
-	player.sim_parry_pressed = true
-	await _ticks(1)
-	player.sim_parry_pressed = false
-	var counts := {PlayerCharacter.ParryState.IDLE: 0, PlayerCharacter.ParryState.ACTIVE: 0,
-			PlayerCharacter.ParryState.COOLDOWN: 0}
-	var progress: Array[float] = []
-	for i in 40:
-		counts[player.parry_state] += 1
-		if player.is_parry_on_cooldown():
-			progress.append(clampf(1.0 - player.parry_timer / player.parry_cooldown, 0.0, 1.0))
-		await physics_frame
-	var active_ticks: int = counts[PlayerCharacter.ParryState.ACTIVE]
-	var cooldown_ticks: int = counts[PlayerCharacter.ParryState.COOLDOWN]
-	_check(active_ticks >= 11 and active_ticks <= 13, "cycle: active for %d ticks (~%.2f s)" % [active_ticks, player.parry_active_duration])
-	_check(cooldown_ticks >= 11 and cooldown_ticks <= 13, "cycle: cooldown for %d ticks (~%.2f s)" % [cooldown_ticks, player.parry_cooldown])
-	_check(player.parry_state == PlayerCharacter.ParryState.IDLE, "cycle: back to ready afterwards")
-	var climbs: bool = progress.size() == cooldown_ticks and progress[0] < 0.2 and progress[progress.size() - 1] > 0.85
-	for i in range(1, progress.size()):
-		if progress[i] < progress[i - 1]:
-			climbs = false
-	_check(climbs, "cooldown: progress climbs from %.2f to %.2f across %d ticks" % [progress[0], progress[progress.size() - 1], progress.size()])
+	# Missed parry: nothing is in range, so the window ends without a success.
+	var miss := await _measure_parry_cycle(player)
+	_check(absi(miss["active"] - expected_active) <= 1, "miss: active for %d ticks (~%.2f s)" % [miss["active"], player.parry_active_duration])
+	_check(absi(miss["cooldown"] - expected_miss) <= 1, "miss: cooldown for %d ticks (~%.2f s)" % [miss["cooldown"], player.parry_cooldown])
+	_check(miss["ready"], "miss: ready again afterwards")
+	_check(_climbs(miss["progress"]), "miss: cooldown progress climbs from %.2f to %.2f across %d ticks"
+			% [miss["progress"][0], miss["progress"][miss["progress"].size() - 1], miss["progress"].size()])
 
 	# Holding the button never re-parries; the parry is ready again while the button is still held.
 	player.reset_player_state(Vector2.ZERO)
 	player.sim_parry_pressed = true
-	await _ticks(40)
+	await _ticks(expected_active + expected_miss + 6)
 	_check(player.parry_state == PlayerCharacter.ParryState.IDLE, "hold: no automatic re-parry, ready again while held")
 	player.sim_parry_pressed = false
 
-	# A successful attack parry resets the cooldown: active, then straight back to ready.
+	# Successful attack parry: the short cooldown replaces the old instant reset.
 	player.reset_player_state(Vector2.ZERO)
-	var saw := {PlayerCharacter.ParryState.ACTIVE: false, PlayerCharacter.ParryState.COOLDOWN: false}
-	player.sim_parry_pressed = true
-	var projectile := ParryableProjectile.new()
-	projectile.position = player.get_parry_origin_global() + Vector2(30.0, 0.0)
-	projectile.direction = Vector2.LEFT
-	projectile.die_on_world_contact = false
-	root.add_child(projectile)
-	await _ticks(1)
-	player.sim_parry_pressed = false
-	for i in 30:
-		await physics_frame
-		saw[player.parry_state] = true
-	_check(saw[PlayerCharacter.ParryState.ACTIVE] and not saw[PlayerCharacter.ParryState.COOLDOWN]
-			and player.parry_state == PlayerCharacter.ParryState.IDLE,
-			"attack parry: the cooldown reset skips the cooldown entirely")
+	var projectile := _projectile_at(player)
+	var attack := await _measure_parry_cycle(player, func() -> void: root.add_child(projectile))
+	_check(projectile.is_reflected, "attack parry: the projectile is reflected")
+	_check(absi(attack["cooldown"] - expected_success) <= 1, "attack parry: success cooldown for %d ticks (~%.2f s), shorter than a miss"
+			% [attack["cooldown"], player.parry_success_cooldown])
+	_check(attack["ready"], "attack parry: ready again afterwards")
 	projectile.queue_free()
 	await _free(player)
+
+	# Successful surface parry (the room's left wall) gets the same short cooldown.
+	var level := ROOM.instantiate() as TestLevel
+	root.add_child(level)
+	var wall_player := level.get_node("CharacterBody2D") as PlayerCharacter
+	wall_player.use_simulated_input = true
+	wall_player.reset_player_state(Vector2(24.0, 8.0))
+	await _ticks(3)
+	var categories: Array = []
+	wall_player.parry_succeeded.connect(func(_t: Object, category: StringName, _d: Vector2, _v: Vector2) -> void: categories.append(category))
+	wall_player.sim_parry_dir = Vector2.LEFT
+	var surface := await _measure_parry_cycle(wall_player)
+	wall_player.sim_parry_dir = Vector2.INF
+	_check(categories == [&"surface"], "surface parry: parrying the wall succeeds (%s)" % [categories])
+	_check(absi(surface["cooldown"] - expected_success) <= 1, "surface parry: success cooldown for %d ticks (~%.2f s), same as an attack parry"
+			% [surface["cooldown"], wall_player.parry_success_cooldown])
+	level.queue_free()
+	await process_frame
 
 
 ## The ring decides what to show straight from the player's state (ParryReadinessIndicator.get_ring_display).
@@ -140,24 +140,56 @@ func _check_ring() -> void:
 		return
 	_check(ring.get_ring_display().get("state") == ParryReadinessIndicator.STATE_READY, "ring: ready at the start")
 
+	# Missed parry: the ring follows the long cooldown.
 	player.sim_parry_pressed = true
 	await _ticks(1)
 	player.sim_parry_pressed = false
 	_check(ring.get_ring_display().get("state") == ParryReadinessIndicator.STATE_ACTIVE,
 			"ring: active while the parry window is open")
+	var miss := await _track_ring(player, ring, player.parry_cooldown)
+	_check(miss["saw_cooldown"] and miss["matched"], "ring: every tick of a missed parry shows the state the player is actually in")
+	_check(miss["advanced"] and miss["last_progress"] > 0.85, "ring: miss progress follows the parry timer (%.2f -> %.2f)"
+			% [miss["first_progress"], miss["last_progress"]])
+	_check(ring.get_ring_display().get("state") == ParryReadinessIndicator.STATE_READY, "ring: ready again after the miss cooldown")
 
+	# Successful parry: the same cooldown ring over the short duration.
+	player.reset_player_state(Vector2.ZERO)
+	var projectile := _projectile_at(player)
+	root.add_child(projectile)
+	player.sim_parry_pressed = true
+	await _ticks(1)
+	player.sim_parry_pressed = false
+	_check(projectile.is_reflected and ring.get_ring_display().get("state") == ParryReadinessIndicator.STATE_ACTIVE,
+			"ring: active while a successful parry's window is still open")
+	var success := await _track_ring(player, ring, player.parry_success_cooldown)
+	_check(success["saw_cooldown"] and success["matched"], "ring: every tick of a successful parry shows the state the player is actually in")
+	_check(success["cooldown_ticks"] < miss["cooldown_ticks"], "ring: the success cooldown is shorter than the miss cooldown (%d < %d ticks)"
+			% [success["cooldown_ticks"], miss["cooldown_ticks"]])
+	_check(ring.get_ring_display().get("state") == ParryReadinessIndicator.STATE_READY, "ring: ready again after the success cooldown")
+	projectile.queue_free()
+
+	player.take_damage(player.max_hp, null, true)
+	_check(player.is_dead and ring.get_ring_display().is_empty(), "ring: nothing to show while dead")
+	await _free(player)
+
+
+## Samples the ring every tick until the parry is ready again, comparing it with the player's
+## state and with the progress computed from the cooldown duration this cycle should have.
+func _track_ring(player: PlayerCharacter, ring: ParryReadinessIndicator, cooldown_duration: float) -> Dictionary:
 	var saw_cooldown := false
+	var cooldown_ticks := 0
 	var first_progress := -1.0
 	var last_progress := -1.0
 	var advanced := false
 	var matched := true
-	for i in 30:
+	for i in _ticks_for(player.parry_active_duration + cooldown_duration) + 6:
 		await physics_frame
 		var display := ring.get_ring_display()
 		if player.is_parry_on_cooldown():
 			saw_cooldown = true
+			cooldown_ticks += 1
 			var progress: float = display.get("progress", -1.0)
-			var expected: float = clampf(1.0 - player.parry_timer / player.parry_cooldown, 0.0, 1.0)
+			var expected: float = clampf(1.0 - player.parry_timer / cooldown_duration, 0.0, 1.0)
 			if display.get("state") != ParryReadinessIndicator.STATE_COOLDOWN or absf(progress - expected) > 1e-6:
 				matched = false
 			if first_progress < 0.0:
@@ -168,15 +200,13 @@ func _check_ring() -> void:
 		elif player.is_parry_active():
 			if display.get("state") != ParryReadinessIndicator.STATE_ACTIVE:
 				matched = false
-		elif display.get("state") != ParryReadinessIndicator.STATE_READY:
-			matched = false
-	_check(saw_cooldown and matched, "ring: every tick shows the state the player is actually in")
-	_check(advanced, "ring: cooldown progress follows the parry timer (%.2f -> %.2f)" % [first_progress, last_progress])
-	_check(ring.get_ring_display().get("state") == ParryReadinessIndicator.STATE_READY, "ring: ready again after the cooldown")
-
-	player.take_damage(player.max_hp, null, true)
-	_check(player.is_dead and ring.get_ring_display().is_empty(), "ring: nothing to show while dead")
-	await _free(player)
+		else:
+			if display.get("state") != ParryReadinessIndicator.STATE_READY:
+				matched = false
+			if saw_cooldown:
+				break
+	return {"saw_cooldown": saw_cooldown, "cooldown_ticks": cooldown_ticks, "matched": matched,
+			"advanced": advanced, "first_progress": first_progress, "last_progress": last_progress}
 
 
 ## HUD pips (TestLevel) follow HP, blink on the lost pip, and never outlive a reset.
@@ -238,6 +268,50 @@ func _spawn_player() -> PlayerCharacter:
 	player.gravity_ch = 0.0
 	root.add_child(player)
 	return player
+
+
+## Presses parry for one tick (after an optional prepare step) and counts the ticks spent
+## ACTIVE and COOLDOWN until the parry is ready again.
+func _measure_parry_cycle(player: PlayerCharacter, prepare: Callable = Callable()) -> Dictionary:
+	if prepare.is_valid():
+		prepare.call()
+	player.sim_parry_pressed = true
+	await _ticks(1)
+	player.sim_parry_pressed = false
+	var counts := {PlayerCharacter.ParryState.IDLE: 0, PlayerCharacter.ParryState.ACTIVE: 0,
+			PlayerCharacter.ParryState.COOLDOWN: 0}
+	var progress: Array[float] = []
+	for i in _ticks_for(player.parry_active_duration + player.parry_cooldown) + 6:
+		counts[player.parry_state] += 1
+		if player.is_parry_on_cooldown():
+			progress.append(player.get_cooldown_progress())
+		elif counts[PlayerCharacter.ParryState.COOLDOWN] > 0:
+			break
+		await physics_frame
+	return {"active": counts[PlayerCharacter.ParryState.ACTIVE], "cooldown": counts[PlayerCharacter.ParryState.COOLDOWN],
+			"progress": progress, "ready": player.parry_state == PlayerCharacter.ParryState.IDLE}
+
+
+## An un-parried shot arriving from the player's right, not yet added to the tree.
+func _projectile_at(player: PlayerCharacter) -> ParryableProjectile:
+	var projectile := ParryableProjectile.new()
+	projectile.position = player.get_parry_origin_global() + Vector2(30.0, 0.0)
+	projectile.direction = Vector2.LEFT
+	projectile.die_on_world_contact = false
+	return projectile
+
+
+func _ticks_for(seconds: float) -> int:
+	return int(round(seconds * Engine.physics_ticks_per_second))
+
+
+func _climbs(progress: Array) -> bool:
+	if progress.is_empty() or progress[0] > 0.2 or progress[progress.size() - 1] < 0.85:
+		return false
+	for i in range(1, progress.size()):
+		if progress[i] < progress[i - 1]:
+			return false
+	return true
 
 
 func _all_pips(pips: Array, color: Color) -> bool:
