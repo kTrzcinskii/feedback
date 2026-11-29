@@ -6,13 +6,13 @@ const STATE_COOLDOWN: StringName = &"cooldown"
 
 @export_group("Aura Style")
 ## Glow colour while the parry window is open
-@export var active_color: Color = Color(0.68, 0.45, 1.0, 0.95)
+@export var active_color: Color = Color(0.68, 0.45, 1.0, 0.8)
 ## Glow colour while it fades out after the parry
-@export var cooldown_color: Color = Color(0.76, 0.62, 1.0, 0.9)
+@export var cooldown_color: Color = Color(0.76, 0.62, 1.0, 0.8)
 ## Glow intensity while the parry window is open
-@export_range(0.0, 1.0) var active_strength: float = 1.0
+@export_range(0.0, 1.0) var active_strength: float = 0.45
 ## Glow intensity right after the parry; it fades to nothing over the cooldown
-@export_range(0.0, 1.0) var cooldown_strength: float = 0.85
+@export_range(0.0, 1.0) var cooldown_strength: float = 0.4
 
 var _player: PlayerCharacter = null
 var _material: ShaderMaterial = null
