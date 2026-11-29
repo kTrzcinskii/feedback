@@ -1,9 +1,7 @@
 extends Node
-## Camera shake and the screen-space impact effects for parries, damage and death.
-## Registered as the "GameFeel" autoload so an effect can never outlive its scene or get stuck.
 
 @export_group("Camera Shake")
-## Trauma lost per second; the shake amplitude is trauma squared, so it eases out
+## Trauma lost per second
 @export var shake_decay: float = 2.6
 ## Offset at full trauma, in pixels
 @export var shake_max_offset: Vector2 = Vector2(7.0, 5.0)
@@ -13,9 +11,9 @@ extends Node
 @export var shake_frequency: float = 28.0
 
 @export_group("Parry Impact")
-## Trauma added by parrying an attack (projectile or physical)
+## Trauma added by parrying an attack
 @export var attack_parry_shake: float = 0.45
-## Trauma added by parrying a surface; lighter so bounce chains stay fluid
+## Trauma added by parrying a surface
 @export var surface_parry_shake: float = 0.3
 
 @export_group("Damage")
@@ -28,12 +26,11 @@ extends Node
 ## Trauma added by dying
 @export var death_shake: float = 0.7
 @export var hurt_color: Color = Color(0.9, 0.1, 0.15, 0.85)
-## How far the hurt tint reaches toward the screen centre (0 = corners only)
+## How far the hurt tint reaches toward the screen centre
 @export_range(0.0, 1.0) var hurt_edge_reach: float = 0.45
 ## How far the death tint reaches toward the screen centre
 @export_range(0.0, 1.0) var death_edge_reach: float = 0.8
 
-## Drawn above the world (layer 0) and below the level HUD (layer 10).
 const EFFECT_LAYER: int = 5
 
 var _trauma: float = 0.0
@@ -66,16 +63,11 @@ func _process(delta: float) -> void:
 	set_process(_trauma > 0.0 or _impact_age < _impact_duration or _tint_age < _tint_duration)
 
 
-## Adds trauma (0..1); the shake amplitude is trauma squared and eases out over time.
 func shake(amount: float) -> void:
 	_trauma = clampf(_trauma + amount, 0.0, 1.0)
 	set_process(true)
 
 
-## Screen effect and shake for a successful parry. p_viewport_position is the parry point in
-## viewport coordinates (world position through the canvas transform). The effect lasts exactly
-## p_duration seconds: the caller passes the time until the parry is ready again, so the glow
-## never outlives the cooldown.
 func parry_impact(p_viewport_position: Vector2, p_duration: float, p_category: StringName = &"attack") -> void:
 	_impact_age = 0.0
 	_impact_duration = maxf(0.01, p_duration)
@@ -85,19 +77,16 @@ func parry_impact(p_viewport_position: Vector2, p_duration: float, p_category: S
 	set_process(true)
 
 
-## Red tint creeping in from the screen edges, plus a light shake.
 func hurt() -> void:
 	_start_tint(hurt_duration, 1.0, hurt_color, hurt_edge_reach)
 	shake(hurt_shake)
 
 
-## Stronger red tint flooding most of the screen, plus a heavier shake.
 func death() -> void:
 	_start_tint(death_duration, 1.0, hurt_color, death_edge_reach)
 	shake(death_shake)
 
 
-## Stops every effect and settles the camera (room reset).
 func clear() -> void:
 	_trauma = 0.0
 	_impact_age = INF
@@ -149,7 +138,6 @@ func _update_shake(delta: float) -> void:
 		_release_camera(true)
 
 
-## Puts the shaken camera back to rest. p_forget also drops it as the shake target.
 func _release_camera(p_forget: bool) -> void:
 	if _camera != null and is_instance_valid(_camera):
 		_camera.offset = _camera_rest_offset

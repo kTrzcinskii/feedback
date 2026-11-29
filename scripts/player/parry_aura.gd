@@ -11,7 +11,7 @@ const STATE_COOLDOWN: StringName = &"cooldown"
 @export var cooldown_color: Color = Color(0.76, 0.62, 1.0, 0.8)
 ## Glow intensity while the parry window is open
 @export_range(0.0, 1.0) var active_strength: float = 0.45
-## Glow intensity right after the parry; it fades to nothing over the cooldown
+## Glow intensity right after the parry
 @export_range(0.0, 1.0) var cooldown_strength: float = 0.4
 
 var _player: PlayerCharacter = null
@@ -29,10 +29,6 @@ func _process(_delta: float) -> void:
 	_update()
 
 
-## What the glow shows right now, taken straight from the player's parry state:
-## [code]{state: active}[/code] while the parry window is open,
-## [code]{state: cooldown, progress: 0..1}[/code] while it fades out after the parry,
-## or empty when nothing is shown: ready, dead, or not attached to a player.
 func get_display() -> Dictionary:
 	if _player == null or _player.is_dead:
 		return {}

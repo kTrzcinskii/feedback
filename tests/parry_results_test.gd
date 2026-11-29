@@ -1,7 +1,3 @@
-## Headless check of the parry results and cooldown feedback (FB202): hurt and death cues follow
-## the health rules, the cooldown aura mirrors the parry state, the HUD pips track HP, and a pit
-## fall gets the same death cue as any other death.
-## Run: godot --headless --path . --import && godot --headless --path . -s res://tests/parry_results_test.gd
 extends SceneTree
 
 const PLAYER := preload("res://scenes/character.tscn")
@@ -23,7 +19,6 @@ func _run() -> void:
 	quit(1 if failures else 0)
 
 
-## §3.6: a hit is not always a death; the cue follows the HP that is actually left.
 func _check_damage_cues() -> void:
 	var player := _spawn_player()
 	var feedback := player.get_node("ParryFeedback")
@@ -78,7 +73,6 @@ func _check_damage_cues() -> void:
 	await _free(player)
 
 
-## §2.4: a successful parry (attack or surface) gets the short cooldown, a missed one the full cooldown.
 func _check_parry_cycle() -> void:
 	var player := _spawn_player()
 	await _ticks(2)
@@ -90,7 +84,6 @@ func _check_parry_cycle() -> void:
 	var expected_miss: int = _ticks_for(player.parry_cooldown)
 	var expected_success: int = _ticks_for(player.parry_success_cooldown)
 
-	# Missed parry: nothing is in range, so the window ends without a success.
 	var miss := await _measure_parry_cycle(player)
 	_check(absi(miss["active"] - expected_active) <= 1, "miss: active for %d ticks (~%.2f s)" % [miss["active"], player.parry_active_duration])
 	_check(absi(miss["cooldown"] - expected_miss) <= 1, "miss: cooldown for %d ticks (~%.2f s)" % [miss["cooldown"], player.parry_cooldown])
@@ -98,14 +91,12 @@ func _check_parry_cycle() -> void:
 	_check(_climbs(miss["progress"]), "miss: cooldown progress climbs from %.2f to %.2f across %d ticks"
 			% [miss["progress"][0], miss["progress"][miss["progress"].size() - 1], miss["progress"].size()])
 
-	# Holding the button never re-parries; the parry is ready again while the button is still held.
 	player.reset_player_state(Vector2.ZERO)
 	player.sim_parry_pressed = true
 	await _ticks(expected_active + expected_miss + 6)
 	_check(player.parry_state == PlayerCharacter.ParryState.IDLE, "hold: no automatic re-parry, ready again while held")
 	player.sim_parry_pressed = false
 
-	# Successful attack parry: the short cooldown replaces the old instant reset.
 	player.reset_player_state(Vector2.ZERO)
 	var projectile := _projectile_at(player)
 	var attack := await _measure_parry_cycle(player, func() -> void: root.add_child(projectile))
@@ -116,7 +107,6 @@ func _check_parry_cycle() -> void:
 	projectile.queue_free()
 	await _free(player)
 
-	# Successful surface parry (the room's left wall) gets the same short cooldown.
 	var level := ROOM.instantiate() as TestLevel
 	root.add_child(level)
 	var wall_player := level.get_node("CharacterBody2D") as PlayerCharacter
@@ -135,7 +125,6 @@ func _check_parry_cycle() -> void:
 	await process_frame
 
 
-## The aura decides what to show straight from the player's state (ParryAura.get_display).
 func _check_aura() -> void:
 	var player := _spawn_player()
 	await _ticks(1)
@@ -149,7 +138,6 @@ func _check_aura() -> void:
 	_check(aura.get_display().is_empty() and glow.get_shader_parameter("strength") == 0.0,
 			"aura: nothing is shown while ready")
 
-	# Missed parry: the glow follows the long cooldown and fades out.
 	await _press_parry(player)
 	_check(aura.get_display().get("state") == ParryAura.STATE_ACTIVE, "aura: flares while the parry window is open")
 	var miss := await _track_aura(player, aura, player.parry_cooldown)
@@ -160,7 +148,6 @@ func _check_aura() -> void:
 	_check(aura.get_display().is_empty() and glow.get_shader_parameter("strength") == 0.0,
 			"aura: nothing is shown once the miss cooldown is over")
 
-	# Successful parry: the same glow over the short cooldown.
 	player.reset_player_state(Vector2.ZERO)
 	var projectile := _projectile_at(player)
 	root.add_child(projectile)
@@ -181,8 +168,6 @@ func _check_aura() -> void:
 	await _free(player)
 
 
-## Samples the aura every tick until the parry is ready again, comparing it with the player's
-## state and with the progress computed from the cooldown duration this cycle should have.
 func _track_aura(player: PlayerCharacter, aura: ParryAura, cooldown_duration: float) -> Dictionary:
 	var saw_cooldown := false
 	var cooldown_ticks := 0
@@ -206,7 +191,6 @@ func _track_aura(player: PlayerCharacter, aura: ParryAura, cooldown_duration: fl
 				first_progress = progress
 			if progress > last_progress:
 				last_progress = progress
-			# The shader uniform is refreshed in _process, so give it a frame.
 			await process_frame
 			var strength: float = glow.get_shader_parameter("strength")
 			if strength <= 0.0:
@@ -227,7 +211,6 @@ func _track_aura(player: PlayerCharacter, aura: ParryAura, cooldown_duration: fl
 			"glow_first": glow_first, "glow_last": glow_last}
 
 
-## HUD pips (TestLevel) follow HP, blink on the lost pip, and never outlive a reset.
 func _check_pips() -> void:
 	var level := ROOM.instantiate() as TestLevel
 	root.add_child(level)
@@ -266,7 +249,6 @@ func _check_pips() -> void:
 	await _ticks(1)
 	_check(_all_pips(pips, level._PIP_FULL_COLOR), "reset: all pips full after a manual reset")
 
-	# Pit fall: the death cue plays and the reset follows after the regular delay.
 	await _ticks(5)
 	player.global_position = Vector2(120.0, level.fall_limit_y + 50.0)
 	await _ticks(1)
@@ -288,8 +270,6 @@ func _spawn_player() -> PlayerCharacter:
 	return player
 
 
-## Presses parry for one tick (after an optional prepare step) and counts the ticks spent
-## ACTIVE and COOLDOWN until the parry is ready again.
 func _measure_parry_cycle(player: PlayerCharacter, prepare: Callable = Callable()) -> Dictionary:
 	if prepare.is_valid():
 		prepare.call()
@@ -308,7 +288,6 @@ func _measure_parry_cycle(player: PlayerCharacter, prepare: Callable = Callable(
 			"progress": progress, "ready": player.parry_state == PlayerCharacter.ParryState.IDLE}
 
 
-## An un-parried shot arriving from the player's right, not yet added to the tree.
 func _projectile_at(player: PlayerCharacter) -> ParryableProjectile:
 	var projectile := ParryableProjectile.new()
 	projectile.position = player.get_parry_origin_global() + Vector2(30.0, 0.0)
@@ -344,8 +323,6 @@ func _wait_for_reset(level: TestLevel) -> void:
 			return
 
 
-## Presses parry for the player to process, whatever frame phase the caller is in.
-## (physics_frame is emitted before _physics_process, so a single await can land too early.)
 func _press_parry(player: PlayerCharacter) -> void:
 	player.sim_parry_pressed = true
 	await physics_frame

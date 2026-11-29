@@ -23,9 +23,9 @@ enum ParryState {
 @export_group("Parry Parameters")
 ## Active window duration in seconds
 @export var parry_active_duration: float = 0.20
-## Cooldown duration in seconds after a missed parry (the window ended without a success)
+## Cooldown after a missed parry, in seconds
 @export var parry_cooldown: float = 0.35
-## Cooldown duration in seconds after a successful parry, attack or surface (Section 2.4)
+## Cooldown after a successful parry, in seconds
 @export var parry_success_cooldown: float = 0.10
 ## Seconds after the active parry ends during which a projectile hit can trigger the failure cue
 @export var parry_failure_cue_grace_duration: float = 0.4
@@ -221,7 +221,6 @@ func is_parry_on_cooldown() -> bool:
 	return parry_state == ParryState.COOLDOWN
 
 
-## Progress through the cooldown currently running, 0.0 to 1.0; 1.0 when not cooling down.
 func get_cooldown_progress() -> float:
 	if parry_state != ParryState.COOLDOWN or _cooldown_total <= 1e-6:
 		return 1.0
@@ -444,7 +443,6 @@ func _end_active_parry_window(overflow: float=0.0) -> void:
 	_start_cooldown(parry_success_cooldown if was_successful else parry_cooldown, overflow)
 
 
-## A successful parry is followed by the short cooldown, a missed one by the full cooldown.
 func _start_cooldown(duration: float, overflow: float=0.0) -> void:
 	_cooldown_total = maxf(0.0, duration)
 	parry_timer = maxf(0.0, _cooldown_total - overflow)

@@ -76,7 +76,6 @@ func _apply_transition_spawn(transition: Dictionary) -> void:
 func _setup_hud() -> void:
 	var canvas := CanvasLayer.new()
 	canvas.name = "HUD"
-	# Above the GameFeel screen effects (layer 5) so the text stays crisp
 	canvas.layer = 10
 	add_child(canvas)
 
@@ -134,8 +133,7 @@ func _physics_process(delta: float) -> void:
 		reset_room()
 		return
 
-	# Bottomless pits, out of bounds etc. death (y grows down). The reset follows after the
-	# regular death delay so the death feedback is not cut short.
+	# Bottomless pits, out of bounds etc. death (y grows down)
 	if player != null and not _reset_pending and player.global_position.y > fall_limit_y:
 		player.instant_kill(self)
 
