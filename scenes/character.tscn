@@ -16,7 +16,8 @@
 [ext_resource type="AudioStream" uid="uid://c24exwhujvey1" path="res://assets/audio/parry-failure-voice.wav" id="14_failure_voice"]
 [ext_resource type="AudioStream" uid="uid://b404vg17uiutv" path="res://assets/audio/hurt.wav" id="15_hurt"]
 [ext_resource type="AudioStream" uid="uid://dt1abdkj45su4" path="res://assets/audio/death.wav" id="16_death"]
-[ext_resource type="Script" path="res://scripts/player/parry_readiness_indicator.gd" id="17_readiness"]
+[ext_resource type="Script" path="res://scripts/player/parry_aura.gd" id="17_aura"]
+[ext_resource type="Shader" path="res://assets/shaders/parry_aura.gdshader" id="18_aura_shader"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_irmqu"]
 atlas = ExtResource("2_0lw5n")
@@ -273,6 +274,9 @@ animations = [{
 [sub_resource type="CircleShape2D" id="CircleShape2D_i4dei"]
 radius = 22.022715
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_aura"]
+shader = ExtResource("18_aura_shader")
+
 [node name="CharacterBody2D" type="CharacterBody2D" unique_id=793689480 groups=["player"]]
 floor_snap_length = 8.0
 script = ExtResource("1_rkhd4")
@@ -321,9 +325,15 @@ volume_db = -4.0
 stream = ExtResource("16_death")
 volume_db = -4.0
 
-[node name="ParryReadinessIndicator" type="Node2D" parent="." unique_id=611402718]
-z_index = 1
-script = ExtResource("17_readiness")
+[node name="ParryAura" type="ColorRect" parent="." unique_id=611402718]
+z_index = -1
+material = SubResource("ShaderMaterial_aura")
+mouse_filter = 2
+offset_left = -90.0
+offset_top = -122.0
+offset_right = 90.0
+offset_bottom = 58.0
+script = ExtResource("17_aura")
 
 [connection signal="parry_failed" from="." to="ParryFeedback" method="_on_parry_failed"]
 [connection signal="parry_succeeded" from="." to="ParryFeedback" method="_on_parry_succeeded"]

@@ -76,6 +76,8 @@ func _apply_transition_spawn(transition: Dictionary) -> void:
 func _setup_hud() -> void:
 	var canvas := CanvasLayer.new()
 	canvas.name = "HUD"
+	# Above the GameFeel screen effects (layer 5) so the text stays crisp
+	canvas.layer = 10
 	add_child(canvas)
 
 	var layout := Control.new()

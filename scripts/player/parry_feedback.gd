@@ -4,10 +4,6 @@ extends Node2D
 @export var use_voice_cues: bool = false
 @export var success_voice: AudioStream
 @export var failure_voice: AudioStream
-@export var hurt_flash_duration: float = 0.28
-@export var death_flash_duration: float = 0.45
-
-const _FLASH_RADIUS: float = 46.0
 
 @onready var _active_sector: Polygon2D = $ActiveSector
 @onready var _success_burst: AnimatedSprite2D = $SuccessBurst
@@ -16,11 +12,6 @@ const _FLASH_RADIUS: float = 46.0
 @onready var _hurt_sound: AudioStreamPlayer = $HurtSound
 @onready var _death_sound: AudioStreamPlayer = $DeathSound
 
-var _flash_timer: float = 0.0
-var _flash_total: float = 1.0
-var _flash_width: float = 4.0
-var _flash_color: Color = Color(1.0, 0.3, 0.35, 0.9)
-
 
 func _ready() -> void:
 	if use_voice_cues:
@@ -28,19 +19,9 @@ func _ready() -> void:
 		_failure_sound.stream = failure_voice
 
 
-func _process(delta: float) -> void:
-	if _flash_timer > 0.0:
-		_flash_timer = maxf(0.0, _flash_timer - delta)
-		queue_redraw()
-
-
-func _draw() -> void:
-	if _flash_timer <= 0.0:
-		return
-	var alpha: float = _flash_timer / _flash_total
-	# This node sits at the parry origin (the body centre), see PlayerCharacter._set_parry_hitbox_enabled
-	draw_arc(Vector2.ZERO, _FLASH_RADIUS, 0.0, TAU, 48,
-			Color(_flash_color, _flash_color.a * alpha), _flash_width)
+## Camera shake and screen effects live in the GameFeel autoload; null if it is missing.
+func _feel() -> Node:
+	return get_node_or_null("/root/GameFeel")
 
 
 func show_active_sector(active: bool, polygon: PackedVector2Array, direction: float) -> void:
@@ -56,25 +37,22 @@ func clear_outcomes() -> void:
 	_failure_sound.stop()
 	_hurt_sound.stop()
 	_death_sound.stop()
-	_flash_timer = 0.0
-	queue_redraw()
+	var feel := _feel()
+	if feel != null:
+		feel.clear()
 
 
-func _flash(color: Color, duration: float, width: float) -> void:
-	_flash_color = color
-	_flash_total = maxf(0.01, duration)
-	_flash_timer = _flash_total
-	_flash_width = width
-	queue_redraw()
-
-
-func _on_parry_succeeded(_target: Object, _category: StringName, _direction: Vector2, _velocity: Vector2) -> void:
+func _on_parry_succeeded(_target: Object, category: StringName, _direction: Vector2, _velocity: Vector2) -> void:
 	# TODO: spawn new success burst for each successful parry, that way
 	# multiple parrys can be properly stacked
 	_success_burst.stop()
 	_success_burst.show()
 	_success_burst.play(&"burst")
 	_success_sound.play()
+	# This node sits at the parry origin, so the screen effect radiates from the body.
+	var feel := _feel()
+	if feel != null:
+		feel.parry_impact(get_viewport().get_canvas_transform() * global_position, category)
 
 
 func _on_parry_failed(_projectile: ParryableProjectile) -> void:
@@ -85,9 +63,13 @@ func _on_player_damaged(_source: Object, remaining_hp: int) -> void:
 	if remaining_hp <= 0:
 		return
 	_hurt_sound.play()
-	_flash(Color(1.0, 0.3, 0.35, 0.9), hurt_flash_duration, 4.0)
+	var feel := _feel()
+	if feel != null:
+		feel.hurt()
 
 
 func _on_player_died(_source: Object) -> void:
 	_death_sound.play()
-	_flash(Color(0.9, 0.12, 0.18, 0.95), death_flash_duration, 7.0)
+	var feel := _feel()
+	if feel != null:
+		feel.death()
