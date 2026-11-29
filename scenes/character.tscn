@@ -14,6 +14,9 @@
 [ext_resource type="AudioStream" uid="uid://40uu3omd0nm0" path="res://assets/audio/parry-failure.wav" id="12_failure"]
 [ext_resource type="AudioStream" uid="uid://41a2up0ki446" path="res://assets/audio/parry-success-voice.wav" id="13_success_voice"]
 [ext_resource type="AudioStream" uid="uid://c24exwhujvey1" path="res://assets/audio/parry-failure-voice.wav" id="14_failure_voice"]
+[ext_resource type="AudioStream" uid="uid://b404vg17uiutv" path="res://assets/audio/hurt.wav" id="15_hurt"]
+[ext_resource type="AudioStream" uid="uid://dt1abdkj45su4" path="res://assets/audio/death.wav" id="16_death"]
+[ext_resource type="Script" path="res://scripts/player/parry_readiness_indicator.gd" id="17_readiness"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_irmqu"]
 atlas = ExtResource("2_0lw5n")
@@ -310,6 +313,20 @@ volume_db = -4.0
 stream = ExtResource("12_failure")
 volume_db = -4.0
 
+[node name="HurtSound" type="AudioStreamPlayer" parent="ParryFeedback" unique_id=842115307]
+stream = ExtResource("15_hurt")
+volume_db = -4.0
+
+[node name="DeathSound" type="AudioStreamPlayer" parent="ParryFeedback" unique_id=294617485]
+stream = ExtResource("16_death")
+volume_db = -4.0
+
+[node name="ParryReadinessIndicator" type="Node2D" parent="." unique_id=611402718]
+z_index = 1
+script = ExtResource("17_readiness")
+
 [connection signal="parry_failed" from="." to="ParryFeedback" method="_on_parry_failed"]
 [connection signal="parry_succeeded" from="." to="ParryFeedback" method="_on_parry_succeeded"]
+[connection signal="player_damaged" from="." to="ParryFeedback" method="_on_player_damaged"]
+[connection signal="player_died" from="." to="ParryFeedback" method="_on_player_died"]
 [connection signal="animation_finished" from="ParryFeedback/SuccessBurst" to="ParryFeedback/SuccessBurst" method="hide"]
