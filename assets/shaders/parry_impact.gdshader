@@ -9,7 +9,7 @@ uniform float impact_progress : hint_range(0.0, 1.0) = 1.0;
 /// Intensity of the parry effect, 0..1. 0 disables it.
 uniform float impact_strength : hint_range(0.0, 1.0) = 0.0;
 /// Chromatic aberration at the peak, in pixels.
-uniform float aberration_px : hint_range(0.0, 40.0) = 2.5;
+uniform float aberration_px : hint_range(0.0, 40.0) = 7.0;
 /// Half-width of the shockwave ring, in screen heights.
 uniform float ring_width : hint_range(0.0, 0.5) = 0.025;
 /// Brightness of the shockwave ring, 0..1.
@@ -34,7 +34,6 @@ void fragment() {
 	vec3 color = texture(screen_tex, uv).rgb;
 
 	float fade = 1.0 - impact_progress;
-	float fade_fast = fade * fade;
 	float active = impact_strength * fade;
 
 	vec2 rel_px = (uv - impact_center) * screen_px;
@@ -43,7 +42,7 @@ void fragment() {
 	vec2 dir = rel_px / max(dist_px, 0.5);
 	float near_impact = exp(-dist * 2.0);
 
-	float split = aberration_px * impact_strength * fade_fast * (0.35 + near_impact);
+	float split = aberration_px * impact_strength * fade * (0.35 + near_impact);
 	color.r = texture(screen_tex, uv + dir * split * SCREEN_PIXEL_SIZE).r;
 	color.b = texture(screen_tex, uv - dir * split * SCREEN_PIXEL_SIZE).b;
 

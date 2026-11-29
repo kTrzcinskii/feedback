@@ -4,27 +4,27 @@ extends Node
 ## Trauma lost per second
 @export var shake_decay: float = 2.6
 ## Offset at full trauma, in pixels
-@export var shake_max_offset: Vector2 = Vector2(7.0, 5.0)
+@export var shake_max_offset: Vector2 = Vector2(18.0, 12.0)
 ## Rotation at full trauma, in degrees
-@export var shake_max_rotation_deg: float = 1.2
+@export var shake_max_rotation_deg: float = 2.5
 ## How quickly the shake jitters
 @export var shake_frequency: float = 28.0
 
 @export_group("Parry Impact")
 ## Trauma added by parrying an attack
-@export var attack_parry_shake: float = 0.45
+@export var attack_parry_shake: float = 0.6
 ## Trauma added by parrying a surface
-@export var surface_parry_shake: float = 0.3
+@export var surface_parry_shake: float = 0.4
 
 @export_group("Damage")
 ## Real seconds the hurt tint lasts
 @export var hurt_duration: float = 0.35
 ## Trauma added by taking non-lethal damage
-@export var hurt_shake: float = 0.35
+@export var hurt_shake: float = 0.5
 ## Real seconds the death tint lasts
 @export var death_duration: float = 0.6
 ## Trauma added by dying
-@export var death_shake: float = 0.7
+@export var death_shake: float = 0.85
 @export var hurt_color: Color = Color(0.9, 0.1, 0.15, 0.85)
 ## How far the hurt tint reaches toward the screen centre
 @export_range(0.0, 1.0) var hurt_edge_reach: float = 0.45
@@ -130,12 +130,14 @@ func _update_shake(delta: float) -> void:
 		return
 	var amount: float = _trauma * _trauma
 	var t: float = _shake_time * shake_frequency
-	_camera.offset = _camera_rest_offset + Vector2(
-			_noise.get_noise_2d(t, 0.0), _noise.get_noise_2d(t, 37.0)) * shake_max_offset * amount
-	_camera.rotation = _camera_rest_rotation + (
-			deg_to_rad(_noise.get_noise_2d(t, 91.0)) * shake_max_rotation_deg * amount)
+	_camera.offset = _camera_rest_offset + Vector2(_jitter(t, 0.0), _jitter(t, 37.0)) * shake_max_offset * amount
+	_camera.rotation = _camera_rest_rotation + deg_to_rad(_jitter(t, 91.0)) * shake_max_rotation_deg * amount
 	if _trauma <= 0.0:
 		_release_camera(true)
+
+
+func _jitter(x: float, y: float) -> float:
+	return clampf(_noise.get_noise_2d(x, y) * 2.0, -1.0, 1.0)
 
 
 func _release_camera(p_forget: bool) -> void:
