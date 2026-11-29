@@ -13,8 +13,6 @@ extends Node
 @export var shake_frequency: float = 28.0
 
 @export_group("Parry Impact")
-## Real seconds the parry screen effect lasts
-@export var parry_impact_duration: float = 0.45
 ## Trauma added by parrying an attack (projectile or physical)
 @export var attack_parry_shake: float = 0.55
 ## Trauma added by parrying a surface; lighter so bounce chains stay fluid
@@ -75,13 +73,15 @@ func shake(amount: float) -> void:
 
 
 ## Screen effect and shake for a successful parry. p_viewport_position is the parry point in
-## viewport coordinates (world position through the canvas transform).
-func parry_impact(p_viewport_position: Vector2, category: StringName = &"attack") -> void:
+## viewport coordinates (world position through the canvas transform). The effect lasts exactly
+## p_duration seconds: the caller passes the time until the parry is ready again, so the glow
+## never outlives the cooldown.
+func parry_impact(p_viewport_position: Vector2, p_duration: float, p_category: StringName = &"attack") -> void:
 	_impact_age = 0.0
-	_impact_duration = maxf(0.01, parry_impact_duration)
+	_impact_duration = maxf(0.01, p_duration)
 	var view_size: Vector2 = get_viewport().get_visible_rect().size
 	_material.set_shader_parameter("impact_center", p_viewport_position / view_size)
-	shake(surface_parry_shake if category == &"surface" else attack_parry_shake)
+	shake(surface_parry_shake if p_category == &"surface" else attack_parry_shake)
 	set_process(true)
 
 

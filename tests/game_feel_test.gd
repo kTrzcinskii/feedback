@@ -43,7 +43,7 @@ func _run() -> void:
 	_check(feel.get_trauma() == 0.0, "shake: trauma decays to zero")
 
 	# Parry impact
-	feel.parry_impact(Vector2(320.0, 180.0), &"projectile")
+	feel.parry_impact(Vector2(320.0, 180.0), 0.45, &"projectile")
 	_check(is_equal_approx(feel.get_trauma(), feel.attack_parry_shake), "impact: an attack parry adds its shake")
 	await _frames(2)
 	_check(feel.is_effect_visible(), "impact: the screen effect is shown")
@@ -54,13 +54,13 @@ func _run() -> void:
 	var early: float = material.get_shader_parameter("impact_progress")
 	await create_timer(0.1).timeout
 	_check(material.get_shader_parameter("impact_progress") > early, "impact: the shockwave expands over time")
-	await create_timer(feel.parry_impact_duration).timeout
-	_check(not feel.is_effect_visible(), "impact: hides once it is over")
+	await create_timer(0.45).timeout
+	_check(not feel.is_effect_visible(), "impact: hides once its duration is over")
 	_check(material.get_shader_parameter("impact_strength") == 0.0, "impact: strength is reset when hidden")
 
 	# Surface parries shake less than attack parries
 	feel.clear()
-	feel.parry_impact(Vector2.ZERO, &"surface")
+	feel.parry_impact(Vector2.ZERO, 0.3, &"surface")
 	_check(is_equal_approx(feel.get_trauma(), feel.surface_parry_shake)
 			and feel.surface_parry_shake < feel.attack_parry_shake,
 			"impact: a surface parry shakes less than an attack parry")
@@ -115,6 +115,25 @@ func _run() -> void:
 	_check(impact_uv[0].is_finite() and center.distance_to(impact_uv[0]) < 1e-4,
 			"player: the impact is centred on the parry origin (%s vs %s)" % [center, impact_uv[0]])
 	_check(feel.get_trauma() > 0.3, "player: a parried projectile shakes the camera")
+
+	# Nothing outlives the cooldown: the screen effect and the burst end when the parry is ready.
+	# (The effect runs on continuous time and the parry state on physics ticks, so it may end up
+	# to one tick early; what matters is that nothing is left once the parry is ready.)
+	var burst := feedback.get_node("SuccessBurst") as AnimatedSprite2D
+	var saw_cooldown_with_effect := false
+	for i in 120:
+		await physics_frame
+		if player.parry_state == PlayerCharacter.ParryState.IDLE:
+			break
+		if player.is_parry_on_cooldown():
+			saw_cooldown_with_effect = saw_cooldown_with_effect or feel.is_effect_visible() or burst.visible
+	await _frames(3)
+	_check(player.parry_state == PlayerCharacter.ParryState.IDLE, "sync: the parry becomes ready again")
+	_check(saw_cooldown_with_effect, "sync: the effect and the burst are still running during the cooldown")
+	_check(not feel.is_effect_visible() and not burst.visible and not burst.is_playing(),
+			"sync: the effect and the burst are gone by the time the parry is ready")
+	var aura := player.get_node("ParryAura") as ParryAura
+	_check(aura.get_display().is_empty(), "sync: the aura is gone by the time the parry is ready")
 	projectile.queue_free()
 	feel.clear()
 	level.queue_free()
