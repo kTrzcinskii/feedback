@@ -148,6 +148,7 @@ func _check_parry_crosses(jump_delay: int, label: String, right_edge: float) -> 
 
 
 ## The physical impulse is horizontal only: without the jump the player slides into the pit.
+## On the ground the slide bleeds off through friction instead of keeping its speed.
 func _check_parry_needs_jump(right_edge: float) -> void:
 	await _reset()
 	var parries_before: int = parries.size()
@@ -155,9 +156,12 @@ func _check_parry_needs_jump(right_edge: float) -> void:
 	await _parry_when_lunging(-1)
 	var landed := false
 	var max_x := -INF
+	var grounded_vx: Array[float] = []
 	for i in 240:
 		await _hold(Vector2.ZERO, 1)
 		max_x = maxf(max_x, player.global_position.x)
+		if player.is_on_floor():
+			grounded_vx.append(player.velocity.x)
 		if player.is_on_floor() and player.global_position.x >= right_edge:
 			landed = true
 			break
@@ -165,6 +169,12 @@ func _check_parry_needs_jump(right_edge: float) -> void:
 			break
 	_check(parries.size() == parries_before + 1 and not landed and deaths > deaths_before,
 			"parry only: momentum alone drops into the pit (max x %.0f), so the jump is required" % max_x)
+	# Samples before the lunge lands are 0, so compare the peak with the last grounded speed:
+	# without friction the slide would still run at its launch speed when it reaches the edge.
+	var peak_vx: float = grounded_vx.max() if not grounded_vx.is_empty() else 0.0
+	var last_vx: float = grounded_vx[grounded_vx.size() - 1] if not grounded_vx.is_empty() else 0.0
+	_check(grounded_vx.size() >= 2 and last_vx < peak_vx, "parry only: the grounded slide decelerates (%.0f -> %.0f px/s over %d grounded ticks)"
+			% [peak_vx, last_vx, grounded_vx.size()])
 	await _reset()
 
 
