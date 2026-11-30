@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://bjrihl1iy3ey8" path="res://scenes/character.tscn" id="1_player"]
+[ext_resource type="Script" uid="uid://cb4u21dhutnsp" path="res://scripts/levels/test_level.gd" id="2_tlevel"]
+[ext_resource type="Script" path="res://scripts/enemies/strike_dummy.gd" id="3_dummy"]
+[ext_resource type="PackedScene" path="res://scenes/terrain/floor.tscn" id="floor"]
+[ext_resource type="PackedScene" uid="uid://eema2euvy553" path="res://scenes/terrain/wall.tscn" id="wall"]
+
+[node name="PhysicalParryGym" type="Node2D"]
+script = ExtResource("2_tlevel")
+room_subtitle = "FB209  /  PHYSICAL PARRY GYM"
+
+[node name="Labels" type="Node2D" parent="."]
+
+[node name="DummyLabel" type="Label" parent="Labels"]
+offset_left = -420.0
+offset_top = -170.0
+offset_right = -60.0
+offset_bottom = -150.0
+theme_override_colors/font_color = Color(0.494, 0.557, 0.62, 1)
+theme_override_font_sizes/font_size = 13
+text = "01 / STRIKE DUMMY  —  PARRY ITS LUNGE, THEN JUMP"
+
+[node name="GapLabel" type="Label" parent="Labels"]
+offset_left = 40.0
+offset_top = -220.0
+offset_right = 340.0
+offset_bottom = -200.0
+theme_override_colors/font_color = Color(0.494, 0.557, 0.62, 1)
+theme_override_font_sizes/font_size = 13
+text = "02 / GAP ≈ 5 CH  —  NORMAL JUMP ≈ 3.9 CH  (FAILS)"
+
+[node name="GoalLabel" type="Label" parent="Labels"]
+offset_left = 360.0
+offset_top = -120.0
+offset_right = 620.0
+offset_bottom = -100.0
+theme_override_colors/font_color = Color(0.494, 0.557, 0.62, 1)
+theme_override_font_sizes/font_size = 13
+text = "03 / FAR LEDGE  —  LAND HERE"
+
+[node name="Floors" type="Node2D" parent="."]
+
+[node name="GroundLeft" parent="Floors" instance=ExtResource("floor")]
+position = Vector2(-384, 0)
+size = Vector2(384, 384)
+
+[node name="GroundRight" parent="Floors" instance=ExtResource("floor")]
+position = Vector2(320, 0)
+size = Vector2(512, 384)
+
+[node name="Walls" type="Node2D" parent="."]
+
+[node name="LeftWall" parent="Walls" instance=ExtResource("wall")]
+position = Vector2(-404, -96)
+size = Vector2(40, 960)
+
+[node name="RightWall" parent="Walls" instance=ExtResource("wall")]
+position = Vector2(852, -96)
+size = Vector2(40, 960)
+
+[node name="StrikeDummy" type="Area2D" parent="."]
+position = Vector2(-320, -48)
+script = ExtResource("3_dummy")
+impulse_override_ch = 12.0
+
+[node name="SpawnPoint" type="Marker2D" parent="."]
+position = Vector2(-96, 0)
+
+[node name="CharacterBody2D" parent="." instance=ExtResource("1_player")]
+position = Vector2(-96, 0)
+
+[node name="Camera2D" type="Camera2D" parent="CharacterBody2D"]
+position = Vector2(40, -160)
+zoom = Vector2(0.95, 0.95)
+limit_left = -424
+limit_top = -576
+limit_right = 872
+limit_bottom = 320
