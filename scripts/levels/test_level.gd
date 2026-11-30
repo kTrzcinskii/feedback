@@ -14,12 +14,22 @@ extends Node2D
 @onready var player: PlayerCharacter = $CharacterBody2D as PlayerCharacter
 @onready var spawn_point: Marker2D = get_node_or_null("SpawnPoint") as Marker2D
 
+const _PIP_SIZE: float = 14.0
+const _PIP_GAP: float = 6.0
+const _PIP_FULL_COLOR: Color = Color(0.78, 0.92, 1.0, 0.95)
+const _PIP_EMPTY_COLOR: Color = Color(0.16, 0.21, 0.28, 0.6)
+const _PIP_FLASH_COLOR: Color = Color(1.0, 0.28, 0.34, 1.0)
+const _PIP_FLASH_DURATION: float = 0.6
+
 var _initial_spawn_pos: Vector2 = Vector2.ZERO
 var _reset_pending: bool = false
 var _reset_timer: float = 0.0
 var _hud_label: Label = null
 var _projectile_bounds: Rect2 = Rect2()
 var _bounds_ready: bool = false
+var _hp_pips: Array[ColorRect] = []
+var _pip_flash_timer: float = 0.0
+var _pip_flash_index: int = -1
 
 
 func _ready() -> void:
@@ -40,6 +50,7 @@ func _ready() -> void:
 
 	if player != null:
 		player.player_died.connect(_on_player_died)
+		player.player_damaged.connect(_on_player_damaged)
 
 
 func _apply_transition_spawn(transition: Dictionary) -> void:
@@ -65,6 +76,7 @@ func _apply_transition_spawn(transition: Dictionary) -> void:
 func _setup_hud() -> void:
 	var canvas := CanvasLayer.new()
 	canvas.name = "HUD"
+	canvas.layer = 10
 	add_child(canvas)
 
 	var layout := Control.new()
@@ -86,6 +98,17 @@ func _setup_hud() -> void:
 	subtitle.add_theme_color_override("font_color", Color("9da4b7"))
 	layout.add_child(subtitle)
 
+	_hp_pips.clear()
+	if player != null:
+		for i in range(player.max_hp):
+			var pip := ColorRect.new()
+			pip.name = "HpPip%d" % (i + 1)
+			pip.position = Vector2(30.0 + i * (_PIP_SIZE + _PIP_GAP), 80.0)
+			pip.size = Vector2(_PIP_SIZE, _PIP_SIZE)
+			pip.color = _PIP_FULL_COLOR
+			layout.add_child(pip)
+			_hp_pips.append(pip)
+
 	_hud_label = Label.new()
 	_hud_label.name = "TelemetryLabel"
 	layout.add_child(_hud_label)
@@ -100,7 +123,7 @@ func _setup_hud() -> void:
 	layout.add_child(controls)
 	controls.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	controls.position += Vector2(28, -40)
-	controls.text = "A / D  or  ← / →   MOVE / AIM       SPACE   JUMP       E / J / SHIFT   PARRY       R   RESET       T   SURFACE CD"
+	controls.text = "A / D  or  ← / →   MOVE / AIM       SPACE   JUMP       E / J / SHIFT   PARRY       R   RESET"
 	controls.add_theme_font_size_override("font_size", 12)
 	controls.add_theme_color_override("font_color", Color("a0afbc"))
 
@@ -110,20 +133,19 @@ func _physics_process(delta: float) -> void:
 		reset_room()
 		return
 
-	if InputMap.has_action("ToggleCooldownReset") and Input.is_action_just_pressed("ToggleCooldownReset"):
-		if player != null:
-			player.reset_cooldown_on_surface_parry = not player.reset_cooldown_on_surface_parry
-
 	# Bottomless pits, out of bounds etc. death (y grows down)
 	if player != null and not _reset_pending and player.global_position.y > fall_limit_y:
 		player.instant_kill(self)
-		reset_room()
-		return
 
 	if _reset_pending:
 		_reset_timer -= delta
 		if _reset_timer <= 0.0:
 			reset_room()
+
+	if _pip_flash_timer > 0.0:
+		_pip_flash_timer = maxf(0.0, _pip_flash_timer - delta)
+		if _pip_flash_timer <= 0.0:
+			_pip_flash_index = -1
 
 	_update_hud()
 
@@ -131,6 +153,8 @@ func _physics_process(delta: float) -> void:
 func reset_room() -> void:
 	_reset_pending = false
 	_reset_timer = 0.0
+	_pip_flash_timer = 0.0
+	_pip_flash_index = -1
 
 	for proj in get_tree().get_nodes_in_group("projectiles"):
 		if is_instance_valid(proj):
@@ -199,9 +223,35 @@ func _on_player_died(_source: Object) -> void:
 	_reset_timer = death_reset_delay
 
 
+func _on_player_damaged(_source: Object, remaining_hp: int) -> void:
+	if remaining_hp < 0 or remaining_hp >= _hp_pips.size():
+		return
+	_pip_flash_index = remaining_hp
+	_pip_flash_timer = _PIP_FLASH_DURATION
+
+
+func _update_hp_pips() -> void:
+	if _hp_pips.is_empty() or player == null:
+		return
+	for i in range(_hp_pips.size()):
+		var pip := _hp_pips[i]
+		if i == _pip_flash_index and _pip_flash_timer > 0.0:
+			var blink: float = 0.5 + 0.5 * absf(sin(_pip_flash_timer * 30.0))
+			pip.color = Color(
+					_PIP_FLASH_COLOR.r,
+					_PIP_FLASH_COLOR.g + (1.0 - _PIP_FLASH_COLOR.g) * blink,
+					_PIP_FLASH_COLOR.b,
+					_PIP_FLASH_COLOR.a)
+		elif i < player.hp:
+			pip.color = _PIP_FULL_COLOR
+		else:
+			pip.color = _PIP_EMPTY_COLOR
+
+
 func _update_hud() -> void:
 	if _hud_label == null or player == null:
 		return
+	_update_hp_pips()
 	var ch: float = maxf(1.0, player.character_height)
 	var vel_ch: Vector2 = player.velocity / ch
 	var state: String = "GROUNDED" if player.is_on_floor() else "AIRBORNE"
@@ -220,9 +270,7 @@ func _update_hud() -> void:
 			_format_dir(player.get_aim_direction_preview()), _format_dir(player.parry_direction),
 		],
 		"RANGE %.1f CH  ±%.1f°" % [player.parry_hitbox_range_ch, player.parry_angular_coverage_deg],
-		"CD RESET: ATTACK %s / SURFACE %s" % [
-			str(player.reset_cooldown_on_attack_parry), str(player.reset_cooldown_on_surface_parry),
-		],
+		"CD  SUCCESS %.2fs  /  MISS %.2fs" % [player.parry_success_cooldown, player.parry_cooldown],
 	])
 
 
