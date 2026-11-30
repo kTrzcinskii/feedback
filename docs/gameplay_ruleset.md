@@ -125,14 +125,14 @@ The player can also parry solid surfaces without requiring an enemy attack.
 
 When the player activates a parry directed towards a solid surface and the surface intersects the active parry hitbox:
 
-- The player receives an impulse directed away from the contacted surface.
-- The impulse is based on the surface normal.
+- The player receives an impulse directed opposite to the parry direction: the player pushes off the surface the way they parried into it.
+- For a straight parry this is the direction away from the contacted surface (the surface normal). A diagonal parry launches diagonally: a down-left parry launches the player up-right, whether the surface hit was the floor or a wall.
 - Existing tangential velocity is preserved.
 - The resulting movement allows the player to bounce off walls, ceilings and floors.
 
 This mechanic is intended to provide an alternative to conventional wall jumping.
 
-For example, a player approaching a vertical wall can perform a right-facing parry to propel themselves to the left. Similarly, a downward-facing parry against the floor can produce an upward impulse.
+For example, a player approaching a vertical wall can perform a right-facing parry to propel themselves to the left. Similarly, a downward-facing parry against the floor can produce an upward impulse, and a down-left parry produces an up-right one.
 
 Ordinary surface collisions must not produce this effect. The player must explicitly perform a successful surface parry.
 
@@ -174,6 +174,8 @@ Initial rules:
 An important exception is momentum obtained through parrying.
 
 Parry-generated momentum should not be discarded simply because the player releases the movement button.
+
+On the ground, however, it is not kept forever: an impulse that does not lift the player off the floor (a wall parry or a physical attack parry while standing) produces a slide that bleeds off through friction until the player stops, or settles into ordinary running speed when a direction is held. Jumping during the slide carries the remaining momentum into the air.
 
 ### 3.2. Jumping and gravity
 
@@ -224,7 +226,7 @@ This means consecutive parries can build upon previously acquired momentum.
 
 Gravity and air control continue to influence the player after the impulse is applied.
 
-The player retains the resulting momentum while airborne until another force or collision modifies it.
+The player retains the resulting momentum while airborne until another force or collision modifies it. On the ground it decays at the ground momentum drag rate (Section 3.1).
 
 ### 3.5. Surface collision and bouncing
 
@@ -247,13 +249,13 @@ The interaction consists of two components:
 
 1. Momentum redirection: If the player is moving towards the surface, the velocity component perpendicular to the surface is reflected. The tangential component is preserved.
 
-2. Momentum generation: An additional impulse is applied in the direction of the surface normal, allowing the player to generate momentum even when standing still or moving away from the surface.
+2. Momentum generation: An additional impulse is applied opposite to the locked parry direction, allowing the player to generate momentum even when standing still or moving away from the surface.
 
-For a surface with outward unit normal `n`, the resulting velocity can be expressed as:
+For a surface with outward unit normal `n` and the locked parry direction `d`, the resulting velocity can be expressed as:
 
-`v_new = v_reflected + J * n`
+`v_new = v_reflected - J * d`
 
-where `J` is the magnitude of the additional surface-parry impulse.
+where `J` is the magnitude of the additional surface-parry impulse. For a straight parry `-d` equals `n`; a diagonal `d` launches diagonally.
 
 If the player is moving towards the surface (`dot(v, n) < 0`), the reflected velocity is calculated as:
 
@@ -314,6 +316,7 @@ The following table collects the parameters that should be exposed for testing a
 | Jump velocity | TBD | CH/s |
 | Gravity | TBD | CH/s² |
 | Air control acceleration | TBD | CH/s² |
+| Ground momentum drag | 30 | CH/s² |
 | Physical attack impulse | TBD | CH/s |
 | Surface parry impulse | TBD | CH/s |
 

@@ -52,6 +52,8 @@ enum ParryState {
 @export var gravity_ch: float = 22.0
 ## Airborne horizontal control acceleration (in CH/s²)
 @export var air_control_acceleration_ch: float = 18.0
+## Parry momentum drag while on the ground (CH/s²); kept in the air
+@export var ground_momentum_drag_ch: float = 30.0
 
 @export_group("Health & Collision")
 @export var max_hp: int = 3
@@ -346,6 +348,15 @@ func _update_movement_and_gravity(delta: float, input_x: float, jump_just_presse
 	if is_on_floor() and not _impulse_applied_this_tick and not has_parry_momentum:
 		# ordinary horizontal movement
 		velocity.x = move_sign * max_ground_movement_speed
+	elif grounded and has_parry_momentum:
+		var target_vx: float = move_sign * max_ground_movement_speed if has_h_input else 0.0
+		var drag: float = ground_momentum_drag_ch * character_height
+		if has_h_input:
+			drag += air_acceleration
+		velocity.x = move_toward(velocity.x, target_vx, drag * delta)
+		if is_equal_approx(velocity.x, target_vx):
+			velocity.x = target_vx
+			has_parry_momentum = false
 	else:
 		# Airborne movement or parry-generated momentum preservation & adjustment
 		if has_h_input:
@@ -355,11 +366,6 @@ func _update_movement_and_gravity(delta: float, input_x: float, jump_just_presse
 				pass
 			else:
 				velocity.x = move_toward(velocity.x, target_vx, air_acceleration * delta)
-				# Reset parry momentum
-				if grounded and has_parry_momentum and is_equal_approx(velocity.x, target_vx):
-					has_parry_momentum = false
-		elif not has_parry_momentum and grounded:
-			velocity.x = 0.0
 
 
 func _move_character_body_2D(delta: float) -> void:
@@ -589,7 +595,7 @@ func apply_parry_impulse(delta_v: Vector2) -> void:
 
 ## Environmental surface parry reflection & impulse
 ## v_reflected = v - (1 + e) * dot(v, n) * n if dot(v, n) < 0, else v
-## v_new = v_reflected + J * n
+## v_new = v_reflected + J * (-parry_direction)
 func apply_surface_parry_bounce(
 		surface_normal: Vector2,
 		restitution: float=-1.0,
@@ -604,8 +610,9 @@ func apply_surface_parry_bounce(
 	var v_reflected: Vector2 = (velocity - (1.0 + e) * v_dot_n * n) if v_dot_n < 0.0 else velocity
 	var base_impulse_ch: float = custom_impulse_ch if custom_impulse_ch >= 0.0 else surface_parry_impulse_ch
 	var j_impulse: float = base_impulse_ch * character_height * impulse_multiplier
+	var launch_dir: Vector2 = -parry_direction.normalized() if parry_direction.length_squared() > 1e-6 else n
 
-	velocity = v_reflected + j_impulse * n
+	velocity = v_reflected + j_impulse * launch_dir
 	has_parry_momentum = true
 	_impulse_applied_this_tick = true
 
