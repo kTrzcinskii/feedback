@@ -148,6 +148,11 @@ func can_damage_player(player: Node2D) -> bool:
 
 
 func on_parried(player: Node2D, _parry_dir: Vector2) -> bool:
+	# A shot already flying away is no threat; reversing it would send it back into the player
+	if player != null:
+		var player_origin: Vector2 = player.call("get_parry_origin_global") if player.has_method("get_parry_origin_global") else player.global_position
+		if velocity.dot(global_position - player_origin) > 0.0:
+			return false
 	# Reverse velocity by 180 degrees, preserving original speed (Section 2.5.A)
 	_flight_mode = FlightMode.STRAIGHT
 	_path_curve = null
