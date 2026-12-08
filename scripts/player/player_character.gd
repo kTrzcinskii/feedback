@@ -428,8 +428,7 @@ func _start_parry(dir_input: Vector2) -> void:
 	show_parry()
 
 	if animated_sprite != null:
-		if animated_sprite.animation != PlayerAnimatedSprite.PARRY:
-			_prev_animation = animated_sprite.animation
+		_remember_animation()
 		animated_sprite.play(PlayerAnimatedSprite.PARRY)
 
 	parry_started.emit(parry_direction, parry_active_duration)
@@ -770,8 +769,7 @@ func take_damage(amount: int, source: Object=null, ignore_invulnerability: bool=
 		# Temporary invulnerability
 		invulnerability_timer = invulnerability_duration
 		if animated_sprite != null and parry_state != ParryState.ACTIVE:
-			if animated_sprite.animation != PlayerAnimatedSprite.HURT:
-				_prev_animation = animated_sprite.animation
+			_remember_animation()
 			animated_sprite.play_hurt()
 
 
@@ -818,6 +816,13 @@ func reset_player_state(spawn_global_position: Vector2) -> void:
 		animated_sprite.flip_h = false
 		animated_sprite.modulate = Color(1.0, 1.0, 1.0, 1.0)
 		animated_sprite.play_idle()
+
+
+## HURT and PARRY return to _prev_animation, so storing either would loop forever.
+func _remember_animation() -> void:
+	var current: StringName = animated_sprite.animation
+	if current != PlayerAnimatedSprite.HURT and current != PlayerAnimatedSprite.PARRY:
+		_prev_animation = current
 
 
 func _on_animation_finished() -> void:
