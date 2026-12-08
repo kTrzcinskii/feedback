@@ -4,15 +4,14 @@ extends Area2D
 @export var destination_level: PackedScene
 @export var destination_start_id: StringName = &"entry"
 
-var _transition_started: bool = false
-
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 
 
 func _on_body_entered(body: Node2D) -> void:
-	if _transition_started or not body is PlayerCharacter:
+	# LevelTransition itself refuses a second transition while one is pending (FB210)
+	if not body is PlayerCharacter:
 		return
 	var player := body as PlayerCharacter
 	if player.is_dead or player.hp <= 0:
@@ -23,7 +22,4 @@ func _on_body_entered(body: Node2D) -> void:
 		push_error("Cannot use room exit: LevelTransition autoload is missing.")
 		return
 
-	var result: Error = transition_service.transition_to(
-			destination_level, destination_start_id, player)
-	if result == OK:
-		_transition_started = true
+	transition_service.transition_to(destination_level, destination_start_id, player)
