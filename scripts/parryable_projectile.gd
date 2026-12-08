@@ -154,6 +154,7 @@ func on_parried(player: Node2D, _parry_dir: Vector2) -> bool:
 	_homing_target = null
 	velocity = -velocity
 	direction = -direction
+	_lifetime = 0.0
 	is_reflected = true
 	ignore_player_until_exit = true
 	_ignored_player = player
