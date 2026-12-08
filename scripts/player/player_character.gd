@@ -78,6 +78,7 @@ var _cooldown_total: float = 0.0
 var _surface_parried_in_current_window: bool = false
 var _parried_targets_in_current_window: Array[int] = []
 var _parried_targets_this_tick: Array[int] = []
+var _damaging_attacks_this_tick: Array[int] = []
 var _impulse_applied_this_tick: bool = false
 var _pre_slide_velocity: Vector2 = Vector2.ZERO
 var _prev_animation: StringName = PlayerAnimatedSprite.IDLE
@@ -299,6 +300,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_parried_targets_this_tick.clear()
+	_damaging_attacks_this_tick.clear()
 	_impulse_applied_this_tick = false
 	if invulnerability_timer > 0.0:
 		invulnerability_timer = maxf(0.0, invulnerability_timer - delta)
@@ -477,11 +479,12 @@ func _resolve_active_parry_against_attacks() -> void:
 		return
 	var attacks: Array[Node] = get_tree().get_nodes_in_group("parryable_attacks")
 	for node in attacks:
-		if not is_instance_valid(node) or not (node is Node2D):
+		if not is_instance_valid(node) or not (node is Node2D) or node.is_queued_for_deletion():
 			continue
 		var attack := node as Node2D
 		var inst_id: int = attack.get_instance_id()
-		if _parried_targets_in_current_window.has(inst_id):
+		# An attack that already hit the player this tick can't also be parried (Section 2.6)
+		if _parried_targets_in_current_window.has(inst_id) or _damaging_attacks_this_tick.has(inst_id):
 			continue
 
 		if attack.has_method("is_attack_active") and not bool(attack.call("is_attack_active")):
@@ -668,6 +671,7 @@ func _resolve_unparried_attacks_and_hazards() -> void:
 		var dist: float = Geometry2D.get_closest_point_to_segment(origin, start_pos, end_pos).distance_to(origin)
 
 		if dist <= (hurtbox_radius + hit_radius):
+			_damaging_attacks_this_tick.append(inst_id)
 			if attack is ParryableProjectile:
 				attack.queue_free()
 				if parry_state == ParryState.ACTIVE or _parry_failure_cue_grace_remaining > 0.0:
@@ -793,6 +797,7 @@ func reset_player_state(spawn_global_position: Vector2) -> void:
 	_surface_parried_in_current_window = false
 	_parried_targets_in_current_window.clear()
 	_parried_targets_this_tick.clear()
+	_damaging_attacks_this_tick.clear()
 	_impulse_applied_this_tick = false
 	_pre_slide_velocity = Vector2.ZERO
 	_land_visual_timer = 0.0
