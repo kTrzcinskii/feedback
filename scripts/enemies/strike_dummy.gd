@@ -67,10 +67,12 @@ func _physics_process(delta: float) -> void:
 				_strike_travel = 0.0
 				_enter_phase(Phase.STRIKE)
 		Phase.STRIKE:
-			_strike_travel = minf(_strike_travel + strike_speed * delta, strike_distance)
-			global_position = _strike_start + _dir_norm * _strike_travel
+			# Recover one tick after arriving, so the player (who runs first) still sees the final segment
 			if _strike_travel >= strike_distance:
 				_enter_phase(Phase.RECOVER)
+			else:
+				_strike_travel = minf(_strike_travel + strike_speed * delta, strike_distance)
+				global_position = _strike_start + _dir_norm * _strike_travel
 		Phase.RECOVER:
 			global_position = global_position.lerp(_origin, clampf(delta * 6.0, 0.0, 1.0))
 			if phase_timer >= recover_duration:
