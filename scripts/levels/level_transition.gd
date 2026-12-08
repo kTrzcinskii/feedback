@@ -4,6 +4,7 @@ extends Node
 var _pending_start_id: StringName = &""
 var _pending_player_hp: int = -1
 var _transition_pending: bool = false
+var _pending_player: PlayerCharacter = null
 
 
 func transition_to(destination: PackedScene, start_id: StringName, player: PlayerCharacter) -> Error:
@@ -16,12 +17,20 @@ func transition_to(destination: PackedScene, start_id: StringName, player: Playe
 
 	_pending_start_id = start_id
 	_pending_player_hp = player.hp
+	_pending_player = player
 	_transition_pending = true
 	call_deferred("_change_scene", destination)
 	return OK
 
 
 func _change_scene(destination: PackedScene) -> void:
+	# The player may have been hit or killed later in the tick that touched the exit
+	if is_instance_valid(_pending_player):
+		if _pending_player.is_dead:
+			_clear_pending_transition()
+			return
+		_pending_player_hp = _pending_player.hp
+	_pending_player = null
 	var result: Error = get_tree().change_scene_to_packed(destination)
 	if result != OK:
 		_clear_pending_transition()
@@ -46,4 +55,5 @@ func consume_pending_transition() -> Dictionary:
 func _clear_pending_transition() -> void:
 	_pending_start_id = &""
 	_pending_player_hp = -1
+	_pending_player = null
 	_transition_pending = false
