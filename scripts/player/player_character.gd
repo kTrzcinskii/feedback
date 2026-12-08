@@ -288,6 +288,13 @@ func _read_jump_just_pressed() -> bool:
 	return Input.is_action_just_pressed("Jump") if InputMap.has_action("Jump") else false
 
 
+## True if Parry went down since the last tick, even if it is already released again.
+func _read_parry_just_pressed() -> bool:
+	if use_simulated_input:
+		return false
+	return Input.is_action_just_pressed("Parry") if InputMap.has_action("Parry") else false
+
+
 func _read_parry_pressed() -> bool:
 	if use_simulated_input:
 		return sim_parry_pressed
@@ -307,12 +314,13 @@ func _physics_process(delta: float) -> void:
 	var parry_dir_input: Vector2 = _read_parry_direction_input()
 	var jump_just_pressed: bool = _read_jump_just_pressed()
 	var parry_pressed: bool = _read_parry_pressed()
+	var parry_tapped: bool = _read_parry_just_pressed()
 
 	# Update facing direction from horizontal movement when not locked in an active parry
 	if absf(move_x) > 0.1 and parry_state != ParryState.ACTIVE:
 		facing_direction = 1 if move_x > 0.0 else -1
 
-	_update_parry_cycle(delta, parry_dir_input, parry_pressed)
+	_update_parry_cycle(delta, parry_dir_input, parry_pressed, parry_tapped)
 
 	_update_movement_and_gravity(delta, move_x, jump_just_pressed)
 
@@ -387,7 +395,7 @@ func _move_character_body_2D(delta: float) -> void:
 		_airborne_time = 0.0
 
 
-func _update_parry_cycle(delta: float, dir_input: Vector2, parry_pressed: bool) -> void:
+func _update_parry_cycle(delta: float, dir_input: Vector2, parry_pressed: bool, parry_tapped: bool=false) -> void:
 	_parry_failure_cue_grace_remaining = maxf(0.0, _parry_failure_cue_grace_remaining - delta)
 
 	# Advance active window / cooldown timers
@@ -407,7 +415,7 @@ func _update_parry_cycle(delta: float, dir_input: Vector2, parry_pressed: bool) 
 	if not parry_pressed:
 		_parry_requires_release = false
 
-	if parry_state == ParryState.IDLE and parry_pressed and not _parry_requires_release:
+	if parry_state == ParryState.IDLE and ((parry_pressed and not _parry_requires_release) or parry_tapped):
 		_start_parry(dir_input)
 
 	if parry_pressed:
@@ -787,7 +795,6 @@ func reset_player_state(spawn_global_position: Vector2) -> void:
 	_parry_failure_cue_grace_remaining = 0.0
 	parry_direction = Vector2.RIGHT
 	has_parry_momentum = false
-	_parry_requires_release = false
 	_parry_succeeded_in_current_window = false
 	_cooldown_total = 0.0
 	_surface_parried_in_current_window = false
@@ -802,6 +809,8 @@ func reset_player_state(spawn_global_position: Vector2) -> void:
 	sim_parry_dir = Vector2.INF
 	sim_jump_just_pressed = false
 	sim_parry_pressed = false
+	# A button still held through death/reset must be released before the next parry
+	_parry_requires_release = _read_parry_pressed()
 	_set_parry_hitbox_enabled(false)
 	if _parry_feedback != null:
 		_parry_feedback.clear_outcomes()
