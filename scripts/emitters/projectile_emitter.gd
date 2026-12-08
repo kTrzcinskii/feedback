@@ -166,8 +166,9 @@ func fire_once() -> void:
 			var spline := _resolve_spline()
 			var curve := spline[0] as Curve2D
 			if curve != null and curve.point_count >= 2:
-				projectile.configure_spline_flight(global_position, curve,
-						spline[1] as Transform2D, actual_speed, self)
+				var curve_xform := spline[1] as Transform2D
+				projectile.configure_spline_flight(curve_xform * curve.sample_baked(0.0), curve,
+						curve_xform, actual_speed, self)
 			else:
 				projectile.configure(global_position, _launch_direction(), actual_speed, self)
 		PathMode.TRACK_TARGET:
