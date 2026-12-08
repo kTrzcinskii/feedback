@@ -556,6 +556,8 @@ func _resolve_active_parry_against_surfaces() -> void:
 		var result: Dictionary = space_state.intersect_ray(query)
 		if not result.is_empty():
 			var normal: Vector2 = result.get("normal", Vector2.ZERO)
+			if _is_one_way_pass_through_side(result):
+				continue
 			if normal.length_squared() > 1e-6 and parry_direction.dot(normal) < -0.1:
 				var hit_pos: Vector2 = result.get("position", origin)
 				var d_sq: float = origin.distance_squared_to(hit_pos)
@@ -587,6 +589,19 @@ func _resolve_active_parry_against_surfaces() -> void:
 
 	apply_surface_parry_bounce(surface_normal, restitution, impulse_mult, custom_impulse_ch)
 	_on_parry_success(collider, &"surface", hit_point)
+
+
+## One-way platforms are solid only on their top face; any other face can't be parried.
+func _is_one_way_pass_through_side(hit: Dictionary) -> bool:
+	var body := hit.get("collider", null) as CollisionObject2D
+	if body == null:
+		return false
+	var owner_id: int = body.shape_find_owner(int(hit.get("shape", 0)))
+	var shape_node := body.shape_owner_get_owner(owner_id) as CollisionShape2D
+	if shape_node == null or not shape_node.one_way_collision:
+		return false
+	var solid_side: Vector2 = -shape_node.global_transform.y.normalized()
+	return (hit.get("normal", Vector2.ZERO) as Vector2).dot(solid_side) < 0.7
 
 
 ## Momentum and impulse application (v_new = v_old + delta_v)
