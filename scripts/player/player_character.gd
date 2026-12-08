@@ -355,7 +355,7 @@ func _update_movement_and_gravity(delta: float, input_x: float, jump_just_presse
 	elif grounded and has_parry_momentum:
 		var target_vx: float = move_sign * max_ground_movement_speed if has_h_input else 0.0
 		var drag: float = ground_momentum_drag_ch * character_height
-		if has_h_input:
+		if has_h_input and move_sign != signf(velocity.x):
 			drag += air_acceleration
 		velocity.x = move_toward(velocity.x, target_vx, drag * delta)
 		if is_equal_approx(velocity.x, target_vx):
