@@ -156,10 +156,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if player == null or player.is_dead:
 		return
-	if event.keycode != KEY_1 or player.hp >= player.max_hp:
+	if event.keycode == KEY_1 and player.hp < player.max_hp:
+		player.hp += 1
+		_pip_flash_timer = 0.0
+	elif event.keycode == KEY_2 and not player.is_invulnerable():
+		player.invulnerability_timer = 2.0
+	else:
 		return
-	player.hp += 1
-	_pip_flash_timer = 0.0
 	_shop_credit = false
 	get_viewport().set_input_as_handled()
 
@@ -273,7 +276,7 @@ func _update_hud() -> void:
 	if player.is_invulnerable():
 		state = "INVULNERABLE  %.2fs" % player.invulnerability_timer
 	_hud_label.text = "\n".join([
-		"SHOP   1 credit   [1] Heal +1 HP" if _shop_credit else "SHOP   Credit spent",
+		"SHOP   1 credit   [1] Tonic +1 HP   [2] Shield 2s" if _shop_credit else "SHOP   Credit spent",
 		"HP  %d / %d     •     %s" % [player.hp, player.max_hp, state],
 		"VELOCITY   %.0f, %.0f px/s  /  %.1f, %.1f CH/s" % [
 			player.velocity.x, player.velocity.y, vel_ch.x, vel_ch.y,
