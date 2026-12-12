@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/shop/merchant.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://assets/sheets/merchant-bone-peddler-idle.svg" id="art"]
+
+[node name="Merchant" instance=ExtResource("base")]
+
+[node name="Traveller" parent="." index="1"]
+texture = ExtResource("art")
+offset = Vector2(0, -23)

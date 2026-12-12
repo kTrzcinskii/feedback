@@ -17,3 +17,8 @@ The held stack carries into the next room. Restarting or dying restores the stac
 Place `scenes/shop/merchant.tscn` in a room and edit **Tonics**, **Shields** and optional **Dialogue**
 in the Inspector. The default merchant carries three tonics and one shield and disappears when sold out.
 The player's `max_stack_size` defaults to 3. Set it to 1 to disable stacking.
+
+For a different appearance, drag a scene from `scenes/shop/merchants/` into the room.
+Feathercap, Bone Peddler, Kit the Collector and Prism Moth inherit the base merchant's
+trading, dialogue and sold-out effect. Their single-frame textures in `assets/sheets/`
+come from the SVG pipeline's `generated/sheets/merchant-*-idle.svg` exports.
