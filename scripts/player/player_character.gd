@@ -60,6 +60,15 @@ enum ParryState {
 @export var hurtbox_radius: float = 22.0
 @export var parry_origin_offset: Vector2 = Vector2(0.0, -32.0)
 
+@export_group("Shop")
+@export_range(1, 99) var max_stack_size := 3
+
+enum Item { EMPTY, TONIC, SHIELD }
+const STARTING_CREDITS := 4 # Temporary until rooms award coins.
+var credits := STARTING_CREDITS
+var held_item := Item.EMPTY
+var item_count := 0
+
 var hp: int = 3
 var is_dead: bool = false
 var invulnerability_timer: float = 0.0
@@ -775,7 +784,41 @@ func take_damage(amount: int, source: Object=null, ignore_invulnerability: bool=
 			animated_sprite.play_hurt()
 
 
+func buy_item(item: Item, replace := false) -> bool:
+	if is_dead or credits <= 0 or item == Item.EMPTY:
+		return false
+	if held_item == item:
+		if item_count >= max_stack_size:
+			return false
+	else:
+		if item_count > 0 and not replace:
+			return false
+		held_item = item
+		item_count = 0
+	item_count += 1
+	credits -= 1
+	return true
+
+
+func use_item() -> void:
+	if is_dead or item_count == 0:
+		return
+	match held_item:
+		Item.TONIC:
+			if hp >= max_hp:
+				return
+			hp += 1
+		Item.SHIELD:
+			if is_invulnerable():
+				return
+			invulnerability_timer = 2.0
+	item_count -= 1
+	if item_count == 0:
+		held_item = Item.EMPTY
+
+
 func reset_player_state(spawn_global_position: Vector2) -> void:
+	credits = STARTING_CREDITS
 	global_position = spawn_global_position
 	velocity = Vector2.ZERO
 	hp = max_hp

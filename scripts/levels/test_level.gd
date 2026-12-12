@@ -24,7 +24,8 @@ const _PIP_FLASH_DURATION: float = 0.6
 var _initial_spawn_pos: Vector2 = Vector2.ZERO
 var _reset_pending: bool = false
 var _reset_timer: float = 0.0
-var _shop_credit := true
+var _entry_item := PlayerCharacter.Item.EMPTY
+var _entry_count := 0
 var _hud_label: Label = null
 var _projectile_bounds: Rect2 = Rect2()
 var _bounds_ready: bool = false
@@ -71,6 +72,10 @@ func _apply_transition_spawn(transition: Dictionary) -> void:
 
 	_initial_spawn_pos = target_start.global_position
 	player.reset_player_state(_initial_spawn_pos)
+	_entry_item = transition["item"]
+	_entry_count = mini(transition["count"], player.max_stack_size)
+	player.held_item = _entry_item
+	player.item_count = _entry_count
 	player.hp = clampi(int(transition.get("player_hp", player.max_hp)), 1, player.max_hp)
 
 
@@ -109,6 +114,10 @@ func _setup_hud() -> void:
 			pip.color = _PIP_FULL_COLOR
 			layout.add_child(pip)
 			_hp_pips.append(pip)
+
+		var shop := preload("res://scenes/shop/shop_ui.tscn").instantiate()
+		shop.player = player
+		layout.add_child(shop)
 
 	_hud_label = Label.new()
 	_hud_label.name = "TelemetryLabel"
@@ -151,24 +160,7 @@ func _physics_process(delta: float) -> void:
 	_update_hud()
 
 
-func _unhandled_key_input(event: InputEvent) -> void:
-	if not event.is_pressed() or event.is_echo() or not _shop_credit:
-		return
-	if player == null or player.is_dead:
-		return
-	if event.keycode == KEY_1 and player.hp < player.max_hp:
-		player.hp += 1
-		_pip_flash_timer = 0.0
-	elif event.keycode == KEY_2 and not player.is_invulnerable():
-		player.invulnerability_timer = 2.0
-	else:
-		return
-	_shop_credit = false
-	get_viewport().set_input_as_handled()
-
-
 func reset_room() -> void:
-	_shop_credit = true
 	_reset_pending = false
 	_reset_timer = 0.0
 	_pip_flash_timer = 0.0
@@ -184,6 +176,8 @@ func reset_room() -> void:
 
 	if player != null:
 		player.reset_player_state(_initial_spawn_pos)
+		player.held_item = _entry_item
+		player.item_count = _entry_count
 
 
 ## Terrain union grown by the margin, computed once on first request.
@@ -253,7 +247,7 @@ func _update_hp_pips() -> void:
 		return
 	for i in range(_hp_pips.size()):
 		var pip := _hp_pips[i]
-		if i == _pip_flash_index and _pip_flash_timer > 0.0:
+		if i >= player.hp and i == _pip_flash_index and _pip_flash_timer > 0.0:
 			var blink: float = 0.5 + 0.5 * absf(sin(_pip_flash_timer * 30.0))
 			pip.color = Color(
 					_PIP_FLASH_COLOR.r,
@@ -276,7 +270,6 @@ func _update_hud() -> void:
 	if player.is_invulnerable():
 		state = "INVULNERABLE  %.2fs" % player.invulnerability_timer
 	_hud_label.text = "\n".join([
-		"SHOP   1 credit   [1] Tonic +1 HP   [2] Shield 2s" if _shop_credit else "SHOP   Credit spent",
 		"HP  %d / %d     •     %s" % [player.hp, player.max_hp, state],
 		"VELOCITY   %.0f, %.0f px/s  /  %.1f, %.1f CH/s" % [
 			player.velocity.x, player.velocity.y, vel_ch.x, vel_ch.y,

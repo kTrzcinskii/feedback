@@ -1,4 +1,4 @@
-## Verify room exits load the configured scene, spawn, and carry only player HP.
+## Verify room exits load the configured scene, spawn, and carry player HP and consumables.
 ## Run: godot --headless --path . -s res://tests/level_transition_test.gd
 extends SceneTree
 
@@ -37,6 +37,7 @@ func _run() -> void:
 		return
 
 	player.hp = 2
+	player.buy_item(PlayerCharacter.Item.SHIELD)
 	player.velocity = Vector2(120, -80)
 	player.parry_state = PlayerCharacter.ParryState.COOLDOWN
 	player.parry_timer = 0.12
@@ -64,6 +65,14 @@ func _run() -> void:
 					and is_zero_approx(destination_player.parry_timer)
 					and is_zero_approx(destination_player.invulnerability_timer),
 					"movement, parry, and temporary effects reset at the destination")
+
+			_check(destination_player.held_item == PlayerCharacter.Item.SHIELD
+					and destination_player.item_count == 1, "held shield carries over")
+			destination_player.use_item()
+			_check(destination_player.is_invulnerable(), "shield works without a merchant")
+			second_room.reset_room()
+			_check(destination_player.held_item == PlayerCharacter.Item.SHIELD
+					and destination_player.item_count == 1, "reset restores entry inventory")
 
 	_finish()
 

@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[sub_resource type="RectangleShape2D" id="Range"]
+size = Vector2(160, 76)
+
+[node name="Merchant" type="Area2D" groups=["merchants"]]
+collision_layer = 0
+z_index = -1
+
+[node name="Range" type="CollisionShape2D" parent="."]
+position = Vector2(0, -38)
+shape = SubResource("Range")
+
+[node name="Cloak" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-30, 0, -22, -47, -10, -70, 5, -81, 23, -56, 20, -39, 31, 0)
+color = Color(0.286275, 0.384314, 0.47451, 1)
+
+[node name="Hood" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-17, -45, -8, -61, 4, -68, 17, -51, 14, -41, 0, -35)
+color = Color(0.0627451, 0.0980392, 0.180392, 1)
+
+[node name="Eyes" type="Label" parent="."]
+offset_left = -9.0
+offset_top = -63.0
+theme_override_colors/font_color = Color(1, 0.858824, 0.533333, 1)
+text = "• •"
+
+[node name="Counter" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-44, 0, -44, -30, 44, -30, 44, 0)
+color = Color(0.188235, 0.156863, 0.239216, 1)
+
+[node name="Trim" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-47, -27, -47, -32, 47, -32, 47, -27)
+color = Color(0.901961, 0.709804, 0.407843, 1)
+
+[node name="Sign" type="Label" parent="."]
+offset_left = -44.0
+offset_top = -24.0
+offset_right = 44.0
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.890196, 0.658824, 1)
+theme_override_font_sizes/font_size = 13
+text = "SHOP"
