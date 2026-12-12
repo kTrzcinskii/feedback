@@ -4,12 +4,16 @@
 
 ## Merchant playtest
 
-Look for the stall to the right of spawn in progression room 01 or to the left in The Proving Hall.
-Press **F** nearby to pause and trade. Buy a tonic with **1** or a shield with **2**.
-**Enter** confirms replacing the whole stack. **Esc** backs out or closes the shop.
-Press **Q** during play to heal 1 HP or gain 2 seconds of invulnerability.
+Find the merchant to the right of spawn in progression room 01 or to the left in The Proving Hall.
+Click **Trade** nearby to pause, then click an item to buy it. Switching items requires confirmation
+and discards the previous stack. Click the held item beside the HP squares to use it.
 
-Each room attempt grants four temporary credits. Each purchase costs one.
-The held stack carries into the next room. Restarting or dying restores the stack you entered with.
-Set the player's `max_stack_size` in the Inspector (default 3, set to 1 to disable stacking).
-Add or remove `scenes/shop/merchant.tscn` to change where trading is available.
+Tab or the arrow keys move focus in the shop. Enter activates the focused button and Esc goes back.
+Page Up and Page Down scroll longer monologues. F opens trade and Q uses the held item during play.
+
+Each attempt grants four temporary credits. One credit buys a tonic (+1 HP) or shield (2 seconds of invulnerability).
+The held stack carries into the next room. Restarting or dying restores the stack you entered with and restocks merchants.
+
+Place `scenes/shop/merchant.tscn` in a room and edit **Tonics**, **Shields** and optional **Dialogue**
+in the Inspector. The default merchant carries three tonics and one shield and disappears when sold out.
+The player's `max_stack_size` defaults to 3. Set it to 1 to disable stacking.

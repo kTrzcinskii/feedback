@@ -3,46 +3,83 @@ extends Control
 const Item := PlayerCharacter.Item
 
 var player: PlayerCharacter
+var _merchant: Merchant
 var _pending := Item.EMPTY
 @onready var overlay: ColorRect = $Overlay
-@onready var offer: Label = $Overlay/Panel/Offer
+@onready var trade: Button = $Trade
+@onready var held: Button = $Held
 
 
-func _near_merchant() -> bool:
-	for merchant: Area2D in get_tree().get_nodes_in_group("merchants"):
-		if merchant.overlaps_body(player):
-			return true
-	return false
+func _ready() -> void:
+	trade.pressed.connect(_open)
+	held.pressed.connect(player.use_item)
+	%Tonic.pressed.connect(_select.bind(Item.TONIC))
+	%Shield.pressed.connect(_select.bind(Item.SHIELD))
+	%Replace.pressed.connect(_buy)
+	%Leave.pressed.connect(_back)
+
+
+func _near_merchant() -> Merchant:
+	for merchant: Merchant in get_tree().get_nodes_in_group("merchants"):
+		if merchant.monitoring and merchant.overlaps_body(player):
+			return merchant
+	return null
 
 
 func _physics_process(_delta: float) -> void:
-	var status := _balance()
-	if player.item_count:
-		status += "    [Q] %s ×%d" % [_item_name(player.held_item), player.item_count]
-	if not player.is_dead and _near_merchant():
-		status += "\n[F] Trade"
-	$Status.text = status
+	_refresh_hud()
 
 
-func _balance() -> String:
-	return "1 credit" if player.credits == 1 else "%d credits" % player.credits
+func _refresh_hud() -> void:
+	if overlay.visible:
+		return
+	$Balance.text = "1 credit" if player.credits == 1 else "%d credits" % player.credits
+	held.visible = player.item_count > 0 and not player.is_dead and not get_tree().paused
+	if held.visible:
+		held.icon = _button(player.held_item).icon
+		held.text = "Use %s ×%d" % [_item_name(player.held_item), player.item_count]
+		held.reset_size()
+	_merchant = null if player.is_dead or get_tree().paused else _near_merchant()
+	trade.visible = _merchant != null
+	if trade.visible:
+		trade.position = _merchant.get_global_transform_with_canvas().origin - Vector2(trade.size.x / 2, 148)
+
+
+func _button(item: Item) -> Button:
+	return %Tonic if item == Item.TONIC else %Shield
 
 
 func _item_name(item: Item) -> String:
 	return "Tonic" if item == Item.TONIC else "Shield"
 
 
+func _input(event: InputEvent) -> void:
+	# Space jumps during gameplay, even after clicking or tabbing to a HUD button.
+	if not overlay.visible and event is InputEventKey and event.keycode == KEY_SPACE:
+		if held.has_focus() or trade.has_focus():
+			get_viewport().gui_release_focus()
+
+
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event.is_pressed() or event.is_echo():
 		return
 	if overlay.visible:
-		_trade(event.keycode)
+		if event.is_action("ui_cancel"):
+			_back()
+		elif event.keycode == KEY_PAGEUP or event.keycode == KEY_PAGEDOWN:
+			var scroll: VScrollBar = %Dialogue.get_v_scroll_bar()
+			scroll.value += scroll.page if event.keycode == KEY_PAGEDOWN else -scroll.page
+		elif event.is_action("ui_left") or event.is_action("ui_right"):
+			var focus := get_viewport().gui_get_focus_owner()
+			if focus:
+				if event.is_action("ui_right"):
+					focus.find_next_valid_focus().grab_focus()
+				else:
+					focus.find_prev_valid_focus().grab_focus()
 	elif get_tree().paused or player.is_dead:
 		return
-	elif event.keycode == KEY_F and _near_merchant():
-		get_tree().paused = true
-		overlay.show()
-		_show_stock()
+	elif event.keycode == KEY_F:
+		_open()
 	elif event.keycode == KEY_Q:
 		player.use_item()
 	else:
@@ -50,43 +87,84 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+func _open() -> void:
+	if get_tree().paused or player.is_dead or not is_instance_valid(_merchant):
+		return
+	get_tree().paused = true
+	trade.hide()
+	held.hide()
+	overlay.show()
+	%Credits.text = $Balance.text
+	_show_stock()
+
+
 func _show_stock() -> void:
 	_pending = Item.EMPTY
-	offer.text = "%s     ·     1 credit each\n\n[1]  Tonic     +1 HP\n[2]  Shield     2s invulnerability\n\n[Esc]  Leave" % _balance()
-
-
-func _trade(key: Key) -> void:
-	if key == KEY_ESCAPE:
-		if _pending != Item.EMPTY:
-			_show_stock()
-		else:
-			_close()
-		return
-	if _pending != Item.EMPTY:
-		if key == KEY_ENTER and player.buy_item(_pending, true):
-			_close()
-		return
-	if key != KEY_1 and key != KEY_2:
-		return
-	var item := Item.TONIC if key == KEY_1 else Item.SHIELD
-	if player.buy_item(item):
-		_close()
-	elif player.credits <= 0:
-		offer.text = "No credits left\n\n[Esc]  Leave"
-	elif player.held_item == item:
-		_show_stock()
-		offer.text = "Stack full\n" + offer.text
+	%Dialogue.text = _merchant.dialogue.strip_edges()
+	%Dialogue.visible = not %Dialogue.text.is_empty()
+	%Dialogue.scroll_to_line(0)
+	%Replace.hide()
+	%Leave.text = "Leave"
+	_offer(Item.TONIC, _merchant.tonics, "Restore 1 HP")
+	_offer(Item.SHIELD, _merchant.shields, "Block damage for 2 seconds")
+	var first: Control = %Leave.find_next_valid_focus()
+	if first:
+		first.grab_focus()
 	else:
-		_pending = item
-		offer.text = "Discard %s ×%d and buy %s ×1?\n\n[Enter]  Replace     [Esc]  Back" % [
-			_item_name(player.held_item), player.item_count, _item_name(item)]
+		%Leave.grab_focus()
 
 
-func _close() -> void:
+func _offer(item: Item, count: int, effect: String) -> void:
+	var button := _button(item)
+	var status := ""
+	if count == 0:
+		status = "Sold out"
+	elif player.held_item == item and player.item_count >= player.max_stack_size:
+		status = "Stack full"
+	elif player.credits == 0:
+		status = "No credits"
+	button.disabled = not status.is_empty()
+	if not button.disabled:
+		status = "1 credit   ·   %d left" % count
+	button.focus_mode = Control.FOCUS_NONE if button.disabled else Control.FOCUS_ALL
+	button.text = "%s     ·     %s\n%s" % [_item_name(item), status, effect]
+	button.show()
+
+
+func _select(item: Item) -> void:
+	_pending = item
+	if player.item_count == 0 or player.held_item == item:
+		_buy()
+		return
+	%Dialogue.show()
+	%Dialogue.text = "Discard %s ×%d and buy one %s for 1 credit?" % [
+		_item_name(player.held_item), player.item_count, _item_name(item)]
+	%Tonic.hide()
+	%Shield.hide()
+	%Replace.icon = _button(item).icon
+	%Replace.show()
+	%Leave.text = "Cancel"
+	%Leave.grab_focus()
+
+
+func _buy() -> void:
+	if player.buy_item(_pending, %Replace.visible):
+		_merchant.sell(_pending)
+		_pending = Item.EMPTY
+		_back()
+
+
+func _back() -> void:
+	if _pending != Item.EMPTY:
+		_show_stock()
+		return
 	overlay.hide()
 	get_tree().paused = false
+	_refresh_hud()
+	if trade.visible:
+		trade.grab_focus()
 
 
 func _exit_tree() -> void:
 	if overlay.visible:
-		_close()
+		get_tree().paused = false

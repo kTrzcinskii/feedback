@@ -12,6 +12,20 @@ func _press(code: Key) -> void:
 	key.pressed = true
 	key.keycode = code
 	root.push_input(key)
+	key.pressed = false
+	root.push_input(key)
+
+
+func _click(button: Button) -> void:
+	await process_frame
+	await process_frame
+	var click := InputEventMouseButton.new()
+	click.position = button.get_global_rect().get_center()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	root.push_input(click, true)
+	click.pressed = false
+	root.push_input(click, true)
 
 
 func _run() -> void:
@@ -19,7 +33,11 @@ func _run() -> void:
 		var room := load("res://scenes/levels/%s.tscn" % scene).instantiate() as TestLevel
 		root.add_child(room)
 		var player := room.player
-		var overlay := room.find_child("ShopUI", true, false).get_node("Overlay") as Control
+		var ui := room.find_child("ShopUI", true, false)
+		var overlay := ui.get_node("Overlay") as Control
+		var merchant := room.get_node("Merchant") as Merchant
+		var tonic := ui.get_node("%Tonic") as Button
+		var shield := ui.get_node("%Shield") as Button
 		await physics_frame
 		_press(KEY_F)
 		_press(KEY_1)
@@ -28,44 +46,59 @@ func _run() -> void:
 		for i in 3:
 			await physics_frame
 		assert(not paused)
-		_press(KEY_F)
+		await _click(ui.get_node("Trade"))
 		assert(paused and overlay.visible)
 		assert(overlay.size == root.get_visible_rect().size)
+		assert(ui.get_node("%Dialogue").visible == (not merchant.dialogue.is_empty()))
+		assert(tonic.has_focus() and tonic.icon and shield.icon)
 		var pos := player.position
 		await physics_frame
 		assert(player.position == pos)
+		_press(KEY_TAB)
+		assert(shield.has_focus())
+		_press(KEY_UP)
+		assert(tonic.has_focus())
+		_press(KEY_DOWN)
+		assert(shield.has_focus())
+		_press(KEY_LEFT)
+		assert(tonic.has_focus())
+		_press(KEY_RIGHT)
+		assert(shield.has_focus())
 		_press(KEY_ESCAPE)
 		assert(not paused and player.credits == 4)
 
 		for i in 3:
-			_press(KEY_F)
-			_press(KEY_1)
+			await _click(ui.get_node("Trade"))
+			await _click(tonic)
 			assert(not paused and player.item_count == i + 1)
-		_press(KEY_Q)
+		await _click(ui.get_node("Held"))
 		assert(player.item_count == 3, "Full HP preserves tonic")
+		player.hp -= 1
+		_press(KEY_SPACE)
+		assert(player.item_count == 3, "Jump must not activate a focused HUD button")
+		player.hp += 1
 		_press(KEY_F)
-		_press(KEY_1)
-		assert(paused and player.item_count == 3 and player.credits == 1)
-		_press(KEY_2)
+		assert(tonic.disabled and shield.has_focus())
+		_press(KEY_ENTER)
+		assert(ui.get_node("%Leave").has_focus())
 		_press(KEY_ESCAPE)
 		assert(paused and player.item_count == 3 and player.credits == 1)
-		_press(KEY_2)
-		_press(KEY_ENTER)
+		await _click(shield)
+		await _click(ui.get_node("%Replace"))
 		assert(not paused and player.held_item == Item.SHIELD and player.item_count == 1)
+		assert(not merchant.monitoring and player.credits == 0)
 		_press(KEY_F)
-		_press(KEY_1)
-		_press(KEY_ENTER)
-		assert(paused and player.credits == 0 and player.held_item == Item.SHIELD)
-		_press(KEY_ESCAPE)
-		_press(KEY_Q)
+		assert(not paused)
+		await _click(ui.get_node("Held"))
 		player.take_damage(1)
 		assert(player.hp == player.max_hp and player.held_item == Item.EMPTY)
 		assert(is_equal_approx(player.invulnerability_timer, 2.0))
 		for tick in 2 * Engine.physics_ticks_per_second + 5:
 			await physics_frame
-		assert(not player.is_invulnerable())
+		assert(not player.is_invulnerable() and not merchant.visible)
 		player.max_stack_size = 1
 		room.reset_room()
+		assert(merchant.visible and merchant.tonics == 3 and merchant.shields == 1)
 		assert(player.credits == 4 and player.buy_item(Item.TONIC))
 		assert(not player.buy_item(Item.TONIC) and player.credits == 3)
 		player.hp = 1
@@ -74,6 +107,12 @@ func _run() -> void:
 		player.global_position = room.get_node("Merchant").global_position
 		for i in 3:
 			await physics_frame
+		player.credits = 0
+		_press(KEY_F)
+		assert(tonic.disabled and shield.disabled and ui.get_node("%Leave").has_focus())
+		_press(KEY_ENTER)
+		assert(not paused)
+		player.credits = 3
 		player.is_dead = true
 		_press(KEY_F)
 		assert(not paused)

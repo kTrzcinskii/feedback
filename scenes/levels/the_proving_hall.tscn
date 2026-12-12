@@ -139,3 +139,4 @@ limit_bottom = 320
 
 [node name="Merchant" parent="." instance=ExtResource("merchant")]
 position = Vector2(-160, 0)
+dialogue = "A sip for the bruises, a shield for the next blow."
