@@ -16,7 +16,7 @@ func _press(code: Key) -> void:
 	root.push_input(key)
 
 
-func _click(button: Button) -> void:
+func _click(button: Control) -> void:
 	await process_frame
 	await process_frame
 	var click := InputEventMouseButton.new()
@@ -51,20 +51,22 @@ func _run() -> void:
 		assert(prompt.visible and not dialogue.is_visible_in_tree())
 		if not merchant.dialogue.is_empty():
 			assert(prompt.text == "Talk")
+			var greeting := merchant.dialogue
+			merchant.dialogue = "On the road.\n".repeat(12)
 			_press(KEY_F)
 			assert(paused and dialogue.is_visible_in_tree() and not tonic.is_visible_in_tree())
-			assert(ui.get_node("%Continue").has_focus())
 			assert(ui.get_node("%Portrait").texture == merchant.get_node("Traveller").texture)
-			_press(KEY_RIGHT)
-			assert(ui.get_node("%Continue").has_focus())
+			await _click(overlay)
+			assert(dialogue.is_visible_in_tree() and dialogue.get_v_scroll_bar().value > 0)
 			_press(KEY_ESCAPE)
+			merchant.dialogue = greeting
 			assert(not paused and prompt.text == "Talk")
 		await _click(ui.get_node("Trade"))
 		assert(paused and overlay.visible)
 		assert(overlay.size == root.get_visible_rect().size)
 		if not merchant.dialogue.is_empty():
 			assert(dialogue.text == merchant.dialogue and dialogue.is_visible_in_tree())
-			await _click(ui.get_node("%Continue"))
+			_press(KEY_ENTER)
 		assert(not dialogue.is_visible_in_tree())
 		assert(tonic.has_focus() and tonic.icon and shield.icon)
 		var pos := player.position
@@ -143,7 +145,8 @@ func _run() -> void:
 		_press(KEY_F)
 		if not merchant.dialogue.is_empty():
 			assert(dialogue.is_visible_in_tree())
-			_press(KEY_ENTER)
+			_press(KEY_SPACE)
+			assert(tonic.has_focus() and not buy.is_visible_in_tree())
 		_press(KEY_ENTER)
 		assert(buy.disabled and ui.get_node("%Notice").text == "Stack full")
 		_press(KEY_ESCAPE)

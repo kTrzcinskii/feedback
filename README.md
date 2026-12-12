@@ -5,7 +5,8 @@
 ## Merchant playtest
 
 Find the merchant to the right of spawn in progression room 01 or to the left in The Proving Hall.
-Approach the merchant and choose **Talk** to pause and read their greeting. **Continue** opens the shop.
+Approach the merchant and choose **Talk** to pause and read their greeting.
+Click anywhere, press Space or press Enter to advance the text and open the shop.
 Merchants without dialogue offer **Trade** directly, as do merchants you’ve already spoken to during this visit.
 Select an item to see its effect, price and stock. **Buy** spends a credit and replaces
 any stack of a different item. You return to the item grid after buying unless the

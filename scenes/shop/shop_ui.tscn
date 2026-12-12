@@ -121,39 +121,30 @@ color = Color(0.025, 0.04, 0.08, 0.61)
 visible = false
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -450.0
+offset_left = -420.0
 offset_top = 38.0
-offset_right = 450.0
-offset_bottom = 222.0
+offset_right = 420.0
+offset_bottom = 170.0
 texture = ExtResource("rule")
 
 [node name="Portrait" type="TextureRect" parent="Overlay/Speech"]
 unique_name_in_owner = true
-offset_left = 34.0
-offset_top = 30.0
-offset_right = 154.0
-offset_bottom = 150.0
+offset_left = 24.0
+offset_top = 34.0
+offset_right = 88.0
+offset_bottom = 98.0
 expand_mode = 1
 stretch_mode = 5
 
 [node name="Dialogue" type="RichTextLabel" parent="Overlay/Speech"]
 unique_name_in_owner = true
-offset_left = 202.0
-offset_top = 30.0
-offset_right = 847.0
-offset_bottom = 120.0
+offset_left = 132.0
+offset_top = 21.0
+offset_right = 802.0
+offset_bottom = 111.0
 vertical_alignment = 1
 theme_override_font_sizes/normal_font_size = 22
 theme_override_colors/default_color = Color(1, 0.94, 0.82, 1)
-
-[node name="Continue" type="Button" parent="Overlay/Speech"]
-unique_name_in_owner = true
-offset_left = 712.0
-offset_top = 117.0
-offset_right = 852.0
-offset_bottom = 153.0
-mouse_default_cursor_shape = 2
-text = "Continue  ›"
 
 [node name="Center" type="CenterContainer" parent="Overlay"]
 anchors_preset = 15

@@ -13,7 +13,6 @@ var _pending := Item.EMPTY
 
 func _ready() -> void:
 	trade.pressed.connect(_open)
-	%Continue.pressed.connect(_show_stock)
 	held.pressed.connect(player.use_item)
 	%Tonic.pressed.connect(_select.bind(Item.TONIC))
 	%Shield.pressed.connect(_select.bind(Item.SHIELD))
@@ -72,6 +71,18 @@ func _item_name(item: Item) -> String:
 
 
 func _input(event: InputEvent) -> void:
+	if $Overlay/Speech.visible and event.is_pressed() and not event.is_echo():
+		var click: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT
+		var scroll: VScrollBar = %Dialogue.get_v_scroll_bar()
+		if click and scroll.visible and scroll.get_global_rect().has_point(event.position):
+			return
+		if click or event.is_action("ui_accept"):
+			get_viewport().set_input_as_handled()
+			if scroll.value + %Dialogue.size.y < %Dialogue.get_content_height():
+				scroll.value += scroll.page
+			else:
+				_show_stock()
+			return
 	# Space jumps during gameplay, even after clicking or tabbing to a HUD button.
 	if not overlay.visible and event is InputEventKey and event.keycode == KEY_SPACE:
 		if held.has_focus() or trade.has_focus():
@@ -118,7 +129,6 @@ func _open() -> void:
 		%Portrait.texture = _merchant.get_node("Traveller").texture
 		%Dialogue.text = _merchant.dialogue
 		%Dialogue.scroll_to_line(0)
-		%Continue.grab_focus()
 	else:
 		_show_stock()
 
