@@ -4,6 +4,7 @@ const Item := PlayerCharacter.Item
 
 var player: PlayerCharacter
 var _merchant: Merchant
+var _greeted := false
 var _pending := Item.EMPTY
 @onready var overlay: ColorRect = $Overlay
 @onready var trade: Button = $Trade
@@ -12,6 +13,7 @@ var _pending := Item.EMPTY
 
 func _ready() -> void:
 	trade.pressed.connect(_open)
+	%Continue.pressed.connect(_show_stock)
 	held.pressed.connect(player.use_item)
 	%Tonic.pressed.connect(_select.bind(Item.TONIC))
 	%Shield.pressed.connect(_select.bind(Item.SHIELD))
@@ -46,15 +48,19 @@ func _refresh_hud() -> void:
 		held.text = "×%d" % player.item_count
 		held.accessibility_name = "Use %s" % _item_name(player.held_item)
 		held.reset_size()
-	_merchant = null if player.is_dead or get_tree().paused else _near_merchant()
+	var nearby := null if player.is_dead or get_tree().paused else _near_merchant()
+	if nearby != _merchant:
+		_merchant = nearby
+		_greeted = false
 	trade.visible = _merchant != null
-	$Speech.visible = trade.visible and not _merchant.dialogue.strip_edges().is_empty()
 	if trade.visible:
+		trade.text = "Talk" if _has_greeting() else "Trade"
 		var origin := _merchant.get_global_transform_with_canvas().origin
-		trade.position = origin - Vector2(trade.size.x / 2, 148)
-		if $Speech.visible and %Dialogue.text != _merchant.dialogue:
-			%Dialogue.text = _merchant.dialogue
-			%Dialogue.scroll_to_line(0)
+		trade.position = origin - Vector2(trade.size.x / 2, 160)
+
+
+func _has_greeting() -> bool:
+	return not _greeted and not _merchant.dialogue.strip_edges().is_empty()
 
 
 func _button(item: Item) -> Button:
@@ -75,7 +81,7 @@ func _input(event: InputEvent) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event.is_pressed() or event.is_echo():
 		return
-	if $Speech.visible and event.keycode in [KEY_PAGEUP, KEY_PAGEDOWN]:
+	if $Overlay/Speech.visible and event.keycode in [KEY_PAGEUP, KEY_PAGEDOWN]:
 		var scroll: VScrollBar = %Dialogue.get_v_scroll_bar()
 		scroll.value += scroll.page if event.keycode == KEY_PAGEDOWN else -scroll.page
 	elif overlay.visible:
@@ -104,13 +110,23 @@ func _open() -> void:
 		return
 	get_tree().paused = true
 	trade.hide()
-	$Speech.hide()
 	held.hide()
 	overlay.show()
-	_show_stock()
+	if _has_greeting():
+		$Overlay/Center.hide()
+		$Overlay/Speech.show()
+		%Portrait.texture = _merchant.get_node("Traveller").texture
+		%Dialogue.text = _merchant.dialogue
+		%Dialogue.scroll_to_line(0)
+		%Continue.grab_focus()
+	else:
+		_show_stock()
 
 
 func _show_stock() -> void:
+	_greeted = true
+	$Overlay/Speech.hide()
+	$Overlay/Center.show()
 	_update_balance()
 	%Credits.text = $Balance/Amount.text
 	%Credits.accessibility_name = $Balance/Amount.accessibility_name
@@ -172,6 +188,7 @@ func _back() -> void:
 
 func _close() -> void:
 	_pending = Item.EMPTY
+	$Overlay/Speech.hide()
 	overlay.hide()
 	get_tree().paused = false
 	_refresh_hud()

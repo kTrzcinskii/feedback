@@ -47,10 +47,24 @@ func _run() -> void:
 			await physics_frame
 		assert(not paused)
 		var dialogue := ui.get_node("%Dialogue") as RichTextLabel
-		assert(dialogue.is_visible_in_tree() == (not merchant.dialogue.is_empty()))
+		var prompt := ui.get_node("Trade") as Button
+		assert(prompt.visible and not dialogue.is_visible_in_tree())
+		if not merchant.dialogue.is_empty():
+			assert(prompt.text == "Talk")
+			_press(KEY_F)
+			assert(paused and dialogue.is_visible_in_tree() and not tonic.is_visible_in_tree())
+			assert(ui.get_node("%Continue").has_focus())
+			assert(ui.get_node("%Portrait").texture == merchant.get_node("Traveller").texture)
+			_press(KEY_RIGHT)
+			assert(ui.get_node("%Continue").has_focus())
+			_press(KEY_ESCAPE)
+			assert(not paused and prompt.text == "Talk")
 		await _click(ui.get_node("Trade"))
 		assert(paused and overlay.visible)
 		assert(overlay.size == root.get_visible_rect().size)
+		if not merchant.dialogue.is_empty():
+			assert(dialogue.text == merchant.dialogue and dialogue.is_visible_in_tree())
+			await _click(ui.get_node("%Continue"))
 		assert(not dialogue.is_visible_in_tree())
 		assert(tonic.has_focus() and tonic.icon and shield.icon)
 		var pos := player.position
@@ -76,6 +90,7 @@ func _run() -> void:
 		assert(not paused and player.credits == 4)
 
 		await _click(ui.get_node("Trade"))
+		assert(not dialogue.is_visible_in_tree(), "Skip greeting while still nearby")
 		for i in 3:
 			await _click(tonic)
 			assert(paused and player.item_count == i and buy.has_focus())
@@ -126,6 +141,9 @@ func _run() -> void:
 		for i in 3:
 			await physics_frame
 		_press(KEY_F)
+		if not merchant.dialogue.is_empty():
+			assert(dialogue.is_visible_in_tree())
+			_press(KEY_ENTER)
 		_press(KEY_ENTER)
 		assert(buy.disabled and ui.get_node("%Notice").text == "Stack full")
 		_press(KEY_ESCAPE)

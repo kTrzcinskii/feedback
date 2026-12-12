@@ -5,14 +5,15 @@
 ## Merchant playtest
 
 Find the merchant to the right of spawn in progression room 01 or to the left in The Proving Hall.
-Approach to read dialogue across the top of the screen. Choose **Trade** to pause and browse the item squares.
+Approach the merchant and choose **Talk** to pause and read their greeting. **Continue** opens the shop.
+Merchants without dialogue offer **Trade** directly, as do merchants you’ve already spoken to during this visit.
 Select an item to see its effect, price and stock. **Buy** spends a credit and replaces
 any stack of a different item. You return to the item grid after buying unless the
 merchant sells out. **Cancel** returns to the same square without spending.
 Click the held item beside the HP squares to use it.
 
 Tab or the arrow keys move focus in the shop. Enter activates the focused button and Esc goes back.
-Page Up and Page Down scroll longer monologues. F opens trade and Q uses the held item during play.
+Page Up and Page Down scroll longer monologues. F interacts with the merchant and Q uses the held item during play.
 
 Each attempt grants four temporary credits. One credit buys a tonic (+1 HP) or shield (2 seconds of invulnerability).
 The held stack carries into the next room. Restarting or dying restores the stack you entered with and restocks merchants.
