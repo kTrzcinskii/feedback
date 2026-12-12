@@ -15,8 +15,9 @@ func _ready() -> void:
 	held.pressed.connect(player.use_item)
 	%Tonic.pressed.connect(_select.bind(Item.TONIC))
 	%Shield.pressed.connect(_select.bind(Item.SHIELD))
-	%Replace.pressed.connect(_buy)
-	%Leave.pressed.connect(_back)
+	%Buy.pressed.connect(_buy)
+	%Cancel.pressed.connect(_back)
+	%Leave.pressed.connect(_close)
 
 
 func _near_merchant() -> Merchant:
@@ -33,16 +34,28 @@ func _physics_process(_delta: float) -> void:
 func _refresh_hud() -> void:
 	if overlay.visible:
 		return
-	$Balance.text = "1 credit" if player.credits == 1 else "%d credits" % player.credits
+	$Balance/Amount.text = str(player.credits)
+	$Balance/Amount.accessibility_name = "%d credits" % player.credits
 	held.visible = player.item_count > 0 and not player.is_dead and not get_tree().paused
 	if held.visible:
 		held.icon = _button(player.held_item).icon
-		held.text = "Use %s ×%d" % [_item_name(player.held_item), player.item_count]
+		held.text = "×%d" % player.item_count
+		held.accessibility_name = "Use %s" % _item_name(player.held_item)
 		held.reset_size()
 	_merchant = null if player.is_dead or get_tree().paused else _near_merchant()
 	trade.visible = _merchant != null
+	$Speech.visible = trade.visible and not _merchant.dialogue.strip_edges().is_empty()
 	if trade.visible:
-		trade.position = _merchant.get_global_transform_with_canvas().origin - Vector2(trade.size.x / 2, 148)
+		var origin := _merchant.get_global_transform_with_canvas().origin
+		trade.position = origin - Vector2(trade.size.x / 2, 148)
+		if $Speech.visible:
+			if %Dialogue.text != _merchant.dialogue:
+				%Dialogue.text = _merchant.dialogue
+				%Dialogue.scroll_to_line(0)
+			$Speech.reset_size()
+			$Speech.position = Vector2(
+					clampf(origin.x - $Speech.size.x / 2, 8, size.x - $Speech.size.x - 8),
+					maxf(8, trade.position.y - $Speech.size.y - 6))
 
 
 func _button(item: Item) -> Button:
@@ -63,12 +76,12 @@ func _input(event: InputEvent) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event.is_pressed() or event.is_echo():
 		return
-	if overlay.visible:
+	if $Speech.visible and event.keycode in [KEY_PAGEUP, KEY_PAGEDOWN]:
+		var scroll: VScrollBar = %Dialogue.get_v_scroll_bar()
+		scroll.value += scroll.page if event.keycode == KEY_PAGEDOWN else -scroll.page
+	elif overlay.visible:
 		if event.is_action("ui_cancel"):
 			_back()
-		elif event.keycode == KEY_PAGEUP or event.keycode == KEY_PAGEDOWN:
-			var scroll: VScrollBar = %Dialogue.get_v_scroll_bar()
-			scroll.value += scroll.page if event.keycode == KEY_PAGEDOWN else -scroll.page
 		elif event.is_action("ui_left") or event.is_action("ui_right"):
 			var focus := get_viewport().gui_get_focus_owner()
 			if focus:
@@ -92,72 +105,68 @@ func _open() -> void:
 		return
 	get_tree().paused = true
 	trade.hide()
+	$Speech.hide()
 	held.hide()
 	overlay.show()
-	%Credits.text = $Balance.text
+	%Credits.text = $Balance/Amount.text
+	%Credits.accessibility_name = $Balance/Amount.accessibility_name
+	%Tonic.disabled = _merchant.tonics == 0
+	%Shield.disabled = _merchant.shields == 0
 	_show_stock()
 
 
 func _show_stock() -> void:
-	_pending = Item.EMPTY
-	%Dialogue.text = _merchant.dialogue.strip_edges()
-	%Dialogue.visible = not %Dialogue.text.is_empty()
-	%Dialogue.scroll_to_line(0)
-	%Replace.hide()
-	%Leave.text = "Leave"
-	_offer(Item.TONIC, _merchant.tonics, "Restore 1 HP")
-	_offer(Item.SHIELD, _merchant.shields, "Block damage for 2 seconds")
-	var first: Control = %Leave.find_next_valid_focus()
-	if first:
-		first.grab_focus()
+	%Details.hide()
+	%Stock.show()
+	for button: Button in [%Tonic, %Shield]:
+		button.focus_mode = Control.FOCUS_NONE if button.disabled else Control.FOCUS_ALL
+		button.modulate.a = 0.3 if button.disabled else 1.0
+	if _pending != Item.EMPTY:
+		_button(_pending).grab_focus()
 	else:
-		%Leave.grab_focus()
-
-
-func _offer(item: Item, count: int, effect: String) -> void:
-	var button := _button(item)
-	var status := ""
-	if count == 0:
-		status = "Sold out"
-	elif player.held_item == item and player.item_count >= player.max_stack_size:
-		status = "Stack full"
-	elif player.credits == 0:
-		status = "No credits"
-	button.disabled = not status.is_empty()
-	if not button.disabled:
-		status = "1 credit   ·   %d left" % count
-	button.focus_mode = Control.FOCUS_NONE if button.disabled else Control.FOCUS_ALL
-	button.text = "%s     ·     %s\n%s" % [_item_name(item), status, effect]
-	button.show()
+		%Leave.find_next_valid_focus().grab_focus()
+	_pending = Item.EMPTY
 
 
 func _select(item: Item) -> void:
 	_pending = item
-	if player.item_count == 0 or player.held_item == item:
-		_buy()
-		return
-	%Dialogue.show()
-	%Dialogue.text = "Discard %s ×%d and buy one %s for 1 credit?" % [
-		_item_name(player.held_item), player.item_count, _item_name(item)]
-	%Tonic.hide()
-	%Shield.hide()
-	%Replace.icon = _button(item).icon
-	%Replace.show()
-	%Leave.text = "Cancel"
-	%Leave.grab_focus()
+	%Stock.hide()
+	%Details.show()
+	%Sprite.texture = _button(item).icon
+	var count := _merchant.tonics if item == Item.TONIC else _merchant.shields
+	var effect := "Restore 1 HP" if item == Item.TONIC else "Block damage for 2 seconds"
+	%Description.text = "%s   ·   %d left\n%s" % [_item_name(item), count, effect]
+	var replacing := player.item_count > 0 and player.held_item != item
+	var full := player.held_item == item and player.item_count >= player.max_stack_size
+	%Buy.disabled = full or player.credits == 0
+	%Buy.focus_mode = Control.FOCUS_NONE if %Buy.disabled else Control.FOCUS_ALL
+	%Notice.visible = %Buy.disabled or replacing
+	if %Buy.disabled:
+		%Notice.text = "Stack full" if full else "No credits left"
+	elif replacing:
+		%Notice.text = "This discards %s ×%d." % [_item_name(player.held_item), player.item_count]
+	%Buy.accessibility_description = %Notice.text if %Notice.visible else ""
+	if replacing or %Buy.disabled:
+		%Cancel.grab_focus()
+	else:
+		%Buy.grab_focus()
 
 
 func _buy() -> void:
-	if player.buy_item(_pending, %Replace.visible):
+	if player.buy_item(_pending, true):
 		_merchant.sell(_pending)
-		_pending = Item.EMPTY
-		_back()
+		_close()
 
 
 func _back() -> void:
 	if _pending != Item.EMPTY:
 		_show_stock()
-		return
+	else:
+		_close()
+
+
+func _close() -> void:
+	_pending = Item.EMPTY
 	overlay.hide()
 	get_tree().paused = false
 	_refresh_hud()

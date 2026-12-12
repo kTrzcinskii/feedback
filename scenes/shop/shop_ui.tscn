@@ -3,45 +3,60 @@
 [ext_resource type="Script" path="res://scripts/shop/shop_ui.gd" id="ui"]
 [ext_resource type="Texture2D" path="res://assets/shop/tonic.svg" id="tonic"]
 [ext_resource type="Texture2D" path="res://assets/shop/shield.svg" id="shield"]
+[ext_resource type="Texture2D" path="res://assets/shop/frame.svg" id="frame"]
+[ext_resource type="Texture2D" path="res://assets/shop/credit.svg" id="credit"]
 
-[sub_resource type="StyleBoxFlat" id="panel"]
-content_margin_left = 32.0
-content_margin_right = 32.0
-content_margin_top = 26.0
-content_margin_bottom = 26.0
-bg_color = Color(0.09, 0.115, 0.17, 1)
-border_width_top = 3
-border_color = Color(1, 0.85, 0.57, 1)
-shadow_color = Color(0, 0, 0, 0.5)
-shadow_size = 14
+[sub_resource type="StyleBoxTexture" id="panel"]
+texture = ExtResource("frame")
+texture_margin_left = 20.0
+texture_margin_top = 20.0
+texture_margin_right = 20.0
+texture_margin_bottom = 20.0
+content_margin_left = 28.0
+content_margin_right = 28.0
+content_margin_top = 22.0
+content_margin_bottom = 24.0
 
 [sub_resource type="StyleBoxFlat" id="button"]
-content_margin_left = 14.0
-content_margin_right = 14.0
-content_margin_top = 8.0
-content_margin_bottom = 8.0
-bg_color = Color(0.18, 0.224, 0.31, 1)
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_right = 5
-corner_radius_bottom_left = 5
+content_margin_left = 10.0
+content_margin_right = 10.0
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.13, 0.16, 0.25, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.33, 0.36, 0.51, 1)
 
 [sub_resource type="StyleBoxFlat" id="hover"]
-content_margin_left = 14.0
-content_margin_right = 14.0
-content_margin_top = 8.0
-content_margin_bottom = 8.0
-bg_color = Color(0.22, 0.36, 0.42, 1)
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_right = 5
-corner_radius_bottom_left = 5
+content_margin_left = 10.0
+content_margin_right = 10.0
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.23, 0.22, 0.36, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.89, 0.75, 0.98, 1)
+
+[sub_resource type="StyleBoxFlat" id="focus"]
+draw_center = false
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.84, 0.53, 1)
 
 [sub_resource type="Theme" id="theme"]
-Button/constants/h_separation = 16
 Button/styles/normal = SubResource("button")
 Button/styles/hover = SubResource("hover")
-Button/colors/font_disabled_color = Color(0.68, 0.72, 0.79, 1)
+Button/styles/focus = SubResource("focus")
+Button/styles/pressed = SubResource("hover")
+Button/styles/disabled = SubResource("button")
+Button/colors/font_color = Color(1, 0.91, 0.75, 1)
+PanelContainer/styles/panel = SubResource("panel")
 
 [node name="ShopUI" type="Control"]
 process_mode = 3
@@ -52,10 +67,16 @@ mouse_filter = 2
 theme = SubResource("theme")
 script = ExtResource("ui")
 
-[node name="Balance" type="Label" parent="."]
-offset_left = 29.0
-offset_top = 103.0
-theme_override_font_sizes/font_size = 14
+[node name="Balance" type="HBoxContainer" parent="."]
+offset_left = 28.0
+offset_top = 102.0
+mouse_filter = 2
+
+[node name="Coin" type="TextureRect" parent="Balance"]
+texture = ExtResource("credit")
+mouse_filter = 2
+
+[node name="Amount" type="Label" parent="Balance"]
 theme_override_colors/font_color = Color(1, 0.85, 0.57, 1)
 
 [node name="Held" type="Button" parent="."]
@@ -64,7 +85,16 @@ offset_left = 103.0
 offset_top = 76.0
 mouse_default_cursor_shape = 2
 theme_override_constants/icon_max_width = 32
-theme_override_constants/h_separation = 6
+
+[node name="Speech" type="PanelContainer" parent="."]
+visible = false
+custom_minimum_size = Vector2(308, 0)
+
+[node name="Dialogue" type="RichTextLabel" parent="Speech"]
+unique_name_in_owner = true
+custom_maximum_size = Vector2(252, 144)
+fit_content = true
+theme_override_colors/default_color = Color(1, 0.94, 0.82, 1)
 
 [node name="Trade" type="Button" parent="."]
 visible = false
@@ -77,55 +107,90 @@ z_index = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.025, 0.04, 0.08, 0.75)
+color = Color(0.025, 0.04, 0.08, 0.61)
 
 [node name="Center" type="CenterContainer" parent="Overlay"]
 anchors_preset = 15
 anchor_right = 1.0
-anchor_bottom = 1.0
+anchor_bottom = 0.8
 
 [node name="Panel" type="PanelContainer" parent="Overlay/Center"]
-theme_override_styles/panel = SubResource("panel")
 
 [node name="Content" type="VBoxContainer" parent="Overlay/Center/Panel"]
-custom_minimum_size = Vector2(448, 0)
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Overlay/Center/Panel/Content"]
+
+[node name="Coin" type="TextureRect" parent="Overlay/Center/Panel/Content/Header"]
+texture = ExtResource("credit")
+stretch_mode = 3
+
+[node name="Credits" type="Label" parent="Overlay/Center/Panel/Content/Header"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.85, 0.57, 1)
+
+[node name="Leave" type="Button" parent="Overlay/Center/Panel/Content/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(38, 38)
+mouse_default_cursor_shape = 2
+accessibility_name = "Close shop"
+text = "×"
+flat = true
+theme_override_font_sizes/font_size = 22
+
+[node name="Stock" type="HBoxContainer" parent="Overlay/Center/Panel/Content"]
+unique_name_in_owner = true
+theme_override_constants/separation = 18
+
+[node name="Tonic" type="Button" parent="Overlay/Center/Panel/Content/Stock"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 96)
+accessibility_name = "Tonic"
+icon = ExtResource("tonic")
+icon_alignment = 1
+mouse_default_cursor_shape = 2
+
+[node name="Shield" type="Button" parent="Overlay/Center/Panel/Content/Stock"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 96)
+accessibility_name = "Shield"
+icon = ExtResource("shield")
+icon_alignment = 1
+mouse_default_cursor_shape = 2
+
+[node name="Details" type="VBoxContainer" parent="Overlay/Center/Panel/Content"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(310, 0)
 theme_override_constants/separation = 14
 
-[node name="Heading" type="HBoxContainer" parent="Overlay/Center/Panel/Content"]
+[node name="Summary" type="HBoxContainer" parent="Overlay/Center/Panel/Content/Details"]
+theme_override_constants/separation = 14
 
-[node name="Title" type="Label" parent="Overlay/Center/Panel/Content/Heading"]
+[node name="Sprite" type="TextureRect" parent="Overlay/Center/Panel/Content/Details/Summary"]
+unique_name_in_owner = true
+stretch_mode = 3
+
+[node name="Description" type="Label" parent="Overlay/Center/Panel/Content/Details/Summary"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(0.91, 0.92, 1, 1)
+
+[node name="Notice" type="Label" parent="Overlay/Center/Panel/Content/Details"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(1, 0.75, 0.52, 1)
+
+[node name="Actions" type="HBoxContainer" parent="Overlay/Center/Panel/Content/Details"]
+theme_override_constants/separation = 12
+
+[node name="Buy" type="Button" parent="Overlay/Center/Panel/Content/Details/Actions"]
+unique_name_in_owner = true
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 23
-theme_override_colors/font_color = Color(1, 0.85, 0.57, 1)
-text = "Merchant"
-
-[node name="Credits" type="Label" parent="Overlay/Center/Panel/Content/Heading"]
-unique_name_in_owner = true
-
-[node name="Dialogue" type="RichTextLabel" parent="Overlay/Center/Panel/Content"]
-unique_name_in_owner = true
-custom_maximum_size = Vector2(448, 192)
-fit_content = true
-theme_override_colors/default_color = Color(0.78, 0.83, 0.91, 1)
-
-[node name="Tonic" type="Button" parent="Overlay/Center/Panel/Content"]
-unique_name_in_owner = true
-icon = ExtResource("tonic")
-alignment = 0
 mouse_default_cursor_shape = 2
+text = "Buy for 1 credit"
 
-[node name="Shield" type="Button" parent="Overlay/Center/Panel/Content"]
+[node name="Cancel" type="Button" parent="Overlay/Center/Panel/Content/Details/Actions"]
 unique_name_in_owner = true
-icon = ExtResource("shield")
-alignment = 0
+size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
-
-[node name="Replace" type="Button" parent="Overlay/Center/Panel/Content"]
-unique_name_in_owner = true
-mouse_default_cursor_shape = 2
-text = "Replace"
-
-[node name="Leave" type="Button" parent="Overlay/Center/Panel/Content"]
-unique_name_in_owner = true
-mouse_default_cursor_shape = 2
-text = "Leave"
+text = "Cancel"

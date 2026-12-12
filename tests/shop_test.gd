@@ -46,10 +46,12 @@ func _run() -> void:
 		for i in 3:
 			await physics_frame
 		assert(not paused)
+		var dialogue := ui.get_node("%Dialogue") as RichTextLabel
+		assert(dialogue.is_visible_in_tree() == (not merchant.dialogue.is_empty()))
 		await _click(ui.get_node("Trade"))
 		assert(paused and overlay.visible)
 		assert(overlay.size == root.get_visible_rect().size)
-		assert(ui.get_node("%Dialogue").visible == (not merchant.dialogue.is_empty()))
+		assert(not dialogue.is_visible_in_tree())
 		assert(tonic.has_focus() and tonic.icon and shield.icon)
 		var pos := player.position
 		await physics_frame
@@ -57,19 +59,32 @@ func _run() -> void:
 		_press(KEY_TAB)
 		assert(shield.has_focus())
 		_press(KEY_UP)
-		assert(tonic.has_focus())
+		assert(ui.get_node("%Leave").has_focus())
 		_press(KEY_DOWN)
 		assert(shield.has_focus())
 		_press(KEY_LEFT)
 		assert(tonic.has_focus())
 		_press(KEY_RIGHT)
 		assert(shield.has_focus())
+		var buy := ui.get_node("%Buy") as Button
+		_press(KEY_ENTER)
+		assert(buy.has_focus() and player.item_count == 0 and player.credits == 4)
+		_press(KEY_ESCAPE)
+		assert(shield.has_focus() and merchant.shields == 1)
 		_press(KEY_ESCAPE)
 		assert(not paused and player.credits == 4)
 
 		for i in 3:
 			await _click(ui.get_node("Trade"))
 			await _click(tonic)
+			assert(paused and player.item_count == i and buy.has_focus())
+			if i == 0:
+				await _click(ui.get_node("%Cancel"))
+				assert(tonic.has_focus() and player.credits == 4)
+				await _click(tonic)
+				_press(KEY_ENTER)
+			else:
+				await _click(buy)
 			assert(not paused and player.item_count == i + 1)
 		await _click(ui.get_node("Held"))
 		assert(player.item_count == 3, "Full HP preserves tonic")
@@ -80,11 +95,12 @@ func _run() -> void:
 		_press(KEY_F)
 		assert(tonic.disabled and shield.has_focus())
 		_press(KEY_ENTER)
-		assert(ui.get_node("%Leave").has_focus())
+		assert(ui.get_node("%Cancel").has_focus() and ui.get_node("%Notice").is_visible_in_tree())
+		assert("Tonic ×3" in buy.accessibility_description)
 		_press(KEY_ESCAPE)
 		assert(paused and player.item_count == 3 and player.credits == 1)
 		await _click(shield)
-		await _click(ui.get_node("%Replace"))
+		await _click(buy)
 		assert(not paused and player.held_item == Item.SHIELD and player.item_count == 1)
 		assert(not merchant.monitoring and player.credits == 0)
 		_press(KEY_F)
@@ -101,16 +117,23 @@ func _run() -> void:
 		assert(merchant.visible and merchant.tonics == 3 and merchant.shields == 1)
 		assert(player.credits == 4 and player.buy_item(Item.TONIC))
 		assert(not player.buy_item(Item.TONIC) and player.credits == 3)
-		player.hp = 1
-		_press(KEY_Q)
-		assert(player.hp == 2 and player.item_count == 0)
 		player.global_position = room.get_node("Merchant").global_position
 		for i in 3:
 			await physics_frame
+		_press(KEY_F)
+		_press(KEY_ENTER)
+		assert(buy.disabled and ui.get_node("%Notice").text == "Stack full")
+		_press(KEY_ESCAPE)
+		_press(KEY_ESCAPE)
+		player.hp = 1
+		_press(KEY_Q)
+		assert(player.hp == 2 and player.item_count == 0)
 		player.credits = 0
 		_press(KEY_F)
-		assert(tonic.disabled and shield.disabled and ui.get_node("%Leave").has_focus())
 		_press(KEY_ENTER)
+		assert(buy.disabled and ui.get_node("%Cancel").has_focus())
+		_press(KEY_ESCAPE)
+		await _click(ui.get_node("%Leave"))
 		assert(not paused)
 		player.credits = 3
 		player.is_dead = true
