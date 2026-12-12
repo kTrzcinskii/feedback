@@ -24,6 +24,7 @@ const _PIP_FLASH_DURATION: float = 0.6
 var _initial_spawn_pos: Vector2 = Vector2.ZERO
 var _reset_pending: bool = false
 var _reset_timer: float = 0.0
+var _shop_credit := true
 var _hud_label: Label = null
 var _projectile_bounds: Rect2 = Rect2()
 var _bounds_ready: bool = false
@@ -150,7 +151,21 @@ func _physics_process(delta: float) -> void:
 	_update_hud()
 
 
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not event.is_pressed() or event.is_echo() or not _shop_credit:
+		return
+	if player == null or player.is_dead:
+		return
+	if event.keycode != KEY_1 or player.hp >= player.max_hp:
+		return
+	player.hp += 1
+	_pip_flash_timer = 0.0
+	_shop_credit = false
+	get_viewport().set_input_as_handled()
+
+
 func reset_room() -> void:
+	_shop_credit = true
 	_reset_pending = false
 	_reset_timer = 0.0
 	_pip_flash_timer = 0.0
@@ -258,6 +273,7 @@ func _update_hud() -> void:
 	if player.is_invulnerable():
 		state = "INVULNERABLE  %.2fs" % player.invulnerability_timer
 	_hud_label.text = "\n".join([
+		"SHOP   1 credit   [1] Heal +1 HP" if _shop_credit else "SHOP   Credit spent",
 		"HP  %d / %d     •     %s" % [player.hp, player.max_hp, state],
 		"VELOCITY   %.0f, %.0f px/s  /  %.1f, %.1f CH/s" % [
 			player.velocity.x, player.velocity.y, vel_ch.x, vel_ch.y,
