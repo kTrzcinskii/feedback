@@ -31,11 +31,15 @@ func _physics_process(_delta: float) -> void:
 	_refresh_hud()
 
 
+func _update_balance() -> void:
+	$Balance/Amount.text = str(player.credits)
+	$Balance/Amount.accessibility_name = "%d credits" % player.credits
+
+
 func _refresh_hud() -> void:
 	if overlay.visible:
 		return
-	$Balance/Amount.text = str(player.credits)
-	$Balance/Amount.accessibility_name = "%d credits" % player.credits
+	_update_balance()
 	held.visible = player.item_count > 0 and not player.is_dead and not get_tree().paused
 	if held.visible:
 		held.icon = _button(player.held_item).icon
@@ -48,14 +52,9 @@ func _refresh_hud() -> void:
 	if trade.visible:
 		var origin := _merchant.get_global_transform_with_canvas().origin
 		trade.position = origin - Vector2(trade.size.x / 2, 148)
-		if $Speech.visible:
-			if %Dialogue.text != _merchant.dialogue:
-				%Dialogue.text = _merchant.dialogue
-				%Dialogue.scroll_to_line(0)
-			$Speech.reset_size()
-			$Speech.position = Vector2(
-					clampf(origin.x - $Speech.size.x / 2, 8, size.x - $Speech.size.x - 8),
-					maxf(8, trade.position.y - $Speech.size.y - 6))
+		if $Speech.visible and %Dialogue.text != _merchant.dialogue:
+			%Dialogue.text = _merchant.dialogue
+			%Dialogue.scroll_to_line(0)
 
 
 func _button(item: Item) -> Button:
@@ -108,20 +107,22 @@ func _open() -> void:
 	$Speech.hide()
 	held.hide()
 	overlay.show()
-	%Credits.text = $Balance/Amount.text
-	%Credits.accessibility_name = $Balance/Amount.accessibility_name
-	%Tonic.disabled = _merchant.tonics == 0
-	%Shield.disabled = _merchant.shields == 0
 	_show_stock()
 
 
 func _show_stock() -> void:
+	_update_balance()
+	%Credits.text = $Balance/Amount.text
+	%Credits.accessibility_name = $Balance/Amount.accessibility_name
+	%Tonic.disabled = _merchant.tonics == 0
+	%Shield.disabled = _merchant.shields == 0
+	%Leave.show()
 	%Details.hide()
 	%Stock.show()
 	for button: Button in [%Tonic, %Shield]:
 		button.focus_mode = Control.FOCUS_NONE if button.disabled else Control.FOCUS_ALL
 		button.modulate.a = 0.3 if button.disabled else 1.0
-	if _pending != Item.EMPTY:
+	if _pending != Item.EMPTY and not _button(_pending).disabled:
 		_button(_pending).grab_focus()
 	else:
 		%Leave.find_next_valid_focus().grab_focus()
@@ -130,6 +131,7 @@ func _show_stock() -> void:
 
 func _select(item: Item) -> void:
 	_pending = item
+	%Leave.hide()
 	%Stock.hide()
 	%Details.show()
 	%Sprite.texture = _button(item).icon
@@ -155,7 +157,10 @@ func _select(item: Item) -> void:
 func _buy() -> void:
 	if player.buy_item(_pending, true):
 		_merchant.sell(_pending)
-		_close()
+		if _merchant.tonics + _merchant.shields == 0:
+			_close()
+		else:
+			_show_stock()
 
 
 func _back() -> void:

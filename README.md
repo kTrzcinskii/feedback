@@ -5,9 +5,10 @@
 ## Merchant playtest
 
 Find the merchant to the right of spawn in progression room 01 or to the left in The Proving Hall.
-Approach to read any dialogue. Choose **Trade** to pause and browse the item squares.
+Approach to read dialogue across the top of the screen. Choose **Trade** to pause and browse the item squares.
 Select an item to see its effect, price and stock. **Buy** spends a credit and replaces
-any stack of a different item. **Cancel** returns to the same square without spending.
+any stack of a different item. You return to the item grid after buying unless the
+merchant sells out. **Cancel** returns to the same square without spending.
 Click the held item beside the HP squares to use it.
 
 Tab or the arrow keys move focus in the shop. Enter activates the focused button and Esc goes back.

@@ -68,14 +68,15 @@ func _run() -> void:
 		assert(shield.has_focus())
 		var buy := ui.get_node("%Buy") as Button
 		_press(KEY_ENTER)
+		assert(not ui.get_node("%Leave").is_visible_in_tree())
 		assert(buy.has_focus() and player.item_count == 0 and player.credits == 4)
 		_press(KEY_ESCAPE)
 		assert(shield.has_focus() and merchant.shields == 1)
 		_press(KEY_ESCAPE)
 		assert(not paused and player.credits == 4)
 
+		await _click(ui.get_node("Trade"))
 		for i in 3:
-			await _click(ui.get_node("Trade"))
 			await _click(tonic)
 			assert(paused and player.item_count == i and buy.has_focus())
 			if i == 0:
@@ -85,7 +86,11 @@ func _run() -> void:
 				_press(KEY_ENTER)
 			else:
 				await _click(buy)
-			assert(not paused and player.item_count == i + 1)
+			assert(paused and player.item_count == i + 1)
+			assert(ui.get_node("%Leave").is_visible_in_tree() and not buy.is_visible_in_tree())
+			assert(ui.get_node("%Credits").text == str(player.credits))
+			assert(tonic.has_focus() if i < 2 else shield.has_focus())
+		await _click(ui.get_node("%Leave"))
 		await _click(ui.get_node("Held"))
 		assert(player.item_count == 3, "Full HP preserves tonic")
 		player.hp -= 1
