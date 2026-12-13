@@ -64,6 +64,8 @@ enum ParryState {
 @export_range(1, 99) var max_stack_size := 3
 
 enum Item { EMPTY, TONIC, SHIELD }
+const TONIC_STRENGTH := 1
+const SHIELD_INVULNERABILITY := 2.5
 const STARTING_CREDITS := 4 # Temporary until coins are implemented
 var credits := STARTING_CREDITS
 var held_item := Item.EMPTY
@@ -808,12 +810,12 @@ func use_item() -> void:
 		Item.TONIC:
 			if hp >= max_hp:
 				return
-			hp += 1
+			hp += TONIC_STRENGTH
 		Item.SHIELD:
 			# TODO: should we allow stacking?
 			if is_invulnerable():
 				return
-			invulnerability_timer = 2.0
+			invulnerability_timer = SHIELD_INVULNERABILITY
 	item_count -= 1
 	if item_count == 0:
 		held_item = Item.EMPTY
