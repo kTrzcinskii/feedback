@@ -1,27 +1,28 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://47mowtv6tonu"]
 
-[ext_resource type="Script" path="res://scripts/shop/merchant.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/shop/merchant.svg" id="art"]
-[ext_resource type="Shader" path="res://assets/shaders/merchant_evaporation.gdshader" id="evaporation"]
+[ext_resource type="Texture2D" uid="uid://bj1k1y1ctlhce" path="res://assets/sheets/merchant-feathercap-idle.svg" id="3_lo8b0"]
+[ext_resource type="Shader" uid="uid://plvv4on0stck" path="res://assets/shaders/merchant_evaporation.gdshader" id="evaporation"]
+[ext_resource type="Script" uid="uid://dwy83j8qfh58e" path="res://scripts/shop/merchant.gd" id="script"]
 
 [sub_resource type="RectangleShape2D" id="Range"]
-size = Vector2(160, 76)
+size = Vector2(55, 61)
 
 [sub_resource type="ShaderMaterial" id="Dissolve"]
 resource_local_to_scene = true
 shader = ExtResource("evaporation")
 shader_parameter/progress = 0.0
 
-[node name="Merchant" type="Area2D" groups=["merchants", "resettable"]]
-collision_layer = 0
+[node name="Merchant" type="Area2D" unique_id=1663408636 groups=["merchants", "resettable"]]
 z_index = -1
+collision_layer = 0
 script = ExtResource("script")
 
-[node name="Range" type="CollisionShape2D" parent="."]
-position = Vector2(0, -38)
+[node name="Range" type="CollisionShape2D" parent="." unique_id=560168199]
+position = Vector2(-2.5, -30.5)
 shape = SubResource("Range")
 
-[node name="Traveller" type="Sprite2D" parent="."]
-texture = ExtResource("art")
+[node name="Traveller" type="Sprite2D" parent="." unique_id=1918817189]
 material = SubResource("Dissolve")
+position = Vector2(-1, 13)
+texture = ExtResource("3_lo8b0")
 offset = Vector2(0, -45)

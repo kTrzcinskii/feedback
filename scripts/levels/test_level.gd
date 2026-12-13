@@ -25,6 +25,7 @@ var _initial_spawn_pos: Vector2 = Vector2.ZERO
 var _reset_pending: bool = false
 var _reset_timer: float = 0.0
 var _entry_item := PlayerCharacter.Item.EMPTY
+var _entry_credits := 0
 var _entry_count := 0
 var _hud_label: Label = null
 var _projectile_bounds: Rect2 = Rect2()
@@ -72,8 +73,12 @@ func _apply_transition_spawn(transition: Dictionary) -> void:
 
 	_initial_spawn_pos = target_start.global_position
 	player.reset_player_state(_initial_spawn_pos)
+	# save to later restore in case player dies
+	_entry_credits = transition["credits"]
 	_entry_item = transition["item"]
 	_entry_count = mini(transition["count"], player.max_stack_size)
+
+	player.credits = _entry_credits
 	player.held_item = _entry_item
 	player.item_count = _entry_count
 	player.hp = clampi(int(transition.get("player_hp", player.max_hp)), 1, player.max_hp)
@@ -178,6 +183,7 @@ func reset_room() -> void:
 		player.reset_player_state(_initial_spawn_pos)
 		player.held_item = _entry_item
 		player.item_count = _entry_count
+		player.credits = _entry_credits
 
 
 ## Terrain union grown by the margin, computed once on first request.

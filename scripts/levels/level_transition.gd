@@ -1,6 +1,7 @@
 class_name LevelTransitionService
 extends Node
 
+## When non empty transition is pending
 var _pending: Dictionary = {}
 
 
@@ -17,6 +18,7 @@ func transition_to(destination: PackedScene, start_id: StringName, player: Playe
 		"player_hp": player.hp,
 		"item": player.held_item,
 		"count": player.item_count,
+		"credits": player.credits,
 	}
 	call_deferred("_change_scene", destination)
 	return OK

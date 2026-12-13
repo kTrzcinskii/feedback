@@ -146,6 +146,16 @@ vertical_alignment = 1
 theme_override_font_sizes/normal_font_size = 22
 theme_override_colors/default_color = Color(1, 0.94, 0.82, 1)
 
+[node name="OpenShop" type="Button" parent="Overlay/Speech"]
+unique_name_in_owner = true
+visible = false
+offset_left = 668.0
+offset_top = 140.0
+offset_right = 802.0
+offset_bottom = 180.0
+mouse_default_cursor_shape = 2
+text = "Open shop"
+
 [node name="Center" type="CenterContainer" parent="Overlay"]
 anchors_preset = 15
 anchor_right = 1.0

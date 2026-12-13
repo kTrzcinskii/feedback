@@ -1,10 +1,21 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cefw43b12131u"]
 
-[ext_resource type="PackedScene" path="res://scenes/shop/merchant.tscn" id="base"]
-[ext_resource type="Texture2D" path="res://assets/sheets/merchant-kit-idle.svg" id="art"]
+[ext_resource type="Shader" uid="uid://plvv4on0stck" path="res://assets/shaders/merchant_evaporation.gdshader" id="2_h5os8"]
+[ext_resource type="Texture2D" uid="uid://2s7r7lx8kypp" path="res://assets/sheets/merchant-kit-idle.svg" id="art"]
+[ext_resource type="PackedScene" uid="uid://47mowtv6tonu" path="res://scenes/shop/merchant.tscn" id="base"]
 
-[node name="Merchant" instance=ExtResource("base")]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_04g8i"]
+resource_local_to_scene = true
+shader = ExtResource("2_h5os8")
+shader_parameter/progress = 0.0
 
-[node name="Traveller" parent="." index="1"]
+[node name="Merchant" unique_id=978137335 instance=ExtResource("base")]
+
+[node name="Range" parent="." index="0" unique_id=560168199]
+position = Vector2(0, -30.5)
+
+[node name="Traveller" parent="." index="1" unique_id=1918817189]
+material = SubResource("ShaderMaterial_04g8i")
+position = Vector2(2, -9)
 texture = ExtResource("art")
 offset = Vector2(0, -23)

@@ -47,17 +47,29 @@ func _run() -> void:
 			await physics_frame
 		assert(not paused)
 		var dialogue := ui.get_node("%Dialogue") as RichTextLabel
+		var open_shop := ui.get_node("%OpenShop") as Button
 		var prompt := ui.get_node("Trade") as Button
 		assert(prompt.visible and not dialogue.is_visible_in_tree())
 		if not merchant.dialogue.is_empty():
 			assert(prompt.text == "Talk")
 			var greeting := merchant.dialogue
-			merchant.dialogue = "On the road.\n".repeat(12)
+			var long_entry := "On the road.\n".repeat(12)
+			merchant.dialogue = ["Hello.", long_entry, "I stopped in the nearby village."]
 			_press(KEY_F)
 			assert(paused and dialogue.is_visible_in_tree() and not tonic.is_visible_in_tree())
+			assert(dialogue.text == "Hello." and not open_shop.is_visible_in_tree())
 			assert(ui.get_node("%Portrait").texture == merchant.get_node("Traveller").texture)
+			_press(KEY_SPACE)
+			assert(dialogue.text == long_entry and not open_shop.is_visible_in_tree())
 			await _click(overlay)
-			assert(dialogue.is_visible_in_tree() and dialogue.get_v_scroll_bar().value > 0)
+			assert(dialogue.text == long_entry and dialogue.get_v_scroll_bar().value > 0)
+			var scroll := dialogue.get_v_scroll_bar()
+			scroll.value = scroll.max_value
+			await _click(overlay)
+			assert(dialogue.text == merchant.dialogue[2] and open_shop.is_visible_in_tree())
+			_press(KEY_ESCAPE)
+			_press(KEY_F)
+			assert(dialogue.text == "Hello." and not open_shop.is_visible_in_tree())
 			_press(KEY_ESCAPE)
 			merchant.dialogue = greeting
 			assert(not paused and prompt.text == "Talk")
@@ -65,8 +77,12 @@ func _run() -> void:
 		assert(paused and overlay.visible)
 		assert(overlay.size == root.get_visible_rect().size)
 		if not merchant.dialogue.is_empty():
-			assert(dialogue.text == merchant.dialogue and dialogue.is_visible_in_tree())
-			_press(KEY_ENTER)
+			for line_index in merchant.dialogue.size():
+				assert(dialogue.text == merchant.dialogue[line_index] and dialogue.is_visible_in_tree())
+				if line_index < merchant.dialogue.size() - 1:
+					_press(KEY_ENTER)
+			assert(open_shop.is_visible_in_tree())
+			await _click(open_shop)
 		assert(not dialogue.is_visible_in_tree())
 		assert(tonic.has_focus() and tonic.icon and shield.icon)
 		var pos := player.position

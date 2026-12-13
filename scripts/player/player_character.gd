@@ -64,7 +64,7 @@ enum ParryState {
 @export_range(1, 99) var max_stack_size := 3
 
 enum Item { EMPTY, TONIC, SHIELD }
-const STARTING_CREDITS := 4 # Temporary until rooms award coins.
+const STARTING_CREDITS := 4 # Temporary until coins are implemented
 var credits := STARTING_CREDITS
 var held_item := Item.EMPTY
 var item_count := 0
@@ -784,6 +784,7 @@ func take_damage(amount: int, source: Object=null, ignore_invulnerability: bool=
 			animated_sprite.play_hurt()
 
 
+# TODO: add variable cost
 func buy_item(item: Item, replace := false) -> bool:
 	if is_dead or credits <= 0 or item == Item.EMPTY:
 		return false
@@ -809,6 +810,7 @@ func use_item() -> void:
 				return
 			hp += 1
 		Item.SHIELD:
+			# TODO: should we allow stacking?
 			if is_invulnerable():
 				return
 			invulnerability_timer = 2.0

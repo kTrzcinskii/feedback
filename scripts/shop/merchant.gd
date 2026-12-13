@@ -1,15 +1,14 @@
 class_name Merchant
 extends Area2D
 
-@export_multiline var dialogue: String = ""
-@export_range(0, 99) var tonics := 3
+@export var dialogue: Array[String] = []
+@export_range(0, 99) var tonics := 2
 @export_range(0, 99) var shields := 1
 
 @onready var _initial_tonics := tonics
 @onready var _initial_shields := shields
 @onready var _traveller: Sprite2D = $Traveller
 var _evaporation: Tween
-
 
 func _ready() -> void:
 	reset_state()
@@ -23,18 +22,31 @@ func sell(item: PlayerCharacter.Item) -> void:
 	else:
 		return
 
+	# TODO: implement some animation or something when merchant has no more items to sell
 	if tonics + shields == 0:
 		monitoring = false
 		_evaporation = create_tween().set_parallel()
-		_evaporation.tween_property(_traveller.material, "shader_parameter/progress", 1.0, 0.9)
-		_evaporation.tween_property(_traveller, "position:y", -32.0, 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		_evaporation.tween_property(
+				_traveller.material,
+				"shader_parameter/progress",
+				1.0,
+				0.9
+		)
+		_evaporation.tween_property(
+				_traveller, "position:y", -32.0, 0.9
+		).set_trans(
+				Tween.TRANS_QUAD
+		).set_ease(
+				Tween.EASE_IN
+		)
 		_evaporation.chain().tween_callback(hide)
+		_evaporation.tween_property(_traveller, "position:y", _traveller.position.y, 0.0)
 
 
 func reset_state() -> void:
-	if _evaporation:
-		_evaporation.kill()
-	_traveller.position.y = 0.0
+	if _evaporation and _evaporation.is_running():
+		# Finish the tween so its final step restores the original height.
+		_evaporation.custom_step(INF)
 	_traveller.material.set_shader_parameter("progress", 0.0)
 	tonics = _initial_tonics
 	shields = _initial_shields

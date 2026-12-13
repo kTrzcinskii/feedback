@@ -6,7 +6,6 @@
 [ext_resource type="PackedScene" path="res://scenes/terrain/floor.tscn" id="floor"]
 [ext_resource type="PackedScene" uid="uid://xd4jpyirp3pd" path="res://scenes/terrain/platform.tscn" id="platform"]
 [ext_resource type="PackedScene" uid="uid://eema2euvy553" path="res://scenes/terrain/wall.tscn" id="wall"]
-[ext_resource type="PackedScene" path="res://scenes/shop/merchant.tscn" id="merchant"]
 
 [node name="TheProvingHall" type="Node2D" unique_id=911653244]
 script = ExtResource("2_tlevel")
@@ -136,7 +135,3 @@ limit_left = -616
 limit_top = -576
 limit_right = 1864
 limit_bottom = 320
-
-[node name="Merchant" parent="." instance=ExtResource("merchant")]
-position = Vector2(-160, 0)
-dialogue = "A sip for the bruises, a shield for the next blow."

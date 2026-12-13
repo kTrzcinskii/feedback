@@ -5,6 +5,7 @@ const Item := PlayerCharacter.Item
 var player: PlayerCharacter
 var _merchant: Merchant
 var _greeted := false
+var _dialogue_index := 0
 var _pending := Item.EMPTY
 @onready var overlay: ColorRect = $Overlay
 @onready var trade: Button = $Trade
@@ -13,6 +14,7 @@ var _pending := Item.EMPTY
 
 func _ready() -> void:
 	trade.pressed.connect(_open)
+	%OpenShop.pressed.connect(_show_stock)
 	held.pressed.connect(player.use_item)
 	%Tonic.pressed.connect(_select.bind(Item.TONIC))
 	%Shield.pressed.connect(_select.bind(Item.SHIELD))
@@ -59,7 +61,9 @@ func _refresh_hud() -> void:
 
 
 func _has_greeting() -> bool:
-	return not _greeted and not _merchant.dialogue.strip_edges().is_empty()
+	return not _greeted and _merchant.dialogue.any(
+		func(line: String) -> bool: return not line.strip_edges().is_empty()
+	)
 
 
 func _button(item: Item) -> Button:
@@ -74,12 +78,18 @@ func _input(event: InputEvent) -> void:
 	if $Overlay/Speech.visible and event.is_pressed() and not event.is_echo():
 		var click: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT
 		var scroll: VScrollBar = %Dialogue.get_v_scroll_bar()
-		if click and scroll.visible and scroll.get_global_rect().has_point(event.position):
-			return
+		if click:
+			if scroll.visible and scroll.get_global_rect().has_point(event.position):
+				return
+			if %OpenShop.visible and %OpenShop.get_global_rect().has_point(event.position):
+				return
 		if click or event.is_action("ui_accept"):
 			get_viewport().set_input_as_handled()
 			if scroll.value + %Dialogue.size.y < %Dialogue.get_content_height():
 				scroll.value += scroll.page
+			elif _dialogue_index + 1 < _merchant.dialogue.size():
+				_dialogue_index += 1
+				_show_dialogue_entry()
 			else:
 				_show_stock()
 			return
@@ -127,10 +137,16 @@ func _open() -> void:
 		$Overlay/Center.hide()
 		$Overlay/Speech.show()
 		%Portrait.texture = _merchant.get_node("Traveller").texture
-		%Dialogue.text = _merchant.dialogue
-		%Dialogue.scroll_to_line(0)
+		_dialogue_index = 0
+		_show_dialogue_entry()
 	else:
 		_show_stock()
+
+
+func _show_dialogue_entry() -> void:
+	%Dialogue.text = _merchant.dialogue[_dialogue_index]
+	%Dialogue.scroll_to_line(0)
+	%OpenShop.visible = _dialogue_index == _merchant.dialogue.size() - 1
 
 
 func _show_stock() -> void:
