@@ -1,13 +1,22 @@
 extends Control
 
 const Item := PlayerCharacter.Item
+const DIALOGUE_ADVANCE_ACTION := &"ui_accept"
 
 var player: PlayerCharacter
 var _merchant: Merchant
 var _greeted := false
 var _dialogue_index := 0
 var _pending := Item.EMPTY
-@onready var overlay: ColorRect = $Overlay
+var _dimmer_tween: Tween
+var _view_tween: Tween
+var _dialogue_tween: Tween
+var _prompt_tween: Tween
+@onready var dimmer: ColorRect = $Dimmer
+@onready var overlay: Control = $Overlay
+@onready var speech: PanelContainer = $Overlay/Speech
+@onready var speech_top := speech.position.y
+@onready var shop_panel: PanelContainer = $Overlay/Center/Panel
 @onready var trade: Button = $Trade
 @onready var held: Button = $Held
 
@@ -53,11 +62,20 @@ func _refresh_hud() -> void:
 	if nearby != _merchant:
 		_merchant = nearby
 		_greeted = false
-	trade.visible = _merchant != null
-	if trade.visible:
-		trade.text = "Talk" if _has_greeting() else "Trade"
-		var origin := _merchant.get_global_transform_with_canvas().origin
-		trade.position = origin - Vector2(trade.size.x / 2, 160)
+	if _merchant == null:
+		trade.hide()
+		return
+	trade.text = "Talk" if _has_greeting() else "Trade"
+	var origin := _merchant.get_global_transform_with_canvas().origin
+	trade.position = (origin - Vector2(trade.size.x / 2, 148)).round()
+	if not trade.visible:
+		trade.show()
+		if _prompt_tween:
+			_prompt_tween.kill()
+		trade.pivot_offset = trade.size * Vector2(0.5, 1.0)
+		trade.scale = Vector2(0.96, 0.96)
+		_prompt_tween = _fade_in(trade, 0.16, 0.4)
+		_prompt_tween.tween_property(trade, "scale", Vector2.ONE, 0.16)
 
 
 func _has_greeting() -> bool:
@@ -75,7 +93,7 @@ func _item_name(item: Item) -> String:
 
 
 func _input(event: InputEvent) -> void:
-	if $Overlay/Speech.visible and event.is_pressed() and not event.is_echo():
+	if speech.visible and event.is_pressed() and not event.is_echo():
 		var click: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT
 		var scroll: VScrollBar = %Dialogue.get_v_scroll_bar()
 		if click:
@@ -83,9 +101,9 @@ func _input(event: InputEvent) -> void:
 				return
 			if %OpenShop.visible and %OpenShop.get_global_rect().has_point(event.position):
 				return
-		if click or event.is_action("ui_accept"):
+		if click or event.is_action(DIALOGUE_ADVANCE_ACTION):
 			get_viewport().set_input_as_handled()
-			if scroll.value + %Dialogue.size.y < %Dialogue.get_content_height():
+			if scroll.visible and scroll.value + %Dialogue.size.y < %Dialogue.get_content_height():
 				scroll.value += scroll.page
 			elif _dialogue_index + 1 < _merchant.dialogue.size():
 				_dialogue_index += 1
@@ -102,7 +120,7 @@ func _input(event: InputEvent) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event.is_pressed() or event.is_echo():
 		return
-	if $Overlay/Speech.visible and event.keycode in [KEY_PAGEUP, KEY_PAGEDOWN]:
+	if speech.visible and event.keycode in [KEY_PAGEUP, KEY_PAGEDOWN]:
 		var scroll: VScrollBar = %Dialogue.get_v_scroll_bar()
 		scroll.value += scroll.page if event.keycode == KEY_PAGEDOWN else -scroll.page
 	elif overlay.visible:
@@ -133,25 +151,56 @@ func _open() -> void:
 	trade.hide()
 	held.hide()
 	overlay.show()
+	_fade_dimmer(1.0, 0.16)
 	if _has_greeting():
 		$Overlay/Center.hide()
-		$Overlay/Speech.show()
+		speech.show()
 		%Portrait.texture = _merchant.get_node("Traveller").texture
+		%Continue.text = _continue_hint()
 		_dialogue_index = 0
-		_show_dialogue_entry()
+		_show_dialogue_entry(false)
+		speech.position.y = speech_top - 8.0
+		_reveal_view(speech, 0.18)
+		_view_tween.tween_property(speech, "position:y", speech_top, 0.18)
 	else:
 		_show_stock()
 
 
-func _show_dialogue_entry() -> void:
+func _continue_hint() -> String:
+	for binding in InputMap.action_get_events(DIALOGUE_ADVANCE_ACTION):
+		if binding is InputEventKey:
+			var key_text: String
+			if binding.keycode != KEY_NONE:
+				key_text = binding.as_text_keycode()
+			elif binding.physical_keycode != KEY_NONE:
+				key_text = binding.as_text_physical_keycode()
+			else:
+				key_text = binding.as_text_key_label()
+			return tr("%s to continue") % key_text
+	return tr("Click to continue")
+
+
+func _show_dialogue_entry(animate := true) -> void:
+	if _dialogue_tween:
+		_dialogue_tween.kill()
 	%Dialogue.text = _merchant.dialogue[_dialogue_index]
 	%Dialogue.scroll_to_line(0)
 	%OpenShop.visible = _dialogue_index == _merchant.dialogue.size() - 1
+	%Continue.visible = not %OpenShop.visible
+	%Dialogue.modulate.a = 1.0
+	%OpenShop.modulate.a = 1.0
+	if animate:
+		_dialogue_tween = _fade_in(%Dialogue, 0.14, 0.45)
+		if %OpenShop.visible:
+			%OpenShop.modulate.a = 0.45
+			_dialogue_tween.tween_property(%OpenShop, "modulate:a", 1.0, 0.14)
 
 
 func _show_stock() -> void:
+	var entering: bool = not $Overlay/Center.visible or speech.visible
+	var returning: bool = %Details.visible
 	_greeted = true
-	$Overlay/Speech.hide()
+	speech.hide()
 	$Overlay/Center.show()
 	_update_balance()
 	%Credits.text = $Balance/Amount.text
@@ -163,12 +212,13 @@ func _show_stock() -> void:
 	%Stock.show()
 	for button: Button in [%Tonic, %Shield]:
 		button.focus_mode = Control.FOCUS_NONE if button.disabled else Control.FOCUS_ALL
-		button.modulate.a = 0.3 if button.disabled else 1.0
 	if _pending != Item.EMPTY and not _button(_pending).disabled:
 		_button(_pending).grab_focus()
 	else:
 		%Leave.find_next_valid_focus().grab_focus()
 	_pending = Item.EMPTY
+	if entering or returning:
+		_reveal_view(shop_panel, 0.16, 0.0 if entering else 0.65)
 
 
 func _select(item: Item) -> void:
@@ -194,6 +244,7 @@ func _select(item: Item) -> void:
 		%Cancel.grab_focus()
 	else:
 		%Buy.grab_focus()
+	_reveal_view(shop_panel, 0.14, 0.65)
 
 
 func _buy() -> void:
@@ -214,12 +265,34 @@ func _back() -> void:
 
 func _close() -> void:
 	_pending = Item.EMPTY
-	$Overlay/Speech.hide()
+	speech.hide()
+	$Overlay/Center.hide()
 	overlay.hide()
+	_fade_dimmer(0.0, 0.12)
 	get_tree().paused = false
 	_refresh_hud()
 	if trade.visible:
 		trade.grab_focus()
+
+
+func _fade_in(control: Control, duration: float, from_alpha: float = 0.0) -> Tween:
+	control.modulate.a = from_alpha
+	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(control, "modulate:a", 1.0, duration)
+	return tween
+
+
+func _reveal_view(control: Control, duration: float, from_alpha: float = 0.0) -> void:
+	if _view_tween:
+		_view_tween.kill()
+	_view_tween = _fade_in(control, duration, from_alpha)
+
+
+func _fade_dimmer(target: float, duration: float) -> void:
+	if _dimmer_tween:
+		_dimmer_tween.kill()
+	_dimmer_tween = create_tween()
+	_dimmer_tween.tween_property(dimmer, "self_modulate:a", target, duration)
 
 
 func _exit_tree() -> void:

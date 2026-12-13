@@ -45,4 +45,4 @@ destination_level = ExtResource("6_room")
 [node name="Merchant" parent="." unique_id=1663408636 instance=ExtResource("merchant")]
 z_index = 1
 position = Vector2(448, 8)
-dialogue = Array[String](["I've been traveling accross nearby villages.", "Want to see what I've found?"])
+dialogue = Array[String](["I've been traveling through nearby villages.", "Want to see what I've found?"])

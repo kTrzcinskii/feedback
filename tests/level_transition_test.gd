@@ -36,8 +36,18 @@ func _run() -> void:
 		_finish()
 		return
 
+	var starting_credits := player.credits
+	var starting_item := player.held_item
+	var starting_count := player.item_count
+	_check(player.buy_item(PlayerCharacter.Item.SHIELD), "can spend credits in the first room")
+	first_room.reset_room()
+	_check(player.credits == starting_credits, "first room reset restores starting credits")
+	_check(player.held_item == starting_item and player.item_count == starting_count,
+			"first room reset restores starting inventory")
+
 	player.hp = 2
 	player.buy_item(PlayerCharacter.Item.SHIELD)
+	var carried_credits := player.credits
 	player.velocity = Vector2(120, -80)
 	player.parry_state = PlayerCharacter.ParryState.COOLDOWN
 	player.parry_timer = 0.12
@@ -68,11 +78,14 @@ func _run() -> void:
 
 			_check(destination_player.held_item == PlayerCharacter.Item.SHIELD
 					and destination_player.item_count == 1, "held shield carries over")
+			_check(destination_player.credits == carried_credits, "credits carry into the destination")
 			destination_player.use_item()
 			_check(destination_player.is_invulnerable(), "shield works without a merchant")
+			destination_player.credits = 0
 			second_room.reset_room()
 			_check(destination_player.held_item == PlayerCharacter.Item.SHIELD
 					and destination_player.item_count == 1, "reset restores entry inventory")
+			_check(destination_player.credits == carried_credits, "reset restores entry credits")
 
 	_finish()
 

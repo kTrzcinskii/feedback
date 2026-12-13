@@ -5,6 +5,18 @@ extends Node
 var _pending: Dictionary = {}
 
 
+## Queues player state and other parameters for the first room
+func queue_initial_room_entry(start_id: StringName, player: PlayerCharacter) -> Error:
+	if not _pending.is_empty():
+		push_error("A room transition is already in progress.")
+		return ERR_BUSY
+	if str(start_id).is_empty() or not is_instance_valid(player):
+		push_error("Initial room entry requires a start ID and a valid player.")
+		return ERR_INVALID_PARAMETER
+	_queue_room_entry(start_id, player)
+	return OK
+
+
 func transition_to(destination: PackedScene, start_id: StringName, player: PlayerCharacter) -> Error:
 	if not _pending.is_empty():
 		push_error("A room transition is already in progress.")
@@ -13,6 +25,12 @@ func transition_to(destination: PackedScene, start_id: StringName, player: Playe
 		push_error("Room transition requires a destination scene, start ID, and valid player.")
 		return ERR_INVALID_PARAMETER
 
+	_queue_room_entry(start_id, player)
+	_change_scene.call_deferred(destination)
+	return OK
+
+
+func _queue_room_entry(start_id: StringName, player: PlayerCharacter) -> void:
 	_pending = {
 		"start_id": start_id,
 		"player_hp": player.hp,
@@ -20,8 +38,6 @@ func transition_to(destination: PackedScene, start_id: StringName, player: Playe
 		"count": player.item_count,
 		"credits": player.credits,
 	}
-	call_deferred("_change_scene", destination)
-	return OK
 
 
 func _change_scene(destination: PackedScene) -> void:
