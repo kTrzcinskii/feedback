@@ -1,4 +1,4 @@
-## The room builds its interface from hud.tscn and it tracks the player it is given.
+## The room builds its interface from hud.tscn: a status panel that tracks the player and a room title card.
 ## Run: godot --headless --path . -s res://tests/hud_test.gd
 extends SceneTree
 
@@ -22,11 +22,14 @@ func _run() -> void:
 		_finish()
 		return
 	_check(hud.player == room.player, "hud: tracks the room's player")
-	var column := hud.get_node("Layout/Margin/TopLeft") as Control
-	var subtitle := hud.get_node("%Subtitle") as Label
-	_check(column.get_node("Title") is Label and column.get_node_or_null("Health") is HBoxContainer,
-			"hud: the corner column comes from the scene")
-	_check(subtitle.text == room.room_subtitle, "hud: shows the room subtitle")
+	var panel := hud.get_node("Layout/Margin/StatusPanel") as Control
+	var title_card := hud.get_node("%TitleCard") as Control
+	var room_title := hud.get_node("%RoomTitle") as Label
+	_check(panel.get_node("Status/Health") is HBoxContainer, "hud: the status panel comes from the scene")
+	_check(hud.find_child("Title", true, false) == null, "hud: the game title is gone from the in-game HUD")
+	_check(title_card.visible and room_title.text == room.room_subtitle, "hud: names the room on the title card")
+	_check(absf(title_card.get_global_rect().get_center().x - root.get_visible_rect().size.x / 2) < 1.0,
+			"hud: the title card is centred")
 	_check(hud._hp_pips.size() == room.player.max_hp, "hud: one pip per HP")
 	_check(hud.get_node("Layout/Controls") is Label, "hud: shows the controls hint")
 	var inventory := hud.get_node("%InventoryRow") as Control
@@ -34,20 +37,28 @@ func _run() -> void:
 	_check(inventory.get_parent() == health.get_parent()
 			and absf(inventory.global_position.x - health.global_position.x) < 0.5
 			and inventory.global_position.y >= health.get_global_rect().end.y,
-			"hud: the inventory row sits in the corner column under the health")
+			"hud: the inventory row sits under the health")
 	_check((inventory.get_node("ConsumableSlots") as HBoxContainer).get_child_count()
 			== room.player.consumable_slots.size(), "hud: one slot per consumable")
 	_check(room.find_child("ShopUI", true, false) != null, "hud: hosts the shop")
-	_check(column.global_position.distance_to(MARGIN) < 0.5,
-			"hud: the corner column sits at the screen margin (%s)" % column.global_position)
+	_check(panel.global_position.distance_to(MARGIN) < 0.5,
+			"hud: the status panel sits at the screen margin (%s)" % panel.global_position)
 
 	var pips := hud._hp_pips
 	var full := hud._HUD_THEME.get_color(&"full", &"HealthPips")
 	var pip := pips[0] as HealthPip
 	pip.color = Color.RED
-	_check(pip.color == Color.RED and pip.custom_minimum_size.x >= 16,
-			"hud: a pip is a tintable HealthPip")
+	_check(pip.color == Color.RED and pip.custom_minimum_size.x >= 16, "hud: a pip is a tintable HealthPip")
 	_check(_all_full(pips, full, 0), "hud: the other pips stay full")
+
+	hud.title_card_hold = 0.05
+	hud._show_title_card()
+	_check(title_card.visible, "hud: the title card shows on entry")
+	await create_timer(1.3).timeout
+	_check(not title_card.visible, "hud: the title card fades out after the hold")
+	hud.room_title = ""
+	hud._show_title_card()
+	_check(not title_card.visible, "hud: a room without a name gets no card")
 
 	room.free()
 	await _frames(1)

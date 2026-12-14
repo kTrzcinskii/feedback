@@ -64,6 +64,20 @@ Frames are nine-slice SVGs. The first line of each file states its margins, and 
 Key hints come from `KeyHints` (`scripts/ui/key_hints.gd`), which reads the InputMap. To change a
 binding, edit the action in `project.godot`; every hint and the controls screen follow.
 
+## HUD
+
+Rooms use `scenes/ui/hud.tscn` (`GameHUD`). `TestLevel` creates one and hands it the player and the
+room name. It is laid out with containers, so edit it in the editor rather than in code.
+
+| Node | Purpose |
+| --- | --- |
+| `Margin/StatusPanel` | health pips, consumable slots and credit balance |
+| `TitleCard` | the room name; fades in on entry and out after `title_card_hold` seconds |
+| `ShopUI` | added at runtime, above the panel and card and below the controls hint |
+
+The shop scene keeps only the prompt, dimmer and overlay. The inventory row lives in the HUD, and
+`shop_ui.gd` drives it through the references the HUD hands over.
+
 ## Debug overlay
 
 `scenes/ui/debug_overlay.tscn` is the telemetry readout (HP, velocity, FPS, parry state). It is off by

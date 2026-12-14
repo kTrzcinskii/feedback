@@ -8,7 +8,7 @@ signal room_entered
 @export var fall_limit_y: float = 360.0
 ## Delay in seconds before the room resets after a death.
 @export var death_reset_delay: float = 0.35
-## Subtitle text shown on the room HUD.
+## Room name shown on the HUD's title card.
 @export var room_subtitle: String = "01  /  THE PROVING HALL"
 ## Extra room around the terrain before projectiles are out of bounds.
 @export_range(0.0, 2000.0, 10.0, "suffix:px") var projectile_bounds_margin: float = 240.0

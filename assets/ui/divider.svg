@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="240" height="12" viewBox="0 0 240 12">
  <!-- Ornamental rule with a violet diamond; 240 x 12 px. -->
- <path fill="none" stroke="#647588" stroke-width="1" stroke-opacity="0.6" d="M6 5.5H44"/>
- <path fill="none" stroke="#9381b2" stroke-width="1" d="M52 5.5H112"/>
- <path fill="none" stroke="#9381b2" stroke-width="1" d="M128 5.5H188"/>
- <path fill="none" stroke="#647588" stroke-width="1" stroke-opacity="0.6" d="M196 5.5H234"/>
+ <path fill="none" stroke="#647588" stroke-width="1" stroke-opacity="0.6" d="M7 5.5H46"/>
+ <path fill="none" stroke="#9381b2" stroke-width="1" d="M46 5.5H113"/>
+ <path fill="none" stroke="#9381b2" stroke-width="1" d="M127 5.5H194"/>
+ <path fill="none" stroke="#647588" stroke-width="1" stroke-opacity="0.6" d="M194 5.5H233"/>
  <path fill="#c3a1ff" stroke="#0b0f14" stroke-width="1" d="M120 1L125 6L120 11L115 6Z"/>
- <path fill="#9bafbf" d="M2 5h2v2h-2Z"/>
- <path fill="#9bafbf" d="M236 5h2v2h-2Z"/>
+ <path fill="#9bafbf" d="M3 5h2v2h-2Z"/>
+ <path fill="#9bafbf" d="M235 5h2v2h-2Z"/>
 </svg>

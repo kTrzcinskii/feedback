@@ -1,34 +1,46 @@
 class_name GameHUD
 extends CanvasLayer
 
-## In-game interface: room title, health, inventory and the shop.
+## In-game interface: the room title card, health, inventory and the shop.
 ## Set `player` and `room_title` before adding it to the tree.
 
 const _SHOP_SCENE := preload("res://scenes/shop/shop_ui.tscn")
 const _HUD_THEME := preload("res://assets/ui/hud_theme.tres")
 const _PIP_FLASH_DURATION: float = 0.6
+const _LOW_HP_PULSE_SPEED: float = 5.0
+const _LOW_HP_MIN_ALPHA: float = 0.55
+const _CREDIT_BUMP_SCALE: float = 1.2
+const _CREDIT_BUMP_DURATION: float = 0.2
+const _TITLE_CARD_FADE_IN: float = 0.3
+const _TITLE_CARD_FADE_OUT: float = 0.6
 ## Loaded by path, never preloaded: release exports leave the overlay's files out.
 const _DEBUG_OVERLAY_SCENE := "res://scenes/ui/debug_overlay.tscn"
 
 ## Player whose health and credits the HUD shows. Rooms without a player skip those elements.
 var player: PlayerCharacter
-## Name of the room, shown under the game title.
+## Name of the room, shown on the title card when the player enters.
 var room_title: String = ""
+## Seconds the room name stays on screen before it fades.
+@export var title_card_hold: float = 3.0
 ## Load the telemetry overlay. It still takes a debug build for it to appear.
 @export var debug_overlay: bool = true
 
 var _hp_pips: Array[HealthPip] = []
 var _pip_flash_timer: float = 0.0
 var _pip_flash_index: int = -1
+var _pulse_time: float = 0.0
+var _credits_seen: int = 0
+var _credit_tween: Tween
 
 @onready var _health: HBoxContainer = %Health
 
 
 func _ready() -> void:
-	(%Subtitle as Label).text = room_title
+	_show_title_card()
 	if player == null:
-		_health.visible = false
+		%StatusPanel.hide()
 		return
+	_credits_seen = player.credits
 	_setup_health()
 	var shop := _SHOP_SCENE.instantiate()
 	shop.player = player
@@ -36,8 +48,8 @@ func _ready() -> void:
 	shop.consumable_bar = %ConsumableSlots
 	shop.balance_amount = %Amount
 	%Layout.add_child(shop)
-	# Between the corner elements and the controls hint, so the shop dimmer covers the former only.
-	%Layout.move_child(shop, 1)
+	# Above the status panel and title card, below the controls hint, so the shop dimmer covers the former only.
+	%Layout.move_child(shop, 2)
 	player.player_damaged.connect(_on_player_damaged)
 	if debug_overlay:
 		_setup_debug_overlay()
@@ -59,6 +71,21 @@ func clear_pip_flash() -> void:
 	_pip_flash_timer = 0.0
 	_pip_flash_index = -1
 	_update_pips()
+
+
+func _show_title_card() -> void:
+	var card: Control = %TitleCard
+	if room_title.is_empty():
+		card.hide()
+		return
+	(%RoomTitle as Label).text = room_title
+	card.show()
+	card.modulate.a = 0.0
+	var tween := create_tween()
+	tween.tween_property(card, "modulate:a", 1.0, _TITLE_CARD_FADE_IN)
+	tween.tween_interval(title_card_hold)
+	tween.tween_property(card, "modulate:a", 0.0, _TITLE_CARD_FADE_OUT)
+	tween.tween_callback(card.hide)
 
 
 func _setup_health() -> void:
