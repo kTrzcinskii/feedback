@@ -78,6 +78,13 @@ room name. It is laid out with containers, so edit it in the editor rather than 
 The shop scene keeps only the prompt, dimmer and overlay. The inventory row lives in the HUD, and
 `shop_ui.gd` drives it through the references the HUD hands over.
 
+## Controls screen
+
+`scenes/ui/controls_panel.tscn` (`ControlsPanel`) lists the game's bindings. Its rows are built
+from the InputMap through `KeyHints` when it enters the tree, so adding or rebinding an action in
+`project.godot` updates the screen by itself. Call `open()` to show it with Back focused; it hides
+itself and emits `closed` on Back or Escape.
+
 ## Debug overlay
 
 `scenes/ui/debug_overlay.tscn` is the telemetry readout (HP, velocity, FPS, parry state). It is off by

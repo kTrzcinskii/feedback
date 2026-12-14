@@ -1,0 +1,51 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/controls_panel.gd" id="panel"]
+[ext_resource type="Texture2D" path="res://assets/ui/divider.svg" id="divider"]
+
+[node name="ControlsPanel" type="PanelContainer"]
+custom_minimum_size = Vector2(440, 0)
+mouse_filter = 0
+script = ExtResource("panel")
+
+[node name="Content" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Heading" type="Label" parent="Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HeadingLabel"
+horizontal_alignment = 1
+text = "CONTROLS"
+
+[node name="Divider" type="TextureRect" parent="Content"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("divider")
+stretch_mode = 5
+
+[node name="Rows" type="VBoxContainer" parent="Content"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"CompactStack"
+
+[node name="Mouse" type="Label" parent="Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HintLabel"
+text = "Mouse: click to choose, click to advance dialogue"
+
+[node name="Footer" type="HBoxContainer" parent="Content"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 2
+
+[node name="Back" type="Button" parent="Content/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "Back"
