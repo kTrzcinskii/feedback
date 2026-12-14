@@ -1,0 +1,24 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/shop/coin_pickup.gd" id="1_coin"]
+[ext_resource type="Texture2D" path="res://assets/shop/credit.svg" id="2_credit"]
+[ext_resource type="AudioStream" path="res://assets/audio/collect-coin.wav" id="3_collect"]
+
+[sub_resource type="CircleShape2D" id="CoinPickupShape"]
+radius = 18.0
+
+[node name="CoinPickup" type="Area2D" groups=["coin_pickups"]]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_coin")
+
+[node name="Icon" type="Sprite2D" parent="."]
+texture = ExtResource("2_credit")
+scale = Vector2(1.25, 1.25)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CoinPickupShape")
+
+[node name="CollectSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("3_collect")
