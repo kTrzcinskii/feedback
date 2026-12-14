@@ -22,7 +22,9 @@ var _slot_buttons: Array[Button] = []
 @onready var speech_top := speech.position.y
 @onready var shop_panel: PanelContainer = $Overlay/Center/Panel
 @onready var trade: Button = $Trade
-@onready var consumable_bar: HBoxContainer = $ConsumableSlots
+@onready var inventory_row: HBoxContainer = $InventoryRow
+@onready var consumable_bar: HBoxContainer = $InventoryRow/ConsumableSlots
+@onready var balance_amount: Label = $InventoryRow/Balance/Amount
 
 
 func _ready() -> void:
@@ -80,8 +82,8 @@ func _physics_process(_delta: float) -> void:
 
 
 func _update_balance() -> void:
-	$Balance/Amount.text = str(player.credits)
-	$Balance/Amount.accessibility_name = "%d credits" % player.credits
+	balance_amount.text = str(player.credits)
+	balance_amount.accessibility_name = "%d credits" % player.credits
 
 
 func _refresh_hud() -> void:
@@ -110,7 +112,7 @@ func _refresh_hud() -> void:
 
 
 func _refresh_consumables() -> void:
-	consumable_bar.visible = not player.is_dead and not get_tree().paused
+	inventory_row.visible = not player.is_dead and not get_tree().paused
 	for slot in _slot_buttons.size():
 		var button := _slot_buttons[slot]
 		var item := player.consumable_slots[slot]
@@ -197,7 +199,7 @@ func _open() -> void:
 		return
 	get_tree().paused = true
 	trade.hide()
-	consumable_bar.hide()
+	inventory_row.hide()
 	overlay.show()
 	_fade_dimmer(1.0, 0.16)
 	if _has_greeting():
@@ -253,8 +255,8 @@ func _show_stock() -> void:
 	speech.hide()
 	$Overlay/Center.show()
 	_update_balance()
-	%Credits.text = $Balance/Amount.text
-	%Credits.accessibility_name = $Balance/Amount.accessibility_name
+	%Credits.text = balance_amount.text
+	%Credits.accessibility_name = balance_amount.accessibility_name
 	%Tonic.disabled = _merchant.tonics == 0
 	%Shield.disabled = _merchant.shields == 0
 	%Leave.show()

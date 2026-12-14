@@ -16,24 +16,33 @@ mouse_filter = 2
 theme = ExtResource("theme")
 script = ExtResource("ui")
 
-[node name="Balance" type="HBoxContainer" parent="."]
-theme_type_variation = &"CompactRow"
+[node name="InventoryRow" type="HBoxContainer" parent="."]
 offset_left = 28.0
 offset_top = 102.0
 mouse_filter = 2
+theme_override_constants/separation = 10
 
-[node name="Coin" type="TextureRect" parent="Balance"]
-texture = ExtResource("credit")
-mouse_filter = 2
-
-[node name="Amount" type="Label" parent="Balance"]
-theme_type_variation = &"CreditLabel"
-
-[node name="ConsumableSlots" type="HBoxContainer" parent="."]
-offset_left = 28.0
-offset_top = 132.0
+[node name="ConsumableSlots" type="HBoxContainer" parent="InventoryRow"]
 mouse_filter = 2
 theme_type_variation = &"CompactRow"
+
+[node name="Balance" type="HBoxContainer" parent="InventoryRow"]
+mouse_filter = 2
+size_flags_vertical = 4
+theme_type_variation = &"CompactRow"
+
+[node name="Coin" type="TextureRect" parent="InventoryRow/Balance"]
+custom_minimum_size = Vector2(16, 16)
+size_flags_vertical = 4
+texture = ExtResource("credit")
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Amount" type="Label" parent="InventoryRow/Balance"]
+mouse_filter = 2
+theme_type_variation = &"CreditLabel"
+theme_override_font_sizes/font_size = 13
 
 [node name="Trade" type="Button" parent="."]
 visible = false

@@ -133,7 +133,11 @@ func _run() -> void:
 	_press(KEY_ESCAPE)
 	await _click(ui.get_node("%Leave"))
 
-	var slots := ui.get_node("ConsumableSlots") as HBoxContainer
+	var slots := ui.get_node("InventoryRow/ConsumableSlots") as HBoxContainer
+	var balance := ui.get_node("InventoryRow/Balance") as HBoxContainer
+	assert(balance.get_global_rect().position.x > slots.get_global_rect().end.x)
+	assert(absf(balance.get_global_rect().get_center().y - slots.get_global_rect().get_center().y) <= 1.0)
+	assert(balance.get_node("Amount").text == str(player.credits))
 	for i in 3:
 		var slot := slots.get_child(i) as Button
 		assert(slot.size == Vector2(32, 32))
