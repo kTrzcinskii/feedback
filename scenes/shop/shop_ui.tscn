@@ -29,12 +29,11 @@ mouse_filter = 2
 [node name="Amount" type="Label" parent="Balance"]
 theme_type_variation = &"CreditLabel"
 
-[node name="Held" type="Button" parent="."]
-visible = false
-offset_left = 103.0
-offset_top = 76.0
-mouse_default_cursor_shape = 2
-theme_override_constants/icon_max_width = 32
+[node name="ConsumableSlots" type="HBoxContainer" parent="."]
+offset_left = 28.0
+offset_top = 132.0
+mouse_filter = 2
+theme_type_variation = &"CompactRow"
 
 [node name="Trade" type="Button" parent="."]
 visible = false

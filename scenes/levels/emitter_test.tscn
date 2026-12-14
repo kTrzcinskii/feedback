@@ -112,6 +112,7 @@ projectile_speed = 250.0
 position = Vector2(160, 0)
 
 [node name="CharacterBody2D" parent="." unique_id=1543385554 instance=ExtResource("1_player")]
+z_index = 1
 position = Vector2(160, 0)
 
 [node name="Camera2D" type="Camera2D" parent="CharacterBody2D" unique_id=1515683721]
@@ -127,4 +128,6 @@ position = Vector2(1788, -2)
 destination_level = ExtResource("8_8bnj1")
 
 [node name="Merchant" parent="." unique_id=1663408636 instance=ExtResource("10_rq85j")]
-position = Vector2(59, -3)
+z_index = 0
+position = Vector2(60, 8)
+dialogue = Array[String](["I have been to a nearby village. ", "Would you like to see what I have found there?"])

@@ -60,16 +60,12 @@ enum ParryState {
 @export var hurtbox_radius: float = 22.0
 @export var parry_origin_offset: Vector2 = Vector2(0.0, -32.0)
 
-@export_group("Shop")
-@export_range(1, 99) var max_stack_size := 3
-
 enum Item { EMPTY, TONIC, SHIELD }
 const TONIC_STRENGTH := 1
 const SHIELD_INVULNERABILITY := 2.5
 const STARTING_CREDITS := 4 # Temporary until coins are implemented
 var credits := STARTING_CREDITS
-var held_item := Item.EMPTY
-var item_count := 0
+var consumable_slots: Array[Item] = [Item.EMPTY, Item.EMPTY, Item.EMPTY]
 
 var hp: int = 3
 var is_dead: bool = false
@@ -787,38 +783,32 @@ func take_damage(amount: int, source: Object=null, ignore_invulnerability: bool=
 
 
 # TODO: add variable cost
-func buy_item(item: Item, replace := false) -> bool:
+func buy_item(item: Item) -> bool:
 	if is_dead or credits <= 0 or item == Item.EMPTY:
 		return false
-	if held_item == item:
-		if item_count >= max_stack_size:
-			return false
-	else:
-		if item_count > 0 and not replace:
-			return false
-		held_item = item
-		item_count = 0
-	item_count += 1
+	var slot := consumable_slots.find(Item.EMPTY)
+	if slot == -1:
+		return false
+	consumable_slots[slot] = item
 	credits -= 1
 	return true
 
 
-func use_item() -> void:
-	if is_dead or item_count == 0:
+func use_item(slot: int) -> void:
+	if is_dead or slot < 0 or slot >= consumable_slots.size():
 		return
-	match held_item:
+	match consumable_slots[slot]:
+		Item.EMPTY:
+			return
 		Item.TONIC:
 			if hp >= max_hp:
 				return
 			hp += TONIC_STRENGTH
 		Item.SHIELD:
-			# TODO: should we allow stacking?
 			if is_invulnerable():
 				return
 			invulnerability_timer = SHIELD_INVULNERABILITY
-	item_count -= 1
-	if item_count == 0:
-		held_item = Item.EMPTY
+	consumable_slots[slot] = Item.EMPTY
 
 
 func reset_player_state(spawn_global_position: Vector2) -> void:

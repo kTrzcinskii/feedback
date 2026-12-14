@@ -7,11 +7,15 @@ extends Area2D
 
 @onready var _initial_tonics := tonics
 @onready var _initial_shields := shields
-@onready var _traveller: Sprite2D = $Traveller
+@onready var _traveller: AnimatedSprite2D = $Traveller
 var _evaporation: Tween
 
 func _ready() -> void:
 	reset_state()
+
+
+func get_portrait_texture() -> Texture2D:
+	return _traveller.sprite_frames.get_frame_texture(&"idle", 0)
 
 
 func sell(item: PlayerCharacter.Item) -> void:
@@ -22,7 +26,6 @@ func sell(item: PlayerCharacter.Item) -> void:
 	else:
 		return
 
-	# TODO: implement some animation or something when merchant has no more items to sell
 	if tonics + shields == 0:
 		monitoring = false
 		_evaporation = create_tween().set_parallel()
@@ -40,6 +43,7 @@ func sell(item: PlayerCharacter.Item) -> void:
 				Tween.EASE_IN
 		)
 		_evaporation.chain().tween_callback(hide)
+		_evaporation.tween_callback(_traveller.stop)
 		_evaporation.tween_property(_traveller, "position:y", _traveller.position.y, 0.0)
 
 
@@ -52,3 +56,6 @@ func reset_state() -> void:
 	shields = _initial_shields
 	visible = tonics + shields > 0
 	monitoring = visible
+	_traveller.stop()
+	if visible:
+		_traveller.play(&"idle")

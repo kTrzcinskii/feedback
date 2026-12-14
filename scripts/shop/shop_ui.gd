@@ -2,6 +2,9 @@ extends Control
 
 const Item := PlayerCharacter.Item
 const DIALOGUE_ADVANCE_ACTION := &"ui_accept"
+const CONSUMABLE_ACTIONS: Array[StringName] = [
+	&"UseConsumable1", &"UseConsumable2", &"UseConsumable3",
+]
 
 var player: PlayerCharacter
 var _merchant: Merchant
@@ -12,24 +15,57 @@ var _dimmer_tween: Tween
 var _view_tween: Tween
 var _dialogue_tween: Tween
 var _prompt_tween: Tween
+var _slot_buttons: Array[Button] = []
 @onready var dimmer: ColorRect = $Dimmer
 @onready var overlay: Control = $Overlay
 @onready var speech: PanelContainer = $Overlay/Speech
 @onready var speech_top := speech.position.y
 @onready var shop_panel: PanelContainer = $Overlay/Center/Panel
 @onready var trade: Button = $Trade
-@onready var held: Button = $Held
+@onready var consumable_bar: HBoxContainer = $ConsumableSlots
 
 
 func _ready() -> void:
 	trade.pressed.connect(_open)
 	%OpenShop.pressed.connect(_show_stock)
-	held.pressed.connect(player.use_item)
+	for slot in CONSUMABLE_ACTIONS.size():
+		var button := Button.new()
+		button.name = "Slot%d" % (slot + 1)
+		button.custom_minimum_size = Vector2(32, 32)
+		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		button.pressed.connect(player.use_item.bind(slot))
+		consumable_bar.add_child(button)
+		_slot_buttons.append(button)
+
+		var icon := TextureRect.new()
+		icon.name = "ItemIcon"
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		button.add_child(icon)
+		icon.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		icon.offset_left = -8
+		icon.offset_top = -8
+		icon.offset_right = 8
+		icon.offset_bottom = 8
+
+		var hint := Label.new()
+		hint.name = "Shortcut"
+		hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hint.theme_type_variation = &"HintLabel"
+		hint.add_theme_font_size_override(&"font_size", 10)
+		hint.clip_text = true
+		button.add_child(hint)
+		hint.anchor_right = 1.0
+		hint.offset_left = 4
+		hint.offset_top = 1
+		hint.offset_right = -3
 	%Tonic.pressed.connect(_select.bind(Item.TONIC))
 	%Shield.pressed.connect(_select.bind(Item.SHIELD))
 	%Buy.pressed.connect(_buy)
 	%Cancel.pressed.connect(_back)
 	%Leave.pressed.connect(_close)
+	_refresh_consumables()
 
 
 func _near_merchant() -> Merchant:
@@ -52,12 +88,7 @@ func _refresh_hud() -> void:
 	if overlay.visible:
 		return
 	_update_balance()
-	held.visible = player.item_count > 0 and not player.is_dead and not get_tree().paused
-	if held.visible:
-		held.icon = _button(player.held_item).icon
-		held.text = "×%d" % player.item_count
-		held.accessibility_name = "Use %s" % _item_name(player.held_item)
-		held.reset_size()
+	_refresh_consumables()
 	var nearby := null if player.is_dead or get_tree().paused else _near_merchant()
 	if nearby != _merchant:
 		_merchant = nearby
@@ -76,6 +107,19 @@ func _refresh_hud() -> void:
 		trade.scale = Vector2(0.96, 0.96)
 		_prompt_tween = _fade_in(trade, 0.16, 0.4)
 		_prompt_tween.tween_property(trade, "scale", Vector2.ONE, 0.16)
+
+
+func _refresh_consumables() -> void:
+	consumable_bar.visible = not player.is_dead and not get_tree().paused
+	for slot in _slot_buttons.size():
+		var button := _slot_buttons[slot]
+		var item := player.consumable_slots[slot]
+		var empty := item == Item.EMPTY
+		button.disabled = empty
+		button.get_node("ItemIcon").texture = null if empty else _button(item).icon
+		button.get_node("Shortcut").text = _key_hint(CONSUMABLE_ACTIONS[slot])
+		var item_label := tr("Empty") if empty else _item_name(item)
+		button.accessibility_name = tr("Consumable slot %d, %s") % [slot + 1, item_label]
 
 
 func _has_greeting() -> bool:
@@ -113,7 +157,8 @@ func _input(event: InputEvent) -> void:
 			return
 	# Space jumps during gameplay, even after clicking or tabbing to a HUD button.
 	if not overlay.visible and event is InputEventKey and event.keycode == KEY_SPACE:
-		if held.has_focus() or trade.has_focus():
+		var focus := get_viewport().gui_get_focus_owner()
+		if focus == trade or (focus != null and consumable_bar.is_ancestor_of(focus)):
 			get_viewport().gui_release_focus()
 
 
@@ -137,9 +182,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	elif event.keycode == KEY_F:
 		_open()
-	elif event.keycode == KEY_Q:
-		player.use_item()
 	else:
+		for slot in CONSUMABLE_ACTIONS.size():
+			if event.is_action_pressed(CONSUMABLE_ACTIONS[slot]):
+				player.use_item(slot)
+				get_viewport().set_input_as_handled()
+				break
 		return
 	get_viewport().set_input_as_handled()
 
@@ -149,13 +197,13 @@ func _open() -> void:
 		return
 	get_tree().paused = true
 	trade.hide()
-	held.hide()
+	consumable_bar.hide()
 	overlay.show()
 	_fade_dimmer(1.0, 0.16)
 	if _has_greeting():
 		$Overlay/Center.hide()
 		speech.show()
-		%Portrait.texture = _merchant.get_node("Traveller").texture
+		%Portrait.texture = _merchant.get_portrait_texture()
 		%Continue.text = _continue_hint()
 		_dialogue_index = 0
 		_show_dialogue_entry(false)
@@ -167,17 +215,19 @@ func _open() -> void:
 
 
 func _continue_hint() -> String:
-	for binding in InputMap.action_get_events(DIALOGUE_ADVANCE_ACTION):
+	var key := _key_hint(DIALOGUE_ADVANCE_ACTION)
+	return tr("Click to continue") if key.is_empty() else tr("%s to continue") % key
+
+
+func _key_hint(action: StringName) -> String:
+	for binding in InputMap.action_get_events(action):
 		if binding is InputEventKey:
-			var key_text: String
 			if binding.keycode != KEY_NONE:
-				key_text = binding.as_text_keycode()
-			elif binding.physical_keycode != KEY_NONE:
-				key_text = binding.as_text_physical_keycode()
-			else:
-				key_text = binding.as_text_key_label()
-			return tr("%s to continue") % key_text
-	return tr("Click to continue")
+				return binding.as_text_keycode()
+			if binding.physical_keycode != KEY_NONE:
+				return binding.as_text_physical_keycode()
+			return binding.as_text_key_label()
+	return ""
 
 
 func _show_dialogue_entry(animate := true) -> void:
@@ -228,19 +278,18 @@ func _select(item: Item) -> void:
 	%Details.show()
 	%Sprite.texture = _button(item).icon
 	var count := _merchant.tonics if item == Item.TONIC else _merchant.shields
-	var effect := "Restore 1 HP" if item == Item.TONIC else "Block damage for 2 seconds"
+	var effect := "Restore %d HP" % PlayerCharacter.TONIC_STRENGTH if item == Item.TONIC else (
+		"Block damage for %s seconds" % PlayerCharacter.SHIELD_INVULNERABILITY
+	)
 	%Description.text = "%s   ·   %d left\n%s" % [_item_name(item), count, effect]
-	var replacing := player.item_count > 0 and player.held_item != item
-	var full := player.held_item == item and player.item_count >= player.max_stack_size
+	var full := not player.consumable_slots.has(Item.EMPTY)
 	%Buy.disabled = full or player.credits == 0
 	%Buy.focus_mode = Control.FOCUS_NONE if %Buy.disabled else Control.FOCUS_ALL
-	%Notice.visible = %Buy.disabled or replacing
+	%Notice.visible = %Buy.disabled
 	if %Buy.disabled:
-		%Notice.text = "Stack full" if full else "No credits left"
-	elif replacing:
-		%Notice.text = "This discards %s ×%d." % [_item_name(player.held_item), player.item_count]
+		%Notice.text = "Consumable slots full" if full else "No credits left"
 	%Buy.accessibility_description = %Notice.text if %Notice.visible else ""
-	if replacing or %Buy.disabled:
+	if %Buy.disabled:
 		%Cancel.grab_focus()
 	else:
 		%Buy.grab_focus()
@@ -248,7 +297,7 @@ func _select(item: Item) -> void:
 
 
 func _buy() -> void:
-	if player.buy_item(_pending, true):
+	if player.buy_item(_pending):
 		_merchant.sell(_pending)
 		if _merchant.tonics + _merchant.shields == 0:
 			_close()

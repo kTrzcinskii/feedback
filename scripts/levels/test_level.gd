@@ -20,9 +20,8 @@ const _PIP_FLASH_DURATION: float = 0.6
 var _initial_spawn_pos: Vector2 = Vector2.ZERO
 var _reset_pending: bool = false
 var _reset_timer: float = 0.0
-var _entry_item := PlayerCharacter.Item.EMPTY
+var _entry_consumable_slots: Array[PlayerCharacter.Item]
 var _entry_credits := 0
-var _entry_count := 0
 var _hud_label: Label = null
 var _projectile_bounds: Rect2 = Rect2()
 var _bounds_ready: bool = false
@@ -46,8 +45,7 @@ func _ready() -> void:
 
 	if player != null:
 		_entry_credits = player.credits
-		_entry_item = player.held_item
-		_entry_count = player.item_count
+		_entry_consumable_slots = player.consumable_slots.duplicate()
 
 	_setup_hud()
 	_update_hud()
@@ -75,8 +73,7 @@ func _apply_transition_spawn(transition: Dictionary) -> void:
 	_initial_spawn_pos = target_start.global_position
 	player.reset_player_state(_initial_spawn_pos)
 	player.credits = transition["credits"]
-	player.held_item = transition["item"]
-	player.item_count = mini(transition["count"], player.max_stack_size)
+	player.consumable_slots.assign(transition["consumable_slots"])
 	player.hp = clampi(int(transition.get("player_hp", player.max_hp)), 1, player.max_hp)
 
 
@@ -186,8 +183,7 @@ func reset_room() -> void:
 
 	if player != null:
 		player.reset_player_state(_initial_spawn_pos)
-		player.held_item = _entry_item
-		player.item_count = _entry_count
+		player.consumable_slots.assign(_entry_consumable_slots)
 		player.credits = _entry_credits
 
 

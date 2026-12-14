@@ -34,8 +34,7 @@ func _queue_room_entry(start_id: StringName, player: PlayerCharacter) -> void:
 	_pending = {
 		"start_id": start_id,
 		"player_hp": player.hp,
-		"item": player.held_item,
-		"count": player.item_count,
+		"consumable_slots": player.consumable_slots.duplicate(),
 		"credits": player.credits,
 	}
 
