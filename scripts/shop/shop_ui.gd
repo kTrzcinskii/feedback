@@ -37,6 +37,7 @@ func _ready() -> void:
 		button.name = "Slot%d" % (slot + 1)
 		button.custom_minimum_size = Vector2(32, 32)
 		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		button.theme_type_variation = &"SlotButton"
 		button.pressed.connect(player.use_item.bind(slot))
 		consumable_bar.add_child(button)
 		_slot_buttons.append(button)
@@ -48,21 +49,23 @@ func _ready() -> void:
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		button.add_child(icon)
 		icon.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-		icon.offset_left = -8
-		icon.offset_top = -8
-		icon.offset_right = 8
-		icon.offset_bottom = 8
+		icon.offset_left = -10
+		icon.offset_top = -10
+		icon.offset_right = 10
+		icon.offset_bottom = 10
 
 		var hint := Label.new()
 		hint.name = "Shortcut"
 		hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		hint.theme_type_variation = &"HintLabel"
-		hint.add_theme_font_size_override(&"font_size", 10)
+		hint.theme_type_variation = &"KeyLabel"
+		hint.add_theme_font_size_override(&"font_size", 11)
+		hint.add_theme_color_override(&"font_outline_color", Color(0.043, 0.059, 0.078, 1))
+		hint.add_theme_constant_override(&"outline_size", 3)
 		hint.clip_text = true
 		button.add_child(hint)
 		hint.anchor_right = 1.0
 		hint.offset_left = 4
-		hint.offset_top = 1
+		hint.offset_top = 2
 		hint.offset_right = -3
 	%Tonic.pressed.connect(_select.bind(Item.TONIC))
 	%Shield.pressed.connect(_select.bind(Item.SHIELD))
@@ -208,7 +211,7 @@ func _open() -> void:
 		$Overlay/Center.hide()
 		speech.show()
 		%Portrait.texture = _merchant.get_portrait_texture()
-		%Continue.text = _continue_hint()
+		_show_continue_hint()
 		_dialogue_index = 0
 		_show_dialogue_entry(false)
 		speech.position.y = speech_top - 8.0
@@ -218,9 +221,12 @@ func _open() -> void:
 		_show_stock()
 
 
-func _continue_hint() -> String:
+## "[Enter] to continue", or "Click to continue" when the key has no name.
+func _show_continue_hint() -> void:
 	var key := KeyHints.key_hint(DIALOGUE_ADVANCE_ACTION)
-	return tr("Click to continue") if key.is_empty() else tr("%s to continue") % key
+	%Keycap.visible = not key.is_empty()
+	%Key.text = key
+	%Hint.text = tr("to continue") if not key.is_empty() else tr("Click to continue")
 
 
 func _show_dialogue_entry(animate := true) -> void:
