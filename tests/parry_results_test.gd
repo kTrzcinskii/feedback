@@ -216,9 +216,10 @@ func _check_pips() -> void:
 	root.add_child(level)
 	await _ticks(2)
 	var player := level.get_node("CharacterBody2D") as PlayerCharacter
-	var pips: Array = level._hp_pips
-	var full_color := level._HUD_THEME.get_color(&"full", &"HealthPips")
-	var empty_color := level._HUD_THEME.get_color(&"empty", &"HealthPips")
+	var hud := level.hud
+	var pips: Array = hud._hp_pips
+	var full_color := hud._HUD_THEME.get_color(&"full", &"HealthPips")
+	var empty_color := hud._HUD_THEME.get_color(&"empty", &"HealthPips")
 	var death := player.get_node("ParryFeedback/DeathSound") as AudioStreamPlayer
 	_check(pips.size() == player.max_hp, "pips: one pip per HP (%d)" % pips.size())
 	_check(_all_pips(pips, full_color), "pips: all full at the start")
@@ -227,11 +228,11 @@ func _check_pips() -> void:
 	await _ticks(1)
 	_check(pips[0].color == full_color and pips[1].color == full_color,
 			"pips: the remaining HP stays full")
-	_check(level._pip_flash_index == player.hp and pips[player.hp].color != empty_color,
+	_check(hud._pip_flash_index == player.hp and pips[player.hp].color != empty_color,
 			"pips: the lost pip blinks")
-	level._pip_flash_timer = 0.0
-	level._pip_flash_index = -1
-	level._update_hud()
+	hud._pip_flash_timer = 0.0
+	hud._pip_flash_index = -1
+	hud._update_pips()
 	_check(pips[player.hp].color == empty_color, "pips: the lost pip goes empty after the blink")
 
 	player.invulnerability_timer = 0.0
@@ -241,13 +242,13 @@ func _check_pips() -> void:
 	await _wait_for_reset(level)
 	_check(not player.is_dead and player.hp == player.max_hp, "reset: respawns with full HP")
 	_check(_all_pips(pips, full_color), "pips: all full after the respawn")
-	_check(level._pip_flash_index == -1 and level._pip_flash_timer == 0.0, "pips: no blink outlives the respawn")
+	_check(hud._pip_flash_index == -1 and hud._pip_flash_timer == 0.0, "pips: no blink outlives the respawn")
 
 	player.take_damage(1, null, true)
 	await _ticks(1)
-	_check(level._pip_flash_index == player.hp, "pips: a hit starts a blink")
+	_check(hud._pip_flash_index == player.hp, "pips: a hit starts a blink")
 	level.reset_room()
-	_check(level._pip_flash_index == -1 and level._pip_flash_timer == 0.0, "reset: a manual reset clears the blink")
+	_check(hud._pip_flash_index == -1 and hud._pip_flash_timer == 0.0, "reset: a manual reset clears the blink")
 	await _ticks(1)
 	_check(_all_pips(pips, full_color), "reset: all pips full after a manual reset")
 
@@ -313,7 +314,7 @@ func _climbs(progress: Array) -> bool:
 
 func _all_pips(pips: Array, color: Color) -> bool:
 	for pip in pips:
-		if (pip as ColorRect).color != color:
+		if (pip as HealthPip).color != color:
 			return false
 	return not pips.is_empty()
 
