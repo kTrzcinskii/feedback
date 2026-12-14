@@ -133,8 +133,8 @@ func _run() -> void:
 	_press(KEY_ESCAPE)
 	await _click(ui.get_node("%Leave"))
 
-	var slots := ui.get_node("InventoryRow/ConsumableSlots") as HBoxContainer
-	var balance := ui.get_node("InventoryRow/Balance") as HBoxContainer
+	var slots := room.hud.get_node("%InventoryRow/ConsumableSlots") as HBoxContainer
+	var balance := room.hud.get_node("%InventoryRow/Balance") as HBoxContainer
 	assert(balance.get_global_rect().position.x > slots.get_global_rect().end.x)
 	assert(absf(balance.get_global_rect().get_center().y - slots.get_global_rect().get_center().y) <= 1.0)
 	assert(balance.get_node("Amount").text == str(player.credits))

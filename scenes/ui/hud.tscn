@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="hud"]
 [ext_resource type="Script" path="res://scripts/ui/health_pip.gd" id="pip"]
+[ext_resource type="Texture2D" path="res://assets/shop/credit.svg" id="credit"]
 
 [node name="HUD" type="CanvasLayer"]
 layer = 10
@@ -50,6 +51,40 @@ unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HealthPips"
+
+[node name="InventoryRow" type="HBoxContainer" parent="Layout/Margin/TopLeft"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="ConsumableSlots" type="HBoxContainer" parent="Layout/Margin/TopLeft/InventoryRow"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"CompactRow"
+
+[node name="Balance" type="HBoxContainer" parent="Layout/Margin/TopLeft/InventoryRow"]
+layout_mode = 2
+mouse_filter = 2
+size_flags_vertical = 4
+theme_type_variation = &"CompactRow"
+
+[node name="Coin" type="TextureRect" parent="Layout/Margin/TopLeft/InventoryRow/Balance"]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("credit")
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Amount" type="Label" parent="Layout/Margin/TopLeft/InventoryRow/Balance"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"CreditLabel"
+theme_override_font_sizes/font_size = 13
 
 [node name="Telemetry" type="Label" parent="Layout"]
 unique_name_in_owner = true

@@ -28,6 +28,14 @@ func _run() -> void:
 			"hud: the corner column comes from the scene")
 	_check(subtitle.text == room.room_subtitle, "hud: shows the room subtitle")
 	_check(hud._hp_pips.size() == room.player.max_hp, "hud: one pip per HP")
+	var inventory := hud.get_node("%InventoryRow") as Control
+	var health := hud.get_node("%Health") as Control
+	_check(inventory.get_parent() == health.get_parent()
+			and absf(inventory.global_position.x - health.global_position.x) < 0.5
+			and inventory.global_position.y >= health.get_global_rect().end.y,
+			"hud: the inventory row sits in the corner column under the health")
+	_check((inventory.get_node("ConsumableSlots") as HBoxContainer).get_child_count()
+			== room.player.consumable_slots.size(), "hud: one slot per consumable")
 	_check(room.find_child("ShopUI", true, false) != null, "hud: hosts the shop")
 	_check(column.global_position.distance_to(MARGIN) < 0.5,
 			"hud: the corner column sits at the screen margin (%s)" % column.global_position)

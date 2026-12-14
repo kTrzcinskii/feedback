@@ -29,6 +29,9 @@ func _ready() -> void:
 	_setup_health()
 	var shop := _SHOP_SCENE.instantiate()
 	shop.player = player
+	shop.inventory_row = %InventoryRow
+	shop.consumable_bar = %ConsumableSlots
+	shop.balance_amount = %Amount
 	%Layout.add_child(shop)
 	# Between the corner elements and the telemetry, so the shop dimmer covers the former only.
 	%Layout.move_child(shop, 1)

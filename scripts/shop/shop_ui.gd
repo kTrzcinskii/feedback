@@ -17,15 +17,16 @@ var _view_tween: Tween
 var _dialogue_tween: Tween
 var _prompt_tween: Tween
 var _slot_buttons: Array[Button] = []
+## Persistent HUD widgets this script drives. The HUD assigns them before adding the shop.
+var inventory_row: HBoxContainer
+var consumable_bar: HBoxContainer
+var balance_amount: Label
 @onready var dimmer: ColorRect = $Dimmer
 @onready var overlay: Control = $Overlay
 @onready var speech: PanelContainer = $Overlay/Speech
 @onready var speech_top := speech.position.y
 @onready var shop_panel: PanelContainer = $Overlay/Center/Panel
 @onready var trade: Button = $Trade
-@onready var inventory_row: HBoxContainer = $InventoryRow
-@onready var consumable_bar: HBoxContainer = $InventoryRow/ConsumableSlots
-@onready var balance_amount: Label = $InventoryRow/Balance/Amount
 
 
 func _ready() -> void:
