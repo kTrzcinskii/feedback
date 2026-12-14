@@ -14,16 +14,14 @@ extends Node2D
 @onready var player: PlayerCharacter = $CharacterBody2D as PlayerCharacter
 @onready var spawn_point: Marker2D = get_node_or_null("SpawnPoint") as Marker2D
 
-const _PIP_SIZE: float = 14.0
-const _PIP_GAP: float = 6.0
-const _PIP_FULL_COLOR: Color = Color(0.78, 0.92, 1.0, 0.95)
-const _PIP_EMPTY_COLOR: Color = Color(0.16, 0.21, 0.28, 0.6)
-const _PIP_FLASH_COLOR: Color = Color(1.0, 0.28, 0.34, 1.0)
+const _HUD_THEME := preload("res://assets/ui/hud_theme.tres")
 const _PIP_FLASH_DURATION: float = 0.6
 
 var _initial_spawn_pos: Vector2 = Vector2.ZERO
 var _reset_pending: bool = false
 var _reset_timer: float = 0.0
+var _entry_consumable_slots: Array[PlayerCharacter.Item]
+var _entry_credits := 0
 var _hud_label: Label = null
 var _projectile_bounds: Rect2 = Rect2()
 var _bounds_ready: bool = false
@@ -44,6 +42,10 @@ func _ready() -> void:
 		var transition: Dictionary = transition_service.consume_pending_transition()
 		if not transition.is_empty():
 			_apply_transition_spawn(transition)
+
+	if player != null:
+		_entry_credits = player.credits
+		_entry_consumable_slots = player.consumable_slots.duplicate()
 
 	_setup_hud()
 	_update_hud()
@@ -69,6 +71,8 @@ func _apply_transition_spawn(transition: Dictionary) -> void:
 	else:
 		_initial_spawn_pos = target_start.global_position
 		player.reset_player_state(_initial_spawn_pos)
+	player.credits = transition["credits"]
+	player.consumable_slots.assign(transition["consumable_slots"])
 	player.hp = clampi(int(transition.get("player_hp", player.max_hp)), 1, player.max_hp)
 
 
@@ -81,6 +85,7 @@ func _setup_hud() -> void:
 	var layout := Control.new()
 	layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	layout.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layout.theme = _HUD_THEME
 	canvas.add_child(layout)
 
 	var title := Label.new()
@@ -99,14 +104,26 @@ func _setup_hud() -> void:
 
 	_hp_pips.clear()
 	if player != null:
+		var health := HBoxContainer.new()
+		health.name = "Health"
+		health.position = Vector2(30, 80)
+		health.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		health.theme_type_variation = &"HealthPips"
+		layout.add_child(health)
+		var pip_size := health.get_theme_constant(&"pip_size")
+		var full_color := health.get_theme_color(&"full")
 		for i in range(player.max_hp):
 			var pip := ColorRect.new()
 			pip.name = "HpPip%d" % (i + 1)
-			pip.position = Vector2(30.0 + i * (_PIP_SIZE + _PIP_GAP), 80.0)
-			pip.size = Vector2(_PIP_SIZE, _PIP_SIZE)
-			pip.color = _PIP_FULL_COLOR
-			layout.add_child(pip)
+			pip.custom_minimum_size = Vector2(pip_size, pip_size)
+			pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			pip.color = full_color
+			health.add_child(pip)
 			_hp_pips.append(pip)
+
+		var shop := preload("res://scenes/shop/shop_ui.tscn").instantiate()
+		shop.player = player
+		layout.add_child(shop)
 
 	_hud_label = Label.new()
 	_hud_label.name = "TelemetryLabel"
@@ -165,6 +182,8 @@ func reset_room() -> void:
 
 	if player != null:
 		player.reset_player_state(_initial_spawn_pos)
+		player.consumable_slots.assign(_entry_consumable_slots)
+		player.credits = _entry_credits
 
 
 ## Terrain union grown by the margin, computed once on first request.
@@ -235,19 +254,19 @@ func _on_player_damaged(_source: Object, remaining_hp: int) -> void:
 func _update_hp_pips() -> void:
 	if _hp_pips.is_empty() or player == null:
 		return
+	var full_color := _HUD_THEME.get_color(&"full", &"HealthPips")
+	var empty_color := _HUD_THEME.get_color(&"empty", &"HealthPips")
 	for i in range(_hp_pips.size()):
 		var pip := _hp_pips[i]
-		if i == _pip_flash_index and _pip_flash_timer > 0.0:
+		if i >= player.hp and i == _pip_flash_index and _pip_flash_timer > 0.0:
 			var blink: float = 0.5 + 0.5 * absf(sin(_pip_flash_timer * 30.0))
-			pip.color = Color(
-					_PIP_FLASH_COLOR.r,
-					_PIP_FLASH_COLOR.g + (1.0 - _PIP_FLASH_COLOR.g) * blink,
-					_PIP_FLASH_COLOR.b,
-					_PIP_FLASH_COLOR.a)
+			var flash_color := _HUD_THEME.get_color(&"damage", &"HealthPips")
+			flash_color.g = lerpf(flash_color.g, 1.0, blink)
+			pip.color = flash_color
 		elif i < player.hp:
-			pip.color = _PIP_FULL_COLOR
+			pip.color = full_color
 		else:
-			pip.color = _PIP_EMPTY_COLOR
+			pip.color = empty_color
 
 
 func _update_hud() -> void:

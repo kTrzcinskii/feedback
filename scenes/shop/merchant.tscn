@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://47mowtv6tonu"]
+
+[ext_resource type="SpriteFrames" path="res://assets/godot/merchant-feathercap-idle.tres" id="frames"]
+[ext_resource type="Shader" uid="uid://plvv4on0stck" path="res://assets/shaders/merchant_evaporation.gdshader" id="evaporation"]
+[ext_resource type="Script" uid="uid://dwy83j8qfh58e" path="res://scripts/shop/merchant.gd" id="script"]
+
+[sub_resource type="RectangleShape2D" id="Range"]
+size = Vector2(55, 61)
+
+[sub_resource type="ShaderMaterial" id="Dissolve"]
+resource_local_to_scene = true
+shader = ExtResource("evaporation")
+shader_parameter/progress = 0.0
+
+[node name="Merchant" type="Area2D" unique_id=1663408636 groups=["merchants", "resettable"]]
+z_index = -1
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("script")
+
+[node name="Range" type="CollisionShape2D" parent="." unique_id=560168199]
+position = Vector2(-2.5, -30.5)
+shape = SubResource("Range")
+
+[node name="Traveller" type="AnimatedSprite2D" parent="." unique_id=1918817189]
+material = SubResource("Dissolve")
+position = Vector2(-1, 13)
+sprite_frames = ExtResource("frames")
+animation = &"idle"
+offset = Vector2(0, -45)

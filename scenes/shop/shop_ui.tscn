@@ -1,0 +1,207 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/shop/shop_ui.gd" id="ui"]
+[ext_resource type="Texture2D" path="res://assets/shop/tonic.svg" id="tonic"]
+[ext_resource type="Texture2D" path="res://assets/shop/shield.svg" id="shield"]
+[ext_resource type="Texture2D" path="res://assets/shop/credit.svg" id="credit"]
+
+[ext_resource type="Theme" path="res://assets/ui/hud_theme.tres" id="theme"]
+
+[node name="ShopUI" type="Control"]
+process_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("ui")
+
+[node name="InventoryRow" type="HBoxContainer" parent="."]
+offset_left = 28.0
+offset_top = 102.0
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="ConsumableSlots" type="HBoxContainer" parent="InventoryRow"]
+mouse_filter = 2
+theme_type_variation = &"CompactRow"
+
+[node name="Balance" type="HBoxContainer" parent="InventoryRow"]
+mouse_filter = 2
+size_flags_vertical = 4
+theme_type_variation = &"CompactRow"
+
+[node name="Coin" type="TextureRect" parent="InventoryRow/Balance"]
+custom_minimum_size = Vector2(16, 16)
+size_flags_vertical = 4
+texture = ExtResource("credit")
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Amount" type="Label" parent="InventoryRow/Balance"]
+mouse_filter = 2
+theme_type_variation = &"CreditLabel"
+theme_override_font_sizes/font_size = 13
+
+[node name="Trade" type="Button" parent="."]
+visible = false
+custom_minimum_size = Vector2(108, 40)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"PrimaryButton"
+text = "Trade"
+
+[node name="Dimmer" type="ColorRect" parent="."]
+self_modulate = Color(1, 1, 1, 0)
+z_index = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.025, 0.04, 0.06, 0.58)
+
+[node name="Overlay" type="Control" parent="."]
+visible = false
+z_index = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Speech" type="PanelContainer" parent="Overlay"]
+visible = false
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -360.0
+offset_top = 112.0
+offset_right = 360.0
+offset_bottom = 278.0
+
+[node name="Content" type="VBoxContainer" parent="Overlay/Speech"]
+mouse_filter = 2
+theme_type_variation = &"CompactStack"
+
+[node name="Body" type="HBoxContainer" parent="Overlay/Speech/Content"]
+size_flags_vertical = 3
+mouse_filter = 2
+theme_type_variation = &"WideRow"
+
+[node name="PortraitFrame" type="PanelContainer" parent="Overlay/Speech/Content/Body"]
+custom_minimum_size = Vector2(80, 80)
+size_flags_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"InsetPanel"
+
+[node name="Portrait" type="TextureRect" parent="Overlay/Speech/Content/Body/PortraitFrame"]
+unique_name_in_owner = true
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Dialogue" type="RichTextLabel" parent="Overlay/Speech/Content/Body"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_type_variation = &"DialogueText"
+vertical_alignment = 1
+
+[node name="Footer" type="HBoxContainer" parent="Overlay/Speech/Content"]
+custom_minimum_size = Vector2(0, 40)
+mouse_filter = 2
+alignment = 2
+
+[node name="Continue" type="Label" parent="Overlay/Speech/Content/Footer"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_type_variation = &"HintLabel"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="OpenShop" type="Button" parent="Overlay/Speech/Content/Footer"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(136, 40)
+mouse_default_cursor_shape = 2
+theme_type_variation = &"PrimaryButton"
+text = "Open shop"
+
+[node name="Center" type="CenterContainer" parent="Overlay"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 0.8
+
+[node name="Panel" type="PanelContainer" parent="Overlay/Center"]
+
+[node name="Content" type="VBoxContainer" parent="Overlay/Center/Panel"]
+
+[node name="Header" type="HBoxContainer" parent="Overlay/Center/Panel/Content"]
+theme_type_variation = &"CompactRow"
+
+[node name="Coin" type="TextureRect" parent="Overlay/Center/Panel/Content/Header"]
+texture = ExtResource("credit")
+stretch_mode = 3
+
+[node name="Credits" type="Label" parent="Overlay/Center/Panel/Content/Header"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_type_variation = &"CreditLabel"
+
+[node name="Leave" type="Button" parent="Overlay/Center/Panel/Content/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 40)
+mouse_default_cursor_shape = 2
+accessibility_name = "Close shop"
+text = "×"
+
+[node name="Stock" type="HBoxContainer" parent="Overlay/Center/Panel/Content"]
+unique_name_in_owner = true
+
+[node name="Tonic" type="Button" parent="Overlay/Center/Panel/Content/Stock"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 84)
+accessibility_name = "Tonic"
+icon = ExtResource("tonic")
+icon_alignment = 1
+mouse_default_cursor_shape = 2
+
+[node name="Shield" type="Button" parent="Overlay/Center/Panel/Content/Stock"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 84)
+accessibility_name = "Shield"
+icon = ExtResource("shield")
+icon_alignment = 1
+mouse_default_cursor_shape = 2
+
+[node name="Details" type="VBoxContainer" parent="Overlay/Center/Panel/Content"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(310, 0)
+
+[node name="Summary" type="HBoxContainer" parent="Overlay/Center/Panel/Content/Details"]
+
+[node name="Sprite" type="TextureRect" parent="Overlay/Center/Panel/Content/Details/Summary"]
+unique_name_in_owner = true
+stretch_mode = 3
+
+[node name="Description" type="Label" parent="Overlay/Center/Panel/Content/Details/Summary"]
+unique_name_in_owner = true
+
+[node name="Notice" type="Label" parent="Overlay/Center/Panel/Content/Details"]
+unique_name_in_owner = true
+theme_type_variation = &"NoticeLabel"
+
+[node name="Actions" type="HBoxContainer" parent="Overlay/Center/Panel/Content/Details"]
+
+[node name="Buy" type="Button" parent="Overlay/Center/Panel/Content/Details/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+theme_type_variation = &"PrimaryButton"
+text = "Buy for 1 credit"
+
+[node name="Cancel" type="Button" parent="Overlay/Center/Panel/Content/Details/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+text = "Cancel"

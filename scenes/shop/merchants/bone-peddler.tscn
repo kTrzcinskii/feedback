@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://dwkrqbgwp46ud"]
+
+[ext_resource type="Shader" uid="uid://plvv4on0stck" path="res://assets/shaders/merchant_evaporation.gdshader" id="2_pov8r"]
+[ext_resource type="SpriteFrames" path="res://assets/godot/merchant-bone-peddler-idle.tres" id="frames"]
+[ext_resource type="PackedScene" uid="uid://47mowtv6tonu" path="res://scenes/shop/merchant.tscn" id="base"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_yw4i2"]
+resource_local_to_scene = true
+shader = ExtResource("2_pov8r")
+shader_parameter/progress = 0.0
+
+[node name="Merchant" unique_id=1457832489 instance=ExtResource("base")]
+
+[node name="Range" parent="." index="0" unique_id=560168199]
+position = Vector2(0, -30.5)
+
+[node name="Traveller" parent="." index="1" unique_id=1918817189]
+material = SubResource("ShaderMaterial_yw4i2")
+position = Vector2(3, -9)
+sprite_frames = ExtResource("frames")
+offset = Vector2(0, -23)

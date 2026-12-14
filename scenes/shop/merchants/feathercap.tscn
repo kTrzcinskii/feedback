@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://lmx2nwi0h112"]
+
+[ext_resource type="Shader" uid="uid://plvv4on0stck" path="res://assets/shaders/merchant_evaporation.gdshader" id="2_4e32a"]
+[ext_resource type="PackedScene" uid="uid://47mowtv6tonu" path="res://scenes/shop/merchant.tscn" id="base"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_k87tl"]
+resource_local_to_scene = true
+shader = ExtResource("2_4e32a")
+shader_parameter/progress = 0.0
+
+[node name="Merchant" unique_id=2119367812 instance=ExtResource("base")]
+
+[node name="Range" parent="." index="0" unique_id=560168199]
+position = Vector2(0, -30.5)
+
+[node name="Traveller" parent="." index="1" unique_id=1918817189]
+material = SubResource("ShaderMaterial_k87tl")
+position = Vector2(0, -8)
+offset = Vector2(0, -23)

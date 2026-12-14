@@ -74,17 +74,21 @@ func _case_75() -> void:
 	plain_root.free()
 	_check(service.transition_to(plain, &"entry", room.player) == OK, "#75 transition: starts toward a non-TestLevel room")
 	await _frames(4)
-	_check(not service._transition_pending, "#75 transition: the pending flag clears without a TestLevel to consume it")
+	_check(service._pending.is_empty(), "#75 transition: pending state clears without a TestLevel to consume it")
 	room.queue_free()
 
 	room = ROOM.instantiate() as TestLevel
 	root.add_child(room)
 	await physics_frame
 	room.player.hp = 2
+	room.player.credits = 1
+	room.player.consumable_slots[1] = PlayerCharacter.Item.SHIELD
 	service.transition_to(ROOM_02, &"no_such_start", room.player)
 	await _frames(4)
 	var dest := current_scene as TestLevel
 	_check(dest != null and dest.player.hp == 2, "#75 transition: HP carries over even with a mistyped start_id")
+	_check(dest != null and dest.player.credits == 1 and dest.player.consumable_slots[1] == PlayerCharacter.Item.SHIELD,
+			"#75 transition: credits and consumables carry over even with a mistyped start_id")
 	room.queue_free()
 
 

@@ -1,7 +1,8 @@
-## Verify room exits load the configured scene, spawn, and carry only player HP.
+## Verify room exits load the configured scene, spawn, and carry player HP and consumables.
 ## Run: godot --headless --path . -s res://tests/level_transition_test.gd
 extends SceneTree
 
+const Item := PlayerCharacter.Item
 const FIRST_ROOM := preload("res://scenes/levels/progression_room_01.tscn")
 const SECOND_ROOM_NAME := "ProgressionRoom02"
 const SECOND_SPAWN := Vector2(96, 8)
@@ -36,7 +37,22 @@ func _run() -> void:
 		_finish()
 		return
 
+	var starting_credits := player.credits
+	var starting_slots := player.consumable_slots.duplicate()
+	_check(player.buy_item(Item.SHIELD), "can spend credits in the first room")
+	first_room.reset_room()
+	_check(player.credits == starting_credits, "first room reset restores starting credits")
+	_check(player.consumable_slots == starting_slots,
+			"first room reset restores starting inventory")
+
 	player.hp = 2
+	player.buy_item(Item.TONIC)
+	player.buy_item(Item.TONIC)
+	player.buy_item(Item.SHIELD)
+	player.use_item(0)
+	player.hp = 2
+	var carried_slots := player.consumable_slots.duplicate()
+	var carried_credits := player.credits
 	player.velocity = Vector2(120, -80)
 	player.parry_state = PlayerCharacter.ParryState.COOLDOWN
 	player.parry_timer = 0.12
@@ -64,6 +80,19 @@ func _run() -> void:
 					and is_zero_approx(destination_player.parry_timer)
 					and is_zero_approx(destination_player.invulnerability_timer),
 					"movement, parry, and temporary effects reset at the destination")
+
+			_check(destination_player.consumable_slots == carried_slots,
+					"mixed inventory carries over with the empty slot in place")
+			_check(destination_player.credits == carried_credits, "credits carry into the destination")
+			destination_player.use_item(2)
+			_check(destination_player.is_invulnerable(), "shield works without a merchant")
+			destination_player.credits = 0
+			second_room.reset_room()
+			_check(destination_player.consumable_slots == carried_slots, "reset restores entry inventory")
+			destination_player.use_item(2)
+			second_room.reset_room()
+			_check(destination_player.consumable_slots == carried_slots, "repeated reset keeps the entry snapshot")
+			_check(destination_player.credits == carried_credits, "reset restores entry credits")
 
 	_finish()
 
