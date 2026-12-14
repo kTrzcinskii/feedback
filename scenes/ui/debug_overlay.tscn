@@ -1,0 +1,67 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/debug_overlay.gd" id="overlay"]
+[ext_resource type="Theme" path="res://assets/ui/debug_theme.tres" id="debug_theme"]
+
+[node name="DebugOverlay" type="CanvasLayer"]
+process_mode = 3
+layer = 100
+visible = false
+script = ExtResource("overlay")
+
+[node name="Panel" type="PanelContainer" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -372.0
+offset_top = 22.0
+offset_right = -28.0
+offset_bottom = 196.0
+grow_horizontal = 0
+mouse_filter = 2
+theme = ExtResource("debug_theme")
+theme_type_variation = &"InsetPanel"
+
+[node name="Lines" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Room" type="Label" parent="Panel/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Health" type="Label" parent="Panel/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Velocity" type="Label" parent="Panel/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Performance" type="Label" parent="Panel/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Parry" type="Label" parent="Panel/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Aim" type="Label" parent="Panel/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Range" type="Label" parent="Panel/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Cooldown" type="Label" parent="Panel/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2

@@ -28,6 +28,7 @@ func _run() -> void:
 			"hud: the corner column comes from the scene")
 	_check(subtitle.text == room.room_subtitle, "hud: shows the room subtitle")
 	_check(hud._hp_pips.size() == room.player.max_hp, "hud: one pip per HP")
+	_check(hud.get_node("Layout/Controls") is Label, "hud: shows the controls hint")
 	var inventory := hud.get_node("%InventoryRow") as Control
 	var health := hud.get_node("%Health") as Control
 	_check(inventory.get_parent() == health.get_parent()
@@ -39,12 +40,6 @@ func _run() -> void:
 	_check(room.find_child("ShopUI", true, false) != null, "hud: hosts the shop")
 	_check(column.global_position.distance_to(MARGIN) < 0.5,
 			"hud: the corner column sits at the screen margin (%s)" % column.global_position)
-
-	var telemetry := hud.get_node("%Telemetry") as Label
-	var view := root.get_visible_rect().size
-	_check(absf(telemetry.get_global_rect().end.x - (view.x - MARGIN.x)) < 0.5,
-			"hud: the telemetry hugs the right margin")
-	_check(telemetry.get_global_rect().position.y >= MARGIN.y, "hud: the telemetry sits below the top margin")
 
 	var pips := hud._hp_pips
 	var full := hud._HUD_THEME.get_color(&"full", &"HealthPips")

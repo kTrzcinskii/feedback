@@ -63,3 +63,10 @@ Frames are nine-slice SVGs. The first line of each file states its margins, and 
 
 Key hints come from `KeyHints` (`scripts/ui/key_hints.gd`), which reads the InputMap. To change a
 binding, edit the action in `project.godot`; every hint and the controls screen follow.
+
+## Debug overlay
+
+`scenes/ui/debug_overlay.tscn` is the telemetry readout (HP, velocity, FPS, parry state). It is off by
+default; `F3` (`ToggleDebugOverlay`) shows it, also while the game is paused. `GameHUD` loads it by
+path only when `OS.is_debug_build()` is true, and the Release export presets exclude its scene,
+script and theme, so release builds carry neither the code nor its mono font.
