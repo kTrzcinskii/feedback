@@ -51,6 +51,28 @@ func _run() -> void:
 	_check(pip.color == Color.RED and pip.custom_minimum_size.x >= 16, "hud: a pip is a tintable HealthPip")
 	_check(_all_full(pips, full, 0), "hud: the other pips stay full")
 
+	room.player.hp = 1
+	var timer := create_timer(1.4)
+	var lowest := 1.0
+	var highest := 0.0
+	while timer.time_left > 0.0:
+		await process_frame
+		lowest = minf(lowest, pips[0].modulate.a)
+		highest = maxf(highest, pips[0].modulate.a)
+	_check(highest > 0.9 and lowest < 0.65,
+			"hud: the last pip pulses at one HP (%.2f to %.2f)" % [lowest, highest])
+	_check(pips[1].modulate.a == 1.0, "hud: the other pips keep still")
+	room.player.hp = room.player.max_hp
+	await _frames(1)
+	_check(is_equal_approx(pips[0].modulate.a, 1.0), "hud: the pulse stops when HP returns")
+
+	var balance := hud.get_node("%Balance") as Control
+	room.player.credits += 1
+	await _frames(2)
+	_check(balance.scale.x > 1.0, "hud: the credit counter bumps when the balance changes")
+	await create_timer(0.5).timeout
+	_check(balance.scale == Vector2.ONE, "hud: the bump settles")
+
 	hud.title_card_hold = 0.05
 	hud._show_title_card()
 	_check(title_card.visible, "hud: the title card shows on entry")

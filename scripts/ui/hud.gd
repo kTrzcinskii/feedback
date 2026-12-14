@@ -64,6 +64,8 @@ func _process(delta: float) -> void:
 		if _pip_flash_timer <= 0.0:
 			_pip_flash_index = -1
 	_update_pips()
+	_update_low_hp(delta)
+	_update_credits()
 
 
 ## Stops the damage blink, e.g. when the room resets.
@@ -71,6 +73,34 @@ func clear_pip_flash() -> void:
 	_pip_flash_timer = 0.0
 	_pip_flash_index = -1
 	_update_pips()
+
+
+## At one HP the last pip breathes, so the player feels how close they are to a reset.
+func _update_low_hp(delta: float) -> void:
+	_pulse_time += delta
+	var low: bool = player.hp == 1 and player.max_hp > 1 and not player.is_dead
+	for i in range(_hp_pips.size()):
+		var pip := _hp_pips[i]
+		if low and i == 0:
+			var wave: float = 0.5 + 0.5 * sin(_pulse_time * _LOW_HP_PULSE_SPEED)
+			pip.modulate.a = lerpf(_LOW_HP_MIN_ALPHA, 1.0, wave)
+		else:
+			pip.modulate.a = 1.0
+
+
+## The credit counter jumps when the balance changes.
+func _update_credits() -> void:
+	if player.credits == _credits_seen:
+		return
+	_credits_seen = player.credits
+	var balance: Control = %Balance
+	if _credit_tween:
+		_credit_tween.kill()
+	balance.pivot_offset = Vector2(0.0, balance.size.y / 2.0)
+	balance.scale = Vector2.ONE * _CREDIT_BUMP_SCALE
+	_credit_tween = create_tween()
+	_credit_tween.tween_property(balance, "scale", Vector2.ONE, _CREDIT_BUMP_DURATION) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 func _show_title_card() -> void:
