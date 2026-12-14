@@ -56,7 +56,7 @@ func _ready() -> void:
 	shop.consumable_bar = %ConsumableSlots
 	shop.balance_amount = %Amount
 	%Layout.add_child(shop)
-	# Above the status panel and title card, below the controls hint, so the shop dimmer covers the former only.
+	# Above the status panel and title card, so the shop dimmer covers both.
 	%Layout.move_child(shop, 2)
 	player.player_damaged.connect(_on_player_damaged)
 	if debug_overlay:

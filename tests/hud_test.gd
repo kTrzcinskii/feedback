@@ -31,7 +31,8 @@ func _run() -> void:
 	_check(absf(title_card.get_global_rect().get_center().x - root.get_visible_rect().size.x / 2) < 1.0,
 			"hud: the title card is centred")
 	_check(hud._hp_pips.size() == room.player.max_hp, "hud: one pip per HP")
-	_check(hud.get_node("Layout/Controls") is Label, "hud: shows the controls hint")
+	_check(hud.get_node("Layout").get_node_or_null("Controls") == null,
+			"hud: no key-bindings hint on screen; the pause menu lists them")
 	var inventory := hud.get_node("%InventoryRow") as Control
 	var health := hud.get_node("%Health") as Control
 	_check(inventory.get_parent() == health.get_parent()

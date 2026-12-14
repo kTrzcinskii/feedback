@@ -113,20 +113,6 @@ mouse_filter = 2
 texture = ExtResource("divider")
 stretch_mode = 5
 
-[node name="Controls" type="Label" parent="Layout"]
-layout_mode = 1
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 28.0
-offset_top = -40.0
-offset_right = 700.0
-offset_bottom = -16.0
-grow_vertical = 0
-theme_override_colors/font_color = Color(0.627, 0.686, 0.737, 1)
-theme_override_font_sizes/font_size = 12
-text = "A / D  or  ← / →   MOVE / AIM       SPACE   JUMP       E / J / SHIFT   PARRY       R   RESET"
-
 [node name="PauseMenu" parent="Layout" instance=ExtResource("pause_menu")]
 unique_name_in_owner = true
 layout_mode = 1
