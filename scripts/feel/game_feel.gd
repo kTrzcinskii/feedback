@@ -21,8 +21,8 @@ extends Node
 @export var hurt_duration: float = 0.35
 ## Trauma added by taking non-lethal damage
 @export var hurt_shake: float = 0.5
-## Real seconds the death tint lasts
-@export var death_duration: float = 0.6
+## Real seconds the death tint lasts; the room reset clears it, so keep it within TestLevel.death_reset_delay
+@export var death_duration: float = 0.35
 ## Trauma added by dying
 @export var death_shake: float = 0.85
 @export var hurt_color: Color = Color(0.9, 0.1, 0.15, 0.85)
