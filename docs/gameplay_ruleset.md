@@ -303,6 +303,14 @@ All modes can fire parryable projectiles at the player. An enemy only fires whil
 
 Reflected projectiles damage enemies. Enemy maximum HP and damage taken per reflected projectile are configurable; an enemy is defeated when its HP reaches zero. Enemy contact remains harmful to the player according to Section 3.6.
 
+## 3.8. Credits and coin rewards
+
+Credits are stored on the player and are used by the shop. A `CoinPickup` grants its configured value when collected by a living player. A `CoinReward` node can be attached to a gameplay source and connected to one of that source's signals; it spawns a single pickup carrying the configured reward amount.
+
+The ranged-enemy scene uses its `enemy_defeated` signal as an example, and the projectile-puzzle room configures a reward for opening its door. Doors emit `door_opened` after the gate finishes opening, and rooms emit `room_entered` when initialized. Attach a `CoinReward` node to any of these sources, set its trigger source/signal, amount, and pickup parent, or connect it to another gameplay signal for a different action.
+
+Room transitions continue carrying the player's current credits. Room resets restore the room-entry balance and remove previously spawned reward pickups. Resetting the room re-emits `room_entered`; enemies and other reset sources can create fresh drops when their reward signals fire again.
+
 ## 4. Initial tunable parameters
 
 The following table collects the parameters that should be exposed for testing and balancing.

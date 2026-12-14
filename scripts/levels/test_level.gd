@@ -1,6 +1,8 @@
 class_name TestLevel
 extends Node2D
 
+signal room_entered
+
 
 ## World Y below which the player dies.
 @export var fall_limit_y: float = 360.0
@@ -53,6 +55,7 @@ func _ready() -> void:
 	if player != null:
 		player.player_died.connect(_on_player_died)
 		player.player_damaged.connect(_on_player_damaged)
+	room_entered.emit()
 
 
 func _apply_transition_spawn(transition: Dictionary) -> void:
@@ -184,6 +187,7 @@ func reset_room() -> void:
 		player.reset_player_state(_initial_spawn_pos)
 		player.consumable_slots.assign(_entry_consumable_slots)
 		player.credits = _entry_credits
+	room_entered.emit()
 
 
 ## Terrain union grown by the margin, computed once on first request.

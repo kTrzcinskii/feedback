@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://scenes/fixtures/switch.tscn" id="7_switch"]
 [ext_resource type="PackedScene" path="res://scenes/levels/ornate_level_exit.tscn" id="8_exit"]
 [ext_resource type="PackedScene" uid="uid://diy2gjpnkk4dp" path="res://scenes/levels/emitter_test.tscn" id="9_destination"]
+[ext_resource type="Script" path="res://scripts/shop/coin_reward.gd" id="10_coin_reward"]
 
 [node name="ProjectilePuzzleRoom" type="Node2D" unique_id=623517290]
 script = ExtResource("1_level")
@@ -35,6 +36,10 @@ size = Vector2(40, 224)
 
 [node name="Door" parent="." unique_id=883885112 instance=ExtResource("6_door")]
 position = Vector2(640, 0)
+
+[node name="CoinReward" type="Node2D" parent="Door"]
+script = ExtResource("10_coin_reward")
+trigger_signal = &"door_opened"
 
 [node name="Switch" parent="." unique_id=1103789179 instance=ExtResource("7_switch")]
 position = Vector2(432, 0)

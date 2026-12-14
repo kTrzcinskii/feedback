@@ -1,6 +1,8 @@
 class_name EnvDoor
 extends StaticBody2D
 
+signal door_opened
+
 ## Visible slab widths in the sliding-gate animation, from closed to open.
 const SLAB_WIDTHS := [32.0, 24.0, 16.0, 8.0, 0.0]
 
@@ -14,6 +16,7 @@ var is_open: bool = false
 func _ready() -> void:
 	add_to_group("resettable")
 	_sprite.frame_changed.connect(_sync_collision_to_frame)
+	_sprite.animation_finished.connect(_on_animation_finished)
 
 
 func open_door() -> void:
@@ -37,3 +40,8 @@ func _sync_collision_to_frame() -> void:
 	if not is_open:
 		_slab.set_deferred("size", Vector2(width, _slab.size.y))
 		_collision.set_deferred("position", Vector2((SLAB_WIDTHS[0] - width) * 0.5, _collision.position.y))
+
+
+func _on_animation_finished() -> void:
+	if _sprite.animation == &"sliding-gate" and is_open:
+		door_opened.emit()

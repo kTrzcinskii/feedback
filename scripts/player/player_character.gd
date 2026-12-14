@@ -63,7 +63,7 @@ enum ParryState {
 enum Item { EMPTY, TONIC, SHIELD }
 const TONIC_STRENGTH := 1
 const SHIELD_INVULNERABILITY := 2.5
-const STARTING_CREDITS := 4 # Temporary until coins are implemented
+const STARTING_CREDITS := 4
 var credits := STARTING_CREDITS
 var consumable_slots: Array[Item] = [Item.EMPTY, Item.EMPTY, Item.EMPTY]
 
@@ -778,6 +778,13 @@ func instant_kill(source: Object=null) -> void:
 	if is_dead:
 		return
 	take_damage(maxi(hp, max_hp), source, true)
+
+
+func add_credits(amount: int) -> void:
+	if amount <= 0:
+		push_error("Credit awards must be positive.")
+		return
+	credits += amount
 
 
 func take_damage(amount: int, source: Object=null, ignore_invulnerability: bool=false) -> void:

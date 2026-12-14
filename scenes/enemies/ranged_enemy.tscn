@@ -1,8 +1,9 @@
-[gd_scene format=3 uid="uid://f0y8nd87o0kv"]
+[gd_scene load_steps=5 format=3 uid="uid://f0y8nd87o0kv"]
 
 [ext_resource type="Script" uid="uid://dfa2vgw8us87x" path="res://scripts/enemies/ranged_enemy.gd" id="1_enemy"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/projectile_emitter.tscn" id="2_emitter"]
 [ext_resource type="SpriteFrames" path="res://assets/godot/sentinel-animations.tres" id="3_frames"]
+[ext_resource type="Script" path="res://scripts/shop/coin_reward.gd" id="4_coin_reward"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_body"]
 radius = 22.0
@@ -27,3 +28,6 @@ shape = SubResource("CircleShape2D_body")
 visible = false
 position = Vector2(0, -52)
 auto_start = false
+
+[node name="CoinReward" type="Node2D" parent="."]
+script = ExtResource("4_coin_reward")
