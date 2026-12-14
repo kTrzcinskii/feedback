@@ -85,6 +85,11 @@ from the InputMap through `KeyHints` when it enters the tree, so adding or rebin
 `project.godot` updates the screen by itself. Call `open()` to show it with Back focused; it hides
 itself and emits `closed` on Back or Escape.
 
+## Title screen
+
+`scenes/ui/title_screen.tscn` is the main scene. Its Start button loads the room set in
+`start_scene`. The controls screen is modal there: the menu hides while it is open.
+
 ## Debug overlay
 
 `scenes/ui/debug_overlay.tscn` is the telemetry readout (HP, velocity, FPS, parry state). It is off by
