@@ -80,10 +80,6 @@ func _apply_transition_spawn(transition: Dictionary) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if InputMap.has_action("Restart") and Input.is_action_just_pressed("Restart"):
-		reset_room()
-		return
-
 	# Bottomless pits, out of bounds etc. death (y grows down)
 	if player != null and not _reset_pending and player.global_position.y > fall_limit_y:
 		player.instant_kill(self)

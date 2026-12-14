@@ -56,14 +56,13 @@ func _run() -> void:
 	_check(player.hp == player.max_hp, "Parry protects the player from the reflected shot")
 	_check(puzzle_switch.is_activated and door.is_open, "Reflected shot opens the door")
 
-	Input.action_press("Restart")
+	room.reset_room()
 	await _wait_physics_frames(2)
-	Input.action_release("Restart")
-	_check(not puzzle_switch.is_activated and not door.is_open, "Restart closes the door and resets the switch")
+	_check(not puzzle_switch.is_activated and not door.is_open, "Resetting the room closes the door and resets the switch")
 	_check(is_equal_approx(player.global_position.x, room.spawn_point.global_position.x),
-			"Restart returns the player to spawn")
+			"Resetting the room returns the player to spawn")
 	_check(emitter.is_firing() and get_nodes_in_group("projectiles").is_empty(),
-			"Restart clears projectiles and starts the emission cycle again")
+			"Resetting the room clears projectiles and restarts the emission cycle")
 
 	await _parry_next_shot(player, emitter)
 	_check(puzzle_switch.is_activated and door.is_open, "The gate can be reopened after restart")

@@ -16,7 +16,8 @@ script = ExtResource("ui")
 [node name="Trade" type="Button" parent="."]
 visible = false
 custom_minimum_size = Vector2(112, 0)
-mouse_default_cursor_shape = 2
+focus_mode = 0
+mouse_filter = 2
 theme_type_variation = &"PromptButton"
 text = "Trade"
 

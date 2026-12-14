@@ -17,7 +17,6 @@ const ROWS: Array = [
 	["Parry", [&"Parry"]],
 	["Use consumable", [&"UseConsumable1", &"UseConsumable2", &"UseConsumable3"]],
 	["Talk / trade", [&"Interact"]],
-	["Reset room", [&"Restart"]],
 	["Pause", [&"Pause"]],
 ]
 
@@ -30,10 +29,10 @@ func _ready() -> void:
 	_rebuild_rows()
 
 
-## Shows the panel with the focus on Back.
+## Shows the panel without taking keyboard focus; ui_cancel still closes it.
 func open() -> void:
 	show()
-	_back.grab_focus()
+	get_viewport().gui_release_focus()
 
 
 func close() -> void:

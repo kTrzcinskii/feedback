@@ -36,12 +36,14 @@ var _pulse_time: float = 0.0
 var _credits_seen: int = 0
 var _credit_tween: Tween
 var _shop = null
+var _mouse_focus_lost := false
 
 @onready var _health: HBoxContainer = %Health
 @onready var _pause_menu: PauseMenu = %PauseMenu
 
 
 func _ready() -> void:
+	get_node("/root/CursorManager").set_ui_mode(false)
 	_pause_menu.restart_requested.connect(restart_requested.emit)
 	_show_title_card()
 	if player == null:
@@ -64,6 +66,49 @@ func _ready() -> void:
 	_update_pips()
 
 
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion or (
+			event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed
+	):
+		call_deferred("_clear_focus_after_mouse")
+	elif _is_focus_navigation_event(event):
+		var viewport := get_viewport()
+		if viewport == null:
+			return
+		if viewport.gui_get_focus_owner() == null and _mouse_focus_lost:
+			_restore_default_focus()
+		else:
+			_mouse_focus_lost = false
+
+
+func _clear_focus_after_mouse() -> void:
+	if not is_inside_tree():
+		return
+	var viewport := get_viewport()
+	if viewport == null:
+		return
+	if viewport.gui_get_focus_owner() == null:
+		return
+	_mouse_focus_lost = true
+	viewport.gui_release_focus()
+
+
+func _restore_default_focus() -> void:
+	_mouse_focus_lost = false
+	if _pause_menu.visible:
+		var controls: ControlsPanel = _pause_menu.get_node("%ControlsPanel")
+		if not controls.visible:
+			(_pause_menu.get_node("%Resume") as Button).grab_focus()
+	elif _shop != null and _shop.is_open():
+		_shop.focus_default_control()
+
+
+func _is_focus_navigation_event(event: InputEvent) -> bool:
+	return event.is_action_pressed(&"ui_up") or event.is_action_pressed(&"ui_down") \
+			or event.is_action_pressed(&"ui_left") or event.is_action_pressed(&"ui_right") \
+			or event.is_action_pressed(&"ui_focus_next") or event.is_action_pressed(&"ui_focus_prev")
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed(_PAUSE_ACTION):
 		return
@@ -78,6 +123,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	var paused := get_tree().paused
+	(%StatusPanel as Control).visible = player != null and not paused
+	if paused:
+		(%TitleCard as Control).hide()
 	if player == null:
 		return
 	if _pip_flash_timer > 0.0:

@@ -83,6 +83,13 @@ func _run() -> void:
 	hud._show_title_card()
 	_check(not title_card.visible, "hud: a room without a name gets no card")
 
+	room.player.is_dead = true
+	await physics_frame
+	_check(room.player.is_dead and inventory.visible
+			and inventory.get_node("ConsumableSlots").visible
+			and inventory.get_node("Balance").visible,
+			"hud: consumable slots and credits stay visible while dying")
+	room.player.is_dead = false
 	room.free()
 	await _frames(1)
 	_finish()

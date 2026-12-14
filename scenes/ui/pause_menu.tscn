@@ -54,7 +54,11 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 mouse_default_cursor_shape = 2
-theme_type_variation = &"PrimaryButton"
+focus_neighbor_left = NodePath(".")
+focus_neighbor_top = NodePath(".")
+focus_neighbor_right = NodePath(".")
+focus_neighbor_bottom = NodePath("../Restart")
+theme_type_variation = &"MenuPrimaryButton"
 text = "Resume"
 
 [node name="Restart" type="Button" parent="Center/Panel/Content"]
@@ -62,6 +66,10 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 mouse_default_cursor_shape = 2
+focus_neighbor_left = NodePath(".")
+focus_neighbor_top = NodePath("../Resume")
+focus_neighbor_right = NodePath(".")
+focus_neighbor_bottom = NodePath("../Controls")
 theme_type_variation = &"MenuEntry"
 text = "Restart Room"
 
@@ -70,6 +78,10 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 mouse_default_cursor_shape = 2
+focus_neighbor_left = NodePath(".")
+focus_neighbor_top = NodePath("../Restart")
+focus_neighbor_right = NodePath(".")
+focus_neighbor_bottom = NodePath("../Quit")
 theme_type_variation = &"MenuEntry"
 text = "Controls"
 
@@ -78,6 +90,10 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 mouse_default_cursor_shape = 2
+focus_neighbor_left = NodePath(".")
+focus_neighbor_top = NodePath("../Controls")
+focus_neighbor_right = NodePath(".")
+focus_neighbor_bottom = NodePath(".")
 theme_type_variation = &"MenuEntry"
 text = "Quit to Title"
 

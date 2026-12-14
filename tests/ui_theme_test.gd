@@ -12,6 +12,7 @@ const VARIATIONS := {
 	&"PortraitFrame": &"PanelContainer",
 	&"Keycap": &"PanelContainer",
 	&"PrimaryButton": &"Button",
+	&"MenuPrimaryButton": &"Button",
 	&"MenuEntry": &"Button",
 	&"PromptButton": &"Button",
 	&"SlotButton": &"Button",
@@ -72,9 +73,13 @@ func _run() -> void:
 				and box.texture_margin_top + box.texture_margin_bottom <= box.texture.get_height(),
 				"theme: %s margins fit inside its texture" % label)
 
-	var focus := theme.get_stylebox(&"focus", &"Button") as StyleBoxFlat
-	_check(focus != null and not focus.draw_center and focus.border_color.b > focus.border_color.g,
-			"theme: focus is a see-through violet ring")
+	for button_type: StringName in [
+		&"Button", &"PrimaryButton", &"MenuPrimaryButton", &"MenuEntry", &"PromptButton", &"SlotButton",
+	]:
+		_check(theme.get_stylebox(&"focus", button_type) == theme.get_stylebox(&"hover", button_type),
+				"theme: %s focus matches hover" % button_type)
+	_check(theme.get_color(&"font_focus_color", &"Button")
+			== theme.get_color(&"font_hover_color", &"Button"), "theme: focus font matches hover")
 	_check(theme.get_color(&"full", &"HealthPips") != theme.get_color(&"empty", &"HealthPips"),
 			"theme: full and empty health pips differ")
 	_finish()

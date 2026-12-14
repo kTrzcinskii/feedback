@@ -26,11 +26,13 @@ func _exit_tree() -> void:
 	# The room can be freed while the menu is open; never leave the tree paused behind it.
 	if visible:
 		get_tree().paused = false
+		get_node("/root/CursorManager").set_ui_mode(false)
 
 
 func open() -> void:
 	show()
 	get_tree().paused = true
+	get_node("/root/CursorManager").set_ui_mode(true)
 	%Resume.grab_focus()
 
 
@@ -39,6 +41,7 @@ func close() -> void:
 	_controls.hide()
 	%Center.show()
 	get_tree().paused = false
+	get_node("/root/CursorManager").set_ui_mode(false)
 
 
 func _on_restart_pressed() -> void:
