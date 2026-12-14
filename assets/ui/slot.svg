@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">
+ <!-- Consumable slot well, 9-slice with 9 px margins. -->
+ <path fill="#10171f" stroke="#06090d" stroke-width="1" d="M5 0.5H31L35.5 5V31L31 35.5H5L0.5 31V5Z"/>
+ <path fill="none" stroke="#2f3d4c" stroke-width="1" d="M6 34.5H30.6L34.5 30.6V6"/>
+ <path fill="none" stroke="#0a0e13" stroke-width="1" d="M6 1.5H30.6L34.5 5.4"/>
+</svg>
