@@ -2,6 +2,7 @@ extends Control
 
 const Item := PlayerCharacter.Item
 const DIALOGUE_ADVANCE_ACTION := &"ui_accept"
+const INTERACT_ACTION := &"Interact"
 const CONSUMABLE_ACTIONS: Array[StringName] = [
 	&"UseConsumable1", &"UseConsumable2", &"UseConsumable3",
 ]
@@ -119,7 +120,7 @@ func _refresh_consumables() -> void:
 		var empty := item == Item.EMPTY
 		button.disabled = empty
 		button.get_node("ItemIcon").texture = null if empty else _button(item).icon
-		button.get_node("Shortcut").text = _key_hint(CONSUMABLE_ACTIONS[slot])
+		button.get_node("Shortcut").text = KeyHints.key_hint(CONSUMABLE_ACTIONS[slot])
 		var item_label := tr("Empty") if empty else _item_name(item)
 		button.accessibility_name = tr("Consumable slot %d, %s") % [slot + 1, item_label]
 
@@ -182,7 +183,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 					focus.find_prev_valid_focus().grab_focus()
 	elif get_tree().paused or player.is_dead:
 		return
-	elif event.keycode == KEY_F:
+	elif event.is_action_pressed(INTERACT_ACTION):
 		_open()
 	else:
 		for slot in CONSUMABLE_ACTIONS.size():
@@ -217,19 +218,8 @@ func _open() -> void:
 
 
 func _continue_hint() -> String:
-	var key := _key_hint(DIALOGUE_ADVANCE_ACTION)
+	var key := KeyHints.key_hint(DIALOGUE_ADVANCE_ACTION)
 	return tr("Click to continue") if key.is_empty() else tr("%s to continue") % key
-
-
-func _key_hint(action: StringName) -> String:
-	for binding in InputMap.action_get_events(action):
-		if binding is InputEventKey:
-			if binding.keycode != KEY_NONE:
-				return binding.as_text_keycode()
-			if binding.physical_keycode != KEY_NONE:
-				return binding.as_text_physical_keycode()
-			return binding.as_text_key_label()
-	return ""
 
 
 func _show_dialogue_entry(animate := true) -> void:
