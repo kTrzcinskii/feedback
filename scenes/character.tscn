@@ -278,6 +278,7 @@ radius = 22.022715
 shader = ExtResource("18_aura_shader")
 
 [node name="CharacterBody2D" type="CharacterBody2D" unique_id=793689480 groups=["player"]]
+collision_layer = 2
 floor_snap_length = 8.0
 script = ExtResource("1_rkhd4")
 

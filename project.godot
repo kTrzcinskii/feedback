@@ -93,6 +93,12 @@ Restart={
 ]
 }
 
+[layer_names]
+
+2d_physics/layer_1="world"
+2d_physics/layer_2="player"
+2d_physics/layer_3="enemies"
+
 [physics]
 
 3d/physics_engine="Jolt Physics"
