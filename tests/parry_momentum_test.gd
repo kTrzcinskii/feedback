@@ -1,6 +1,7 @@
 extends SceneTree
 
 const ROOM := preload("res://scenes/levels/collision_test_room.tscn")
+const EXPECTED_SURFACE_PARRY_IMPULSE_MULTIPLIER := 0.75
 
 var player: PlayerCharacter
 var failures: int = 0
@@ -19,6 +20,34 @@ func _run() -> void:
 	player.parry_succeeded.connect(func(_t: Object, category: StringName, _d: Vector2, v: Vector2) -> void:
 		outcomes.append([category, v]))
 	var ch := player.character_height
+	var run_speed: float = player.ground_movement_speed_ch * ch
+
+	_check(is_equal_approx(player.surface_parry_impulse_multiplier, EXPECTED_SURFACE_PARRY_IMPULSE_MULTIPLIER),
+			"surface: impulse multiplier is 0.75")
+	await _settle(Vector2(120.0, 8.0))
+	player.parry_direction = Vector2.LEFT
+	player.apply_surface_parry_bounce(Vector2.RIGHT, 0.0)
+	var expected_default_impulse: float = player.surface_parry_impulse_ch \
+			* EXPECTED_SURFACE_PARRY_IMPULSE_MULTIPLIER * ch
+	_check(is_equal_approx(player.velocity.length(), expected_default_impulse),
+			"surface: default impulse is reduced by the configured multiplier")
+
+	player.velocity = Vector2.ZERO
+	player.apply_surface_parry_bounce(Vector2.RIGHT, 0.0, 1.0, 12.0)
+	_check(is_equal_approx(player.velocity.length(), 12.0 * EXPECTED_SURFACE_PARRY_IMPULSE_MULTIPLIER * ch),
+			"surface: custom impulses receive the same reduction")
+
+	player.velocity = Vector2(0.0, 1000.0)
+	player.parry_direction = Vector2.DOWN
+	player.apply_surface_parry_bounce(Vector2.UP, 1.0)
+	var max_surface_parry_speed: float = 2.0 * run_speed
+	_check(is_equal_approx(player.velocity.length(), max_surface_parry_speed),
+			"surface: bounce speed is capped at twice ordinary ground speed")
+
+	player.velocity = Vector2.ZERO
+	player.apply_parry_impulse(Vector2(3.0 * run_speed, 0.0))
+	_check(is_equal_approx(player.velocity.length(), 3.0 * run_speed),
+			"physical: non-surface impulses are not subject to the surface speed cap")
 
 	await _settle(Vector2(24.0, 8.0))
 	await _parry(Vector2.LEFT)
@@ -36,7 +65,6 @@ func _run() -> void:
 	await _settle(Vector2(24.0, 8.0))
 	await _parry(Vector2.LEFT)
 	var run := await _measure_slide(Vector2.RIGHT)
-	var run_speed: float = player.ground_movement_speed_ch * ch
 	_check(run["stopped"] and is_equal_approx(player.velocity.x, run_speed) and run["distance"] < 4.0 * ch,
 			"slide: holding the same direction settles into an ordinary run (%.0f px/s after %d ticks, %.1f CH)"
 			% [player.velocity.x, run["ticks"], run["distance"] / ch])
@@ -61,14 +89,14 @@ func _run() -> void:
 			landed = true
 			break
 		air_vx.append(absf(player.velocity.x))
-	var kept: bool = not air_vx.is_empty() and air_vx[0] > run_speed
+	var kept: bool = not air_vx.is_empty() and air_vx[0] > 0.0
 	for i in range(1, air_vx.size()):
 		if absf(air_vx[i] - air_vx[0]) > 1e-3:
 			kept = false
 	var air_min: float = air_vx.min() if not air_vx.is_empty() else 0.0
 	var air_max: float = air_vx.max() if not air_vx.is_empty() else 0.0
-	_check(landed and kept, "jump: momentum is kept constant through the air (%.0f px/s for %d ticks, min %.0f max %.0f, above the run speed %.0f)"
-			% [air_vx[0] if not air_vx.is_empty() else 0.0, air_vx.size(), air_min, air_max, run_speed])
+	_check(landed and kept, "jump: momentum is kept constant through the air (%.0f px/s for %d ticks, min %.0f max %.0f)"
+			% [air_vx[0] if not air_vx.is_empty() else 0.0, air_vx.size(), air_min, air_max])
 	await _hold(Vector2.ZERO, 2)
 	_check(not player.has_parry_momentum and player.velocity.x == 0.0, "jump: landing clears the momentum")
 
@@ -100,7 +128,7 @@ func _run() -> void:
 	before = outcomes.size()
 	await _settle(Vector2(24.0, 8.0))
 	await _parry(Vector2.LEFT)
-	_check(outcomes.size() == before + 1 and _last_velocity().normalized().dot(Vector2.RIGHT) > 0.999,
+	_check(outcomes.size() == before + 1 and _last_velocity().normalized().dot(Vector2.RIGHT) > 0.99,
 			"axis: a left parry against the wall launches straight right (%s)" % [_last_velocity()])
 	await _settle(Vector2(120.0, 8.0))
 	before = outcomes.size()

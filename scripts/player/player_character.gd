@@ -37,6 +37,8 @@ enum ParryState {
 @export var physical_attack_impulse_ch: float = 10.0
 ## Default impulse magnitude 'J' granted by parrying a solid environmental surface, in CH/s (Section 3.5 & Section 4).
 @export var surface_parry_impulse_ch: float = 9.5
+## Scaling applied to the surface-parry impulse, including surface-specific overrides.
+@export var surface_parry_impulse_multiplier: float = 0.75
 ## Default coefficient of restitution 'e' for surface parry reflection (Section 3.5).
 @export var default_surface_restitution: float = 0.35
 
@@ -644,10 +646,11 @@ func apply_surface_parry_bounce(
 	var v_dot_n: float = velocity.dot(n)
 	var v_reflected: Vector2 = (velocity - (1.0 + e) * v_dot_n * n) if v_dot_n < 0.0 else velocity
 	var base_impulse_ch: float = custom_impulse_ch if custom_impulse_ch >= 0.0 else surface_parry_impulse_ch
-	var j_impulse: float = base_impulse_ch * character_height * impulse_multiplier
+	var j_impulse: float = base_impulse_ch * character_height * impulse_multiplier * surface_parry_impulse_multiplier
 	var launch_dir: Vector2 = -parry_direction.normalized() if parry_direction.length_squared() > 1e-6 else n
 
-	velocity = v_reflected + j_impulse * launch_dir
+	var max_surface_parry_speed: float = 2 * ground_movement_speed_ch * character_height
+	velocity = (v_reflected + j_impulse * launch_dir).limit_length(max_surface_parry_speed)
 	has_parry_momentum = true
 	_impulse_applied_this_tick = true
 

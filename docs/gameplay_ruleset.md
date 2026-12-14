@@ -255,9 +255,9 @@ The interaction consists of two components:
 
 For a surface with outward unit normal `n` and the locked parry direction `d`, the resulting velocity can be expressed as:
 
-`v_new = v_reflected - J * d`
+`v_new = clamp_length(v_reflected - modifier * J * d, 2 * ground_movement_speed_ch * character_height)`
 
-where `J` is the magnitude of the additional surface-parry impulse. For a straight parry `-d` equals `n`; a diagonal `d` launches diagonally.
+where `J` is the configured additional surface-parry impulse, including any surface-specific override or multiplier. The impulse is scaled by `modifier`, and the final velocity magnitude is capped at twice ordinary ground movement speed. The speed cap applies only after a surface parry; other movement and impulses are unaffected. For a straight parry `-d` equals `n`; a diagonal `d` launches diagonally.
 
 If the player is moving towards the surface (`dot(v, n) < 0`), the reflected velocity is calculated as:
 
@@ -330,6 +330,8 @@ The following table collects the parameters that should be exposed for testing a
 | Ground momentum drag | 30 | CH/s² |
 | Physical attack impulse | TBD | CH/s |
 | Surface parry impulse | TBD | CH/s |
+| Surface parry impulse multiplier | 0.5 | multiplier |
+| Surface parry maximum speed | 2 × ground movement speed | multiplier |
 
 where CH is character height. I guess it would be convenient to make units dependent on player size, but we will figure it out during development.
 
