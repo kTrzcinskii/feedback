@@ -1,5 +1,9 @@
 [gd_resource type="Theme" format=3 uid="uid://ct6m5lrupmyt4"]
 
+[ext_resource type="FontFile" uid="uid://byd5ywlwbidiw" path="res://assets/fonts/chakra-petch/ChakraPetch-Regular.ttf" id="font_regular"]
+[ext_resource type="FontFile" uid="uid://c30jedo2w1csh" path="res://assets/fonts/chakra-petch/ChakraPetch-SemiBold.ttf" id="font_semibold"]
+[ext_resource type="FontFile" uid="uid://dgwyjr4aeu5kh" path="res://assets/fonts/chakra-petch/ChakraPetch-Bold.ttf" id="font_bold"]
+
 [sub_resource type="StyleBoxFlat" id="disabled"]
 content_margin_left = 12.0
 content_margin_top = 8.0
@@ -104,6 +108,7 @@ content_margin_left = 6.0
 bg_color = Color(0.16, 0.21, 0.28, 1)
 
 [resource]
+default_font = ExtResource("font_regular")
 default_font_size = 16
 Button/colors/font_color = Color(0.88, 0.92, 0.96, 1)
 Button/colors/font_disabled_color = Color(0.53, 0.6, 0.67, 1)
@@ -111,6 +116,7 @@ Button/colors/font_focus_color = Color(0.78, 0.92, 1, 1)
 Button/colors/font_hover_color = Color(0.78, 0.92, 1, 1)
 Button/colors/font_pressed_color = Color(0.78, 0.92, 1, 1)
 Button/colors/icon_disabled_color = Color(1, 1, 1, 0.32)
+Button/fonts/font = ExtResource("font_semibold")
 Button/styles/disabled = SubResource("disabled")
 Button/styles/focus = SubResource("focus")
 Button/styles/hover = SubResource("hover")
@@ -132,6 +138,9 @@ HealthPips/colors/empty = Color(0.16, 0.21, 0.28, 0.6)
 HealthPips/colors/full = Color(0.78, 0.92, 1, 0.95)
 HealthPips/constants/pip_size = 14
 HealthPips/constants/separation = 6
+HeadingLabel/base_type = &"Label"
+HeadingLabel/fonts/font = ExtResource("font_bold")
+HeadingLabel/font_sizes/font_size = 20
 HintLabel/base_type = &"Label"
 HintLabel/colors/font_color = Color(0.64, 0.72, 0.79, 1)
 HintLabel/font_sizes/font_size = 14

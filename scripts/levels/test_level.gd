@@ -88,7 +88,6 @@ func _setup_hud() -> void:
 	var layout := Control.new()
 	layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	layout.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layout.theme = _HUD_THEME
 	canvas.add_child(layout)
 
 	var title := Label.new()

@@ -5,15 +5,12 @@
 [ext_resource type="Texture2D" path="res://assets/shop/shield.svg" id="shield"]
 [ext_resource type="Texture2D" path="res://assets/shop/credit.svg" id="credit"]
 
-[ext_resource type="Theme" path="res://assets/ui/hud_theme.tres" id="theme"]
-
 [node name="ShopUI" type="Control"]
 process_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-theme = ExtResource("theme")
 script = ExtResource("ui")
 
 [node name="InventoryRow" type="HBoxContainer" parent="."]
