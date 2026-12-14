@@ -73,7 +73,8 @@ room name. It is laid out with containers, so edit it in the editor rather than 
 | --- | --- |
 | `Margin/StatusPanel` | health pips, consumable slots and credit balance |
 | `TitleCard` | the room name; fades in on entry and out after `title_card_hold` seconds |
-| `ShopUI` | added at runtime, above the panel and card and below the controls hint |
+| `ShopUI` | added at runtime, above the status panel and title card |
+| `PauseMenu` | the in-game menu; always on top |
 
 The shop scene keeps only the prompt, dimmer and overlay. The inventory row lives in the HUD, and
 `shop_ui.gd` drives it through the references the HUD hands over.
@@ -88,7 +89,16 @@ itself and emits `closed` on Back or Escape.
 ## Title screen
 
 `scenes/ui/title_screen.tscn` is the main scene. Its Start button loads the room set in
-`start_scene`. The controls screen is modal there: the menu hides while it is open.
+`start_scene`.
+
+## Pause menu
+
+`scenes/ui/pause_menu.tscn` lives in the HUD. `Esc` (`Pause`) opens it unless the shop is open,
+where the key still means back. Resume unpauses, Restart Room asks the room to reset through the
+HUD's `restart_requested`, and Quit to Title loads the title screen. The menu unpauses the tree
+when it leaves it, so a room can never be freed while paused.
+
+In both menus the controls screen is modal: the menu hides while it is open.
 
 ## Debug overlay
 

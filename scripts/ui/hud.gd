@@ -1,11 +1,15 @@
 class_name GameHUD
 extends CanvasLayer
 
-## In-game interface: the room title card, health, inventory and the shop.
+## In-game interface: the room title card, health, inventory, the shop and the pause menu.
 ## Set `player` and `room_title` before adding it to the tree.
+
+## The player chose Restart Room in the pause menu; the menu has already closed.
+signal restart_requested
 
 const _SHOP_SCENE := preload("res://scenes/shop/shop_ui.tscn")
 const _HUD_THEME := preload("res://assets/ui/hud_theme.tres")
+const _PAUSE_ACTION := &"Pause"
 const _PIP_FLASH_DURATION: float = 0.6
 const _LOW_HP_PULSE_SPEED: float = 5.0
 const _LOW_HP_MIN_ALPHA: float = 0.55
@@ -31,11 +35,14 @@ var _pip_flash_index: int = -1
 var _pulse_time: float = 0.0
 var _credits_seen: int = 0
 var _credit_tween: Tween
+var _shop = null
 
 @onready var _health: HBoxContainer = %Health
+@onready var _pause_menu: PauseMenu = %PauseMenu
 
 
 func _ready() -> void:
+	_pause_menu.restart_requested.connect(restart_requested.emit)
 	_show_title_card()
 	if player == null:
 		%StatusPanel.hide()
@@ -43,6 +50,7 @@ func _ready() -> void:
 	_credits_seen = player.credits
 	_setup_health()
 	var shop := _SHOP_SCENE.instantiate()
+	_shop = shop
 	shop.player = player
 	shop.inventory_row = %InventoryRow
 	shop.consumable_bar = %ConsumableSlots
@@ -54,6 +62,19 @@ func _ready() -> void:
 	if debug_overlay:
 		_setup_debug_overlay()
 	_update_pips()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_action_pressed(_PAUSE_ACTION):
+		return
+	# The pause key is also the shop's back key: while the shop is open, the key is theirs.
+	if _shop != null and _shop.is_open():
+		return
+	if _pause_menu.visible:
+		_pause_menu.close()
+	else:
+		_pause_menu.open()
+	get_viewport().set_input_as_handled()
 
 
 func _process(delta: float) -> void:

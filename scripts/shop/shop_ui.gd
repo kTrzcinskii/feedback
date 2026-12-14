@@ -82,6 +82,11 @@ func _near_merchant() -> Merchant:
 	return null
 
 
+## True while the dialogue or the stock panel is up and the shop owns the pause key.
+func is_open() -> bool:
+	return overlay.visible
+
+
 func _physics_process(_delta: float) -> void:
 	_refresh_hud()
 

@@ -50,6 +50,8 @@ func _ready() -> void:
 	hud.player = player
 	hud.room_title = room_subtitle
 	add_child(hud)
+	# Deferred: the request arrives from a button while input is being handled.
+	hud.restart_requested.connect(reset_room, CONNECT_DEFERRED)
 
 	if player != null:
 		player.player_died.connect(_on_player_died)
