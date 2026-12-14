@@ -85,6 +85,7 @@ var _cooldown_total: float = 0.0
 var _surface_parried_in_current_window: bool = false
 var _parried_targets_in_current_window: Array[int] = []
 var _parried_targets_this_tick: Array[int] = []
+var _damaging_attacks_this_tick: Array[int] = []
 var _impulse_applied_this_tick: bool = false
 var _pre_slide_velocity: Vector2 = Vector2.ZERO
 var _prev_animation: StringName = PlayerAnimatedSprite.IDLE
@@ -295,6 +296,13 @@ func _read_jump_just_pressed() -> bool:
 	return Input.is_action_just_pressed("Jump") if InputMap.has_action("Jump") else false
 
 
+## True if Parry went down since the last tick, even if it is already released again.
+func _read_parry_just_pressed() -> bool:
+	if use_simulated_input:
+		return false
+	return Input.is_action_just_pressed("Parry") if InputMap.has_action("Parry") else false
+
+
 func _read_parry_pressed() -> bool:
 	if use_simulated_input:
 		return sim_parry_pressed
@@ -306,6 +314,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_parried_targets_this_tick.clear()
+	_damaging_attacks_this_tick.clear()
 	_impulse_applied_this_tick = false
 	if invulnerability_timer > 0.0:
 		invulnerability_timer = maxf(0.0, invulnerability_timer - delta)
@@ -314,12 +323,13 @@ func _physics_process(delta: float) -> void:
 	var parry_dir_input: Vector2 = _read_parry_direction_input()
 	var jump_just_pressed: bool = _read_jump_just_pressed()
 	var parry_pressed: bool = _read_parry_pressed()
+	var parry_tapped: bool = _read_parry_just_pressed()
 
 	# Update facing direction from horizontal movement when not locked in an active parry
 	if absf(move_x) > 0.1 and parry_state != ParryState.ACTIVE:
 		facing_direction = 1 if move_x > 0.0 else -1
 
-	_update_parry_cycle(delta, parry_dir_input, parry_pressed)
+	_update_parry_cycle(delta, parry_dir_input, parry_pressed, parry_tapped)
 
 	_update_movement_and_gravity(delta, move_x, jump_just_pressed)
 
@@ -362,7 +372,7 @@ func _update_movement_and_gravity(delta: float, input_x: float, jump_just_presse
 	elif grounded and has_parry_momentum:
 		var target_vx: float = move_sign * max_ground_movement_speed if has_h_input else 0.0
 		var drag: float = ground_momentum_drag_ch * character_height
-		if has_h_input:
+		if has_h_input and move_sign != signf(velocity.x):
 			drag += air_acceleration
 		velocity.x = move_toward(velocity.x, target_vx, drag * delta)
 		if is_equal_approx(velocity.x, target_vx):
@@ -394,7 +404,7 @@ func _move_character_body_2D(delta: float) -> void:
 		_airborne_time = 0.0
 
 
-func _update_parry_cycle(delta: float, dir_input: Vector2, parry_pressed: bool) -> void:
+func _update_parry_cycle(delta: float, dir_input: Vector2, parry_pressed: bool, parry_tapped: bool=false) -> void:
 	_parry_failure_cue_grace_remaining = maxf(0.0, _parry_failure_cue_grace_remaining - delta)
 
 	# Advance active window / cooldown timers
@@ -414,7 +424,7 @@ func _update_parry_cycle(delta: float, dir_input: Vector2, parry_pressed: bool) 
 	if not parry_pressed:
 		_parry_requires_release = false
 
-	if parry_state == ParryState.IDLE and parry_pressed and not _parry_requires_release:
+	if parry_state == ParryState.IDLE and ((parry_pressed and not _parry_requires_release) or parry_tapped):
 		_start_parry(dir_input)
 
 	if parry_pressed:
@@ -435,8 +445,7 @@ func _start_parry(dir_input: Vector2) -> void:
 	show_parry()
 
 	if animated_sprite != null:
-		if animated_sprite.animation != PlayerAnimatedSprite.PARRY:
-			_prev_animation = animated_sprite.animation
+		_remember_animation()
 		animated_sprite.play(PlayerAnimatedSprite.PARRY)
 
 	parry_started.emit(parry_direction, parry_active_duration)
@@ -484,11 +493,12 @@ func _resolve_active_parry_against_attacks() -> void:
 		return
 	var attacks: Array[Node] = get_tree().get_nodes_in_group("parryable_attacks")
 	for node in attacks:
-		if not is_instance_valid(node) or not (node is Node2D):
+		if not is_instance_valid(node) or not (node is Node2D) or node.is_queued_for_deletion():
 			continue
 		var attack := node as Node2D
 		var inst_id: int = attack.get_instance_id()
-		if _parried_targets_in_current_window.has(inst_id):
+		# An attack that already hit the player this tick can't also be parried (Section 2.6)
+		if _parried_targets_in_current_window.has(inst_id) or _damaging_attacks_this_tick.has(inst_id):
 			continue
 
 		if attack.has_method("is_attack_active") and not bool(attack.call("is_attack_active")):
@@ -563,6 +573,8 @@ func _resolve_active_parry_against_surfaces() -> void:
 		var result: Dictionary = space_state.intersect_ray(query)
 		if not result.is_empty():
 			var normal: Vector2 = result.get("normal", Vector2.ZERO)
+			if _is_one_way_pass_through_side(result):
+				continue
 			if normal.length_squared() > 1e-6 and parry_direction.dot(normal) < -0.1:
 				var hit_pos: Vector2 = result.get("position", origin)
 				var d_sq: float = origin.distance_squared_to(hit_pos)
@@ -594,6 +606,19 @@ func _resolve_active_parry_against_surfaces() -> void:
 
 	apply_surface_parry_bounce(surface_normal, restitution, impulse_mult, custom_impulse_ch)
 	_on_parry_success(collider, &"surface", hit_point)
+
+
+## One-way platforms are solid only on their top face; any other face can't be parried.
+func _is_one_way_pass_through_side(hit: Dictionary) -> bool:
+	var body := hit.get("collider", null) as CollisionObject2D
+	if body == null:
+		return false
+	var owner_id: int = body.shape_find_owner(int(hit.get("shape", 0)))
+	var shape_node := body.shape_owner_get_owner(owner_id) as CollisionShape2D
+	if shape_node == null or not shape_node.one_way_collision:
+		return false
+	var solid_side: Vector2 = -shape_node.global_transform.y.normalized()
+	return (hit.get("normal", Vector2.ZERO) as Vector2).dot(solid_side) < 0.7
 
 
 ## Momentum and impulse application (v_new = v_old + delta_v)
@@ -675,6 +700,7 @@ func _resolve_unparried_attacks_and_hazards() -> void:
 		var dist: float = Geometry2D.get_closest_point_to_segment(origin, start_pos, end_pos).distance_to(origin)
 
 		if dist <= (hurtbox_radius + hit_radius):
+			_damaging_attacks_this_tick.append(inst_id)
 			if attack is ParryableProjectile:
 				attack.queue_free()
 				if parry_state == ParryState.ACTIVE or _parry_failure_cue_grace_remaining > 0.0:
@@ -777,8 +803,7 @@ func take_damage(amount: int, source: Object=null, ignore_invulnerability: bool=
 		# Temporary invulnerability
 		invulnerability_timer = invulnerability_duration
 		if animated_sprite != null and parry_state != ParryState.ACTIVE:
-			if animated_sprite.animation != PlayerAnimatedSprite.HURT:
-				_prev_animation = animated_sprite.animation
+			_remember_animation()
 			animated_sprite.play_hurt()
 
 
@@ -824,12 +849,12 @@ func reset_player_state(spawn_global_position: Vector2) -> void:
 	_parry_failure_cue_grace_remaining = 0.0
 	parry_direction = Vector2.RIGHT
 	has_parry_momentum = false
-	_parry_requires_release = false
 	_parry_succeeded_in_current_window = false
 	_cooldown_total = 0.0
 	_surface_parried_in_current_window = false
 	_parried_targets_in_current_window.clear()
 	_parried_targets_this_tick.clear()
+	_damaging_attacks_this_tick.clear()
 	_impulse_applied_this_tick = false
 	_pre_slide_velocity = Vector2.ZERO
 	_land_visual_timer = 0.0
@@ -839,6 +864,8 @@ func reset_player_state(spawn_global_position: Vector2) -> void:
 	sim_parry_dir = Vector2.INF
 	sim_jump_just_pressed = false
 	sim_parry_pressed = false
+	# A button still held through death/reset must be released before the next parry
+	_parry_requires_release = _read_parry_pressed()
 	_set_parry_hitbox_enabled(false)
 	if _parry_feedback != null:
 		_parry_feedback.clear_outcomes()
@@ -855,6 +882,13 @@ func reset_player_state(spawn_global_position: Vector2) -> void:
 		animated_sprite.flip_h = false
 		animated_sprite.modulate = Color(1.0, 1.0, 1.0, 1.0)
 		animated_sprite.play_idle()
+
+
+## HURT and PARRY return to _prev_animation, so storing either would loop forever.
+func _remember_animation() -> void:
+	var current: StringName = animated_sprite.animation
+	if current != PlayerAnimatedSprite.HURT and current != PlayerAnimatedSprite.PARRY:
+		_prev_animation = current
 
 
 func _on_animation_finished() -> void:

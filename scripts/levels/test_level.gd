@@ -68,10 +68,9 @@ func _apply_transition_spawn(transition: Dictionary) -> void:
 			break
 	if target_start == null:
 		push_error("Room transition target start marker '%s' was not found." % target_start_id)
-		return
-
-	_initial_spawn_pos = target_start.global_position
-	player.reset_player_state(_initial_spawn_pos)
+	else:
+		_initial_spawn_pos = target_start.global_position
+		player.reset_player_state(_initial_spawn_pos)
 	player.credits = transition["credits"]
 	player.consumable_slots.assign(transition["consumable_slots"])
 	player.hp = clampi(int(transition.get("player_hp", player.max_hp)), 1, player.max_hp)
@@ -190,7 +189,9 @@ func reset_room() -> void:
 ## Terrain union grown by the margin, computed once on first request.
 func get_projectile_bounds() -> Rect2:
 	if not _bounds_ready:
-		_projectile_bounds = _compute_world_bounds().grow(projectile_bounds_margin)
+		var world := _compute_world_bounds()
+		# No terrain found: leave bounds empty (disabled) instead of a box around the origin
+		_projectile_bounds = world.grow(projectile_bounds_margin) if world.has_area() else Rect2()
 		_bounds_ready = true
 	return _projectile_bounds
 
@@ -198,7 +199,8 @@ func get_projectile_bounds() -> Rect2:
 func _compute_world_bounds() -> Rect2:
 	var rect := Rect2()
 	var found := false
-	for body in find_children("*", "StaticBody2D", true, true):
+	# owned=false: also count terrain inside instanced chunks
+	for body in find_children("*", "StaticBody2D", true, false):
 		for child in (body as Node).find_children("*", "CollisionShape2D", false, false):
 			var collision := child as CollisionShape2D
 			if collision == null or collision.shape == null:

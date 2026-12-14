@@ -44,6 +44,10 @@ func _change_scene(destination: PackedScene) -> void:
 	if result != OK:
 		_pending = {}
 		push_error("Could not change to destination room (error %d)." % result)
+		return
+	# The destination normally consumes this in _ready; clear it anyway so a non-TestLevel room can't wedge it
+	await get_tree().scene_changed
+	_pending = {}
 
 
 func consume_pending_transition() -> Dictionary:

@@ -15,6 +15,7 @@ shader_parameter/progress = 0.0
 [node name="Merchant" type="Area2D" unique_id=1663408636 groups=["merchants", "resettable"]]
 z_index = -1
 collision_layer = 0
+collision_mask = 2
 script = ExtResource("script")
 
 [node name="Range" type="CollisionShape2D" parent="." unique_id=560168199]
