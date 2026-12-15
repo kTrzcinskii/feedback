@@ -1,0 +1,56 @@
+[gd_scene format=3 uid="uid://mvod6msimdny"]
+
+[ext_resource type="Script" uid="uid://cb4u21dhutnsp" path="res://scripts/levels/test_level.gd" id="1_level"]
+[ext_resource type="PackedScene" uid="uid://bjrihl1iy3ey8" path="res://scenes/character.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/terrain/floor.tscn" id="3_floor"]
+[ext_resource type="PackedScene" path="res://scenes/levels/level_start.tscn" id="4_start"]
+
+[node name="Chimney" type="Node2D" unique_id=450125180]
+script = ExtResource("1_level")
+fall_limit_y = 980.0
+room_subtitle = "84  /  SPRING CHIMNEY"
+
+[node name="LeftWall" parent="." unique_id=478611554 instance=ExtResource("3_floor")]
+position = Vector2(480, 160)
+size = Vector2(224, 720)
+impulse_multiplier = 2.0
+
+[node name="Finish" type="Polygon2D" parent="LeftWall" unique_id=876496131]
+color = Color(0.769, 0.627, 1, 1)
+polygon = PackedVector2Array(219, 0, 224, 0, 224, 640, 219, 640)
+
+[node name="Floor" parent="." unique_id=1840756642 instance=ExtResource("3_floor")]
+position = Vector2(704, 800)
+size = Vector2(128, 80)
+
+[node name="RightWall" parent="." unique_id=1808639559 instance=ExtResource("3_floor")]
+position = Vector2(832, 64)
+size = Vector2(224, 816)
+impulse_multiplier = 2.0
+
+[node name="Finish" type="Polygon2D" parent="RightWall" unique_id=2092631924]
+color = Color(0.769, 0.627, 1, 1)
+polygon = PackedVector2Array(0, 0, 5, 0, 5, 736, 0, 736)
+
+[node name="SpawnPoint" parent="." unique_id=866700493 instance=ExtResource("4_start")]
+position = Vector2(736, 808)
+
+[node name="CharacterBody2D" parent="." unique_id=188096447 instance=ExtResource("2_player")]
+position = Vector2(736, 808)
+
+[node name="Camera2D" type="Camera2D" parent="CharacterBody2D" unique_id=1077892857]
+limit_left = 0
+limit_right = 1536
+limit_bottom = 880
+
+[node name="Exit" type="Marker2D" parent="." unique_id=833212480]
+position = Vector2(624, 160)
+
+[node name="Label" type="Label" parent="Exit" unique_id=1593836868]
+offset_left = -40.0
+offset_top = -100.0
+offset_right = 40.0
+offset_bottom = -76.0
+theme_override_colors/font_color = Color(1, 0.843, 0, 1)
+text = "Welcome to the other side"
+horizontal_alignment = 1
