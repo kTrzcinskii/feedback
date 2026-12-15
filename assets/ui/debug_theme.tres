@@ -1,0 +1,9 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" uid="uid://bxnpatpm5ufli" path="res://assets/fonts/jetbrains-mono/JetBrainsMono-Regular.ttf" id="mono"]
+
+[resource]
+default_font = ExtResource("mono")
+default_font_size = 13
+Label/colors/font_color = Color(0.78, 0.9, 0.84, 1)
+VBoxContainer/constants/separation = 2

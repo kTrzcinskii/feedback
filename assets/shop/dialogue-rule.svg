@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="840" height="132" viewBox="0 0 840 132">
- <path fill="#0b101c" d="M25 0h790l25 25v82l-25 25H25L0 107V25z"/>
- <path fill="#495871" d="M27 4h786l23 23v78l-23 23H27L4 105V27z"/>
- <path fill="#192337" d="M29 8h782l21 21v74l-21 21H29L8 103V29z"/>
- <path fill="#233046" d="M100 8h268l-26 5H105zm0 116h355l-26-5H105z"/>
- <path fill="#2a3c4f" d="M29 8h57l19 19v78l-19 19H29L8 103V29z"/>
- <path fill="#213143" d="M8 100v-8l80-80 14 14-84 84z"/>
- <path fill="#82d8c6" d="M4 27 27 4h35l-4 4H29L4 33zm0 78 23 23h35l-4-4H29L4 99z"/>
- <path fill="#dfa964" d="M99 4h74l-4 4h-66zm693 0h21l23 23v16l-4-4V29L811 8h-15zM792 128h21l23-23V89l-4 4v10l-21 21h-15z"/>
- <path fill="#ffda92" d="m105 58 5 8-5 8-5-8z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+ <!-- Merchant dialogue frame, 9-slice with 12 px margins. -->
+ <path fill="#1a2430" stroke="#0b0f14" stroke-width="1" d="M7 0.5H41L47.5 7V41L41 47.5H7L0.5 41V7Z"/>
+ <path fill="none" stroke="#b47a45" stroke-width="2" d="M8.24 3.5H39.76L44.5 8.24V39.76L39.76 44.5H8.24L3.5 39.76V8.24Z"/>
+ <path fill="none" stroke="#d9a35f" stroke-width="1" d="M10.08 4.5H37.92"/>
+ <path fill="none" stroke="#151c25" stroke-width="1" d="M10.08 43.5H37.92"/>
+ <path fill="#82d8c6" d="M7 7h2v2h-2Z"/>
+ <path fill="#82d8c6" d="M39 7h2v2h-2Z"/>
+ <path fill="#82d8c6" d="M7 39h2v2h-2Z"/>
+ <path fill="#82d8c6" d="M39 39h2v2h-2Z"/>
 </svg>

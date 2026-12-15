@@ -1,7 +1,7 @@
 extends Control
 
 const Item := PlayerCharacter.Item
-const DIALOGUE_ADVANCE_ACTION := &"ui_accept"
+const INTERACT_ACTION := &"Interact"
 const CONSUMABLE_ACTIONS: Array[StringName] = [
 	&"UseConsumable1", &"UseConsumable2", &"UseConsumable3",
 ]
@@ -16,26 +16,27 @@ var _view_tween: Tween
 var _dialogue_tween: Tween
 var _prompt_tween: Tween
 var _slot_buttons: Array[Button] = []
+## Persistent HUD widgets this script drives. The HUD assigns them before adding the shop.
+var inventory_row: HBoxContainer
+var consumable_bar: HBoxContainer
+var balance_amount: Label
 @onready var dimmer: ColorRect = $Dimmer
 @onready var overlay: Control = $Overlay
 @onready var speech: PanelContainer = $Overlay/Speech
 @onready var speech_top := speech.position.y
 @onready var shop_panel: PanelContainer = $Overlay/Center/Panel
 @onready var trade: Button = $Trade
-@onready var inventory_row: HBoxContainer = $InventoryRow
-@onready var consumable_bar: HBoxContainer = $InventoryRow/ConsumableSlots
-@onready var balance_amount: Label = $InventoryRow/Balance/Amount
 
 
 func _ready() -> void:
-	trade.pressed.connect(_open)
 	%OpenShop.pressed.connect(_show_stock)
 	for slot in CONSUMABLE_ACTIONS.size():
 		var button := Button.new()
 		button.name = "Slot%d" % (slot + 1)
 		button.custom_minimum_size = Vector2(32, 32)
-		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		button.pressed.connect(player.use_item.bind(slot))
+		button.focus_mode = Control.FOCUS_NONE
+		button.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.theme_type_variation = &"SlotButton"
 		consumable_bar.add_child(button)
 		_slot_buttons.append(button)
 
@@ -46,21 +47,23 @@ func _ready() -> void:
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		button.add_child(icon)
 		icon.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-		icon.offset_left = -8
-		icon.offset_top = -8
-		icon.offset_right = 8
-		icon.offset_bottom = 8
+		icon.offset_left = -10
+		icon.offset_top = -10
+		icon.offset_right = 10
+		icon.offset_bottom = 10
 
 		var hint := Label.new()
 		hint.name = "Shortcut"
 		hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		hint.theme_type_variation = &"HintLabel"
-		hint.add_theme_font_size_override(&"font_size", 10)
+		hint.theme_type_variation = &"KeyLabel"
+		hint.add_theme_font_size_override(&"font_size", 11)
+		hint.add_theme_color_override(&"font_outline_color", Color(0.043, 0.059, 0.078, 1))
+		hint.add_theme_constant_override(&"outline_size", 3)
 		hint.clip_text = true
 		button.add_child(hint)
 		hint.anchor_right = 1.0
 		hint.offset_left = 4
-		hint.offset_top = 1
+		hint.offset_top = 2
 		hint.offset_right = -3
 	%Tonic.pressed.connect(_select.bind(Item.TONIC))
 	%Shield.pressed.connect(_select.bind(Item.SHIELD))
@@ -77,6 +80,31 @@ func _near_merchant() -> Merchant:
 	return null
 
 
+## True while the dialogue or the stock panel is up and the shop owns the pause key.
+func is_open() -> bool:
+	return overlay.visible
+
+
+func focus_default_control() -> void:
+	if speech.visible:
+		if %OpenShop.visible:
+			%OpenShop.grab_focus()
+		return
+	if not $Overlay/Center.visible:
+		return
+	if %Details.visible:
+		if %Buy.disabled:
+			%Cancel.grab_focus()
+		else:
+			%Buy.grab_focus()
+	elif not %Tonic.disabled:
+		%Tonic.grab_focus()
+	elif not %Shield.disabled:
+		%Shield.grab_focus()
+	else:
+		%Leave.grab_focus()
+
+
 func _physics_process(_delta: float) -> void:
 	_refresh_hud()
 
@@ -91,7 +119,10 @@ func _refresh_hud() -> void:
 		return
 	_update_balance()
 	_refresh_consumables()
-	var nearby := null if player.is_dead or get_tree().paused else _near_merchant()
+	if get_tree().paused:
+		trade.hide()
+		return
+	var nearby := null if player.is_dead else _near_merchant()
 	if nearby != _merchant:
 		_merchant = nearby
 		_greeted = false
@@ -112,14 +143,14 @@ func _refresh_hud() -> void:
 
 
 func _refresh_consumables() -> void:
-	inventory_row.visible = not player.is_dead and not get_tree().paused
+	inventory_row.visible = not get_tree().paused
 	for slot in _slot_buttons.size():
 		var button := _slot_buttons[slot]
 		var item := player.consumable_slots[slot]
 		var empty := item == Item.EMPTY
 		button.disabled = empty
 		button.get_node("ItemIcon").texture = null if empty else _button(item).icon
-		button.get_node("Shortcut").text = _key_hint(CONSUMABLE_ACTIONS[slot])
+		button.get_node("Shortcut").text = KeyHints.key_hint(CONSUMABLE_ACTIONS[slot])
 		var item_label := tr("Empty") if empty else _item_name(item)
 		button.accessibility_name = tr("Consumable slot %d, %s") % [slot + 1, item_label]
 
@@ -139,29 +170,33 @@ func _item_name(item: Item) -> String:
 
 
 func _input(event: InputEvent) -> void:
-	if speech.visible and event.is_pressed() and not event.is_echo():
-		var click: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT
-		var scroll: VScrollBar = %Dialogue.get_v_scroll_bar()
-		if click:
-			if scroll.visible and scroll.get_global_rect().has_point(event.position):
-				return
-			if %OpenShop.visible and %OpenShop.get_global_rect().has_point(event.position):
-				return
-		if click or event.is_action(DIALOGUE_ADVANCE_ACTION):
+	if not speech.visible:
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_SPACE:
 			get_viewport().set_input_as_handled()
-			if scroll.visible and scroll.value + %Dialogue.size.y < %Dialogue.get_content_height():
-				scroll.value += scroll.page
-			elif _dialogue_index + 1 < _merchant.dialogue.size():
-				_dialogue_index += 1
-				_show_dialogue_entry()
-			else:
-				_show_stock()
 			return
-	# Space jumps during gameplay, even after clicking or tabbing to a HUD button.
-	if not overlay.visible and event is InputEventKey and event.keycode == KEY_SPACE:
-		var focus := get_viewport().gui_get_focus_owner()
-		if focus == trade or (focus != null and consumable_bar.is_ancestor_of(focus)):
-			get_viewport().gui_release_focus()
+		if event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
+			if %OpenShop.has_focus():
+				return
+			_advance_dialogue(true)
+			get_viewport().set_input_as_handled()
+			return
+	elif event is InputEventMouseButton and not event.pressed \
+			and event.button_index == MOUSE_BUTTON_LEFT:
+		if %OpenShop.visible:
+			return
+		_advance_dialogue()
+		get_viewport().set_input_as_handled()
+
+
+func _advance_dialogue(keyboard_input := false) -> void:
+	if _dialogue_index + 1 < _merchant.dialogue.size():
+		_dialogue_index += 1
+		_show_dialogue_entry(true, keyboard_input)
+	elif %OpenShop.visible:
+		if keyboard_input:
+			%OpenShop.grab_focus()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -182,7 +217,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 					focus.find_prev_valid_focus().grab_focus()
 	elif get_tree().paused or player.is_dead:
 		return
-	elif event.keycode == KEY_F:
+	elif event.is_action_pressed(INTERACT_ACTION):
 		_open()
 	else:
 		for slot in CONSUMABLE_ACTIONS.size():
@@ -198,6 +233,7 @@ func _open() -> void:
 	if get_tree().paused or player.is_dead or not is_instance_valid(_merchant):
 		return
 	get_tree().paused = true
+	get_node("/root/CursorManager").set_ui_mode(true)
 	trade.hide()
 	inventory_row.hide()
 	overlay.show()
@@ -206,7 +242,7 @@ func _open() -> void:
 		$Overlay/Center.hide()
 		speech.show()
 		%Portrait.texture = _merchant.get_portrait_texture()
-		%Continue.text = _continue_hint()
+		_show_continue_hint()
 		_dialogue_index = 0
 		_show_dialogue_entry(false)
 		speech.position.y = speech_top - 8.0
@@ -216,23 +252,13 @@ func _open() -> void:
 		_show_stock()
 
 
-func _continue_hint() -> String:
-	var key := _key_hint(DIALOGUE_ADVANCE_ACTION)
-	return tr("Click to continue") if key.is_empty() else tr("%s to continue") % key
+func _show_continue_hint() -> void:
+	%Keycap.show()
+	%Key.text = "Enter"
+	%Hint.text = tr("to continue")
 
 
-func _key_hint(action: StringName) -> String:
-	for binding in InputMap.action_get_events(action):
-		if binding is InputEventKey:
-			if binding.keycode != KEY_NONE:
-				return binding.as_text_keycode()
-			if binding.physical_keycode != KEY_NONE:
-				return binding.as_text_physical_keycode()
-			return binding.as_text_key_label()
-	return ""
-
-
-func _show_dialogue_entry(animate := true) -> void:
+func _show_dialogue_entry(animate := true, focus_open_shop := false) -> void:
 	if _dialogue_tween:
 		_dialogue_tween.kill()
 	%Dialogue.text = _merchant.dialogue[_dialogue_index]
@@ -241,6 +267,8 @@ func _show_dialogue_entry(animate := true) -> void:
 	%Continue.visible = not %OpenShop.visible
 	%Dialogue.modulate.a = 1.0
 	%OpenShop.modulate.a = 1.0
+	if %OpenShop.visible and focus_open_shop:
+		%OpenShop.grab_focus()
 	if animate:
 		_dialogue_tween = _fade_in(%Dialogue, 0.14, 0.45)
 		if %OpenShop.visible:
@@ -321,9 +349,8 @@ func _close() -> void:
 	overlay.hide()
 	_fade_dimmer(0.0, 0.12)
 	get_tree().paused = false
+	get_node("/root/CursorManager").set_ui_mode(false)
 	_refresh_hud()
-	if trade.visible:
-		trade.grab_focus()
 
 
 func _fade_in(control: Control, duration: float, from_alpha: float = 0.0) -> Tween:
@@ -349,3 +376,4 @@ func _fade_dimmer(target: float, duration: float) -> void:
 func _exit_tree() -> void:
 	if overlay.visible:
 		get_tree().paused = false
+		get_node("/root/CursorManager").set_ui_mode(false)

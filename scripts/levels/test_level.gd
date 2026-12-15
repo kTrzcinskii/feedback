@@ -8,28 +8,25 @@ signal room_entered
 @export var fall_limit_y: float = 360.0
 ## Delay in seconds before the room resets after a death.
 @export var death_reset_delay: float = 0.35
-## Subtitle text shown on the room HUD.
+## Room name shown on the HUD's title card.
 @export var room_subtitle: String = "01  /  THE PROVING HALL"
 ## Extra room around the terrain before projectiles are out of bounds.
 @export_range(0.0, 2000.0, 10.0, "suffix:px") var projectile_bounds_margin: float = 240.0
 
+const _HUD_SCENE := preload("res://scenes/ui/hud.tscn")
+
 @onready var player: PlayerCharacter = $CharacterBody2D as PlayerCharacter
 @onready var spawn_point: Marker2D = get_node_or_null("SpawnPoint") as Marker2D
 
-const _HUD_THEME := preload("res://assets/ui/hud_theme.tres")
-const _PIP_FLASH_DURATION: float = 0.6
-
+## The room's interface. Built from hud.tscn in _ready.
+var hud: GameHUD = null
 var _initial_spawn_pos: Vector2 = Vector2.ZERO
 var _reset_pending: bool = false
 var _reset_timer: float = 0.0
 var _entry_consumable_slots: Array[PlayerCharacter.Item]
 var _entry_credits := 0
-var _hud_label: Label = null
 var _projectile_bounds: Rect2 = Rect2()
 var _bounds_ready: bool = false
-var _hp_pips: Array[ColorRect] = []
-var _pip_flash_timer: float = 0.0
-var _pip_flash_index: int = -1
 
 
 func _ready() -> void:
@@ -49,12 +46,15 @@ func _ready() -> void:
 		_entry_credits = player.credits
 		_entry_consumable_slots = player.consumable_slots.duplicate()
 
-	_setup_hud()
-	_update_hud()
+	hud = _HUD_SCENE.instantiate() as GameHUD
+	hud.player = player
+	hud.room_title = room_subtitle
+	add_child(hud)
+	# Deferred: the request arrives from a button while input is being handled.
+	hud.restart_requested.connect(reset_room, CONNECT_DEFERRED)
 
 	if player != null:
 		player.player_died.connect(_on_player_died)
-		player.player_damaged.connect(_on_player_damaged)
 	room_entered.emit()
 
 
@@ -79,79 +79,7 @@ func _apply_transition_spawn(transition: Dictionary) -> void:
 	player.hp = clampi(int(transition.get("player_hp", player.max_hp)), 1, player.max_hp)
 
 
-func _setup_hud() -> void:
-	var canvas := CanvasLayer.new()
-	canvas.name = "HUD"
-	canvas.layer = 10
-	add_child(canvas)
-
-	var layout := Control.new()
-	layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	layout.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layout.theme = _HUD_THEME
-	canvas.add_child(layout)
-
-	var title := Label.new()
-	title.position = Vector2(28, 22)
-	title.text = "F E E D B A C K"
-	title.add_theme_font_size_override("font_size", 22)
-	title.add_theme_color_override("font_color", Color("d1d9df"))
-	layout.add_child(title)
-
-	var subtitle := Label.new()
-	subtitle.position = Vector2(29, 52)
-	subtitle.text = room_subtitle
-	subtitle.add_theme_font_size_override("font_size", 11)
-	subtitle.add_theme_color_override("font_color", Color("9da4b7"))
-	layout.add_child(subtitle)
-
-	_hp_pips.clear()
-	if player != null:
-		var health := HBoxContainer.new()
-		health.name = "Health"
-		health.position = Vector2(30, 80)
-		health.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		health.theme_type_variation = &"HealthPips"
-		layout.add_child(health)
-		var pip_size := health.get_theme_constant(&"pip_size")
-		var full_color := health.get_theme_color(&"full")
-		for i in range(player.max_hp):
-			var pip := ColorRect.new()
-			pip.name = "HpPip%d" % (i + 1)
-			pip.custom_minimum_size = Vector2(pip_size, pip_size)
-			pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			pip.color = full_color
-			health.add_child(pip)
-			_hp_pips.append(pip)
-
-		var shop := preload("res://scenes/shop/shop_ui.tscn").instantiate()
-		shop.player = player
-		layout.add_child(shop)
-
-	_hud_label = Label.new()
-	_hud_label.name = "TelemetryLabel"
-	layout.add_child(_hud_label)
-	_hud_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	_hud_label.position += Vector2(-350, 24)
-	_hud_label.size = Vector2(322, 80)
-	_hud_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_hud_label.add_theme_font_size_override("font_size", 13)
-	_hud_label.add_theme_color_override("font_color", Color("b5c2ce"))
-
-	var controls := Label.new()
-	layout.add_child(controls)
-	controls.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	controls.position += Vector2(28, -40)
-	controls.text = "A / D  or  ← / →   MOVE / AIM       SPACE   JUMP       E / J / SHIFT   PARRY       R   RESET"
-	controls.add_theme_font_size_override("font_size", 12)
-	controls.add_theme_color_override("font_color", Color("a0afbc"))
-
-
 func _physics_process(delta: float) -> void:
-	if InputMap.has_action("Restart") and Input.is_action_just_pressed("Restart"):
-		reset_room()
-		return
-
 	# Bottomless pits, out of bounds etc. death (y grows down)
 	if player != null and not _reset_pending and player.global_position.y > fall_limit_y:
 		player.instant_kill(self)
@@ -161,19 +89,11 @@ func _physics_process(delta: float) -> void:
 		if _reset_timer <= 0.0:
 			reset_room()
 
-	if _pip_flash_timer > 0.0:
-		_pip_flash_timer = maxf(0.0, _pip_flash_timer - delta)
-		if _pip_flash_timer <= 0.0:
-			_pip_flash_index = -1
-
-	_update_hud()
-
 
 func reset_room() -> void:
 	_reset_pending = false
 	_reset_timer = 0.0
-	_pip_flash_timer = 0.0
-	_pip_flash_index = -1
+	hud.clear_pip_flash()
 
 	for proj in get_tree().get_nodes_in_group("projectiles"):
 		if is_instance_valid(proj):
@@ -246,59 +166,3 @@ func _on_player_died(_source: Object) -> void:
 		return
 	_reset_pending = true
 	_reset_timer = death_reset_delay
-
-
-func _on_player_damaged(_source: Object, remaining_hp: int) -> void:
-	if remaining_hp < 0 or remaining_hp >= _hp_pips.size():
-		return
-	_pip_flash_index = remaining_hp
-	_pip_flash_timer = _PIP_FLASH_DURATION
-
-
-func _update_hp_pips() -> void:
-	if _hp_pips.is_empty() or player == null:
-		return
-	var full_color := _HUD_THEME.get_color(&"full", &"HealthPips")
-	var empty_color := _HUD_THEME.get_color(&"empty", &"HealthPips")
-	for i in range(_hp_pips.size()):
-		var pip := _hp_pips[i]
-		if i >= player.hp and i == _pip_flash_index and _pip_flash_timer > 0.0:
-			var blink: float = 0.5 + 0.5 * absf(sin(_pip_flash_timer * 30.0))
-			var flash_color := _HUD_THEME.get_color(&"damage", &"HealthPips")
-			flash_color.g = lerpf(flash_color.g, 1.0, blink)
-			pip.color = flash_color
-		elif i < player.hp:
-			pip.color = full_color
-		else:
-			pip.color = empty_color
-
-
-func _update_hud() -> void:
-	if _hud_label == null or player == null:
-		return
-	_update_hp_pips()
-	var ch: float = maxf(1.0, player.character_height)
-	var vel_ch: Vector2 = player.velocity / ch
-	var state: String = "GROUNDED" if player.is_on_floor() else "AIRBORNE"
-	if player.is_invulnerable():
-		state = "INVULNERABLE  %.2fs" % player.invulnerability_timer
-	_hud_label.text = "\n".join([
-		"HP  %d / %d     •     %s" % [player.hp, player.max_hp, state],
-		"VELOCITY   %.0f, %.0f px/s  /  %.1f, %.1f CH/s" % [
-			player.velocity.x, player.velocity.y, vel_ch.x, vel_ch.y,
-		],
-		"FPS  %d     •     PHYSICS  %d Hz" % [
-			Engine.get_frames_per_second(), Engine.physics_ticks_per_second,
-		],
-		"PARRY %s  %.2fs" % [player.get_parry_state_name(), player.parry_timer],
-		"AIM %s  LOCK %s" % [
-			_format_dir(player.get_aim_direction_preview()), _format_dir(player.parry_direction),
-		],
-		"RANGE %.1f CH  ±%.1f°" % [player.parry_hitbox_range_ch, player.parry_angular_coverage_deg],
-		"CD  SUCCESS %.2fs  /  MISS %.2fs" % [player.parry_success_cooldown, player.parry_cooldown],
-	])
-
-
-static func _format_dir(d: Vector2) -> String:
-	var n: Vector2 = d.normalized()
-	return "(%.2f, %.2f)" % [n.x, n.y]

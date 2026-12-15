@@ -5,50 +5,20 @@
 [ext_resource type="Texture2D" path="res://assets/shop/shield.svg" id="shield"]
 [ext_resource type="Texture2D" path="res://assets/shop/credit.svg" id="credit"]
 
-[ext_resource type="Theme" path="res://assets/ui/hud_theme.tres" id="theme"]
-
 [node name="ShopUI" type="Control"]
 process_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-theme = ExtResource("theme")
 script = ExtResource("ui")
-
-[node name="InventoryRow" type="HBoxContainer" parent="."]
-offset_left = 28.0
-offset_top = 102.0
-mouse_filter = 2
-theme_override_constants/separation = 10
-
-[node name="ConsumableSlots" type="HBoxContainer" parent="InventoryRow"]
-mouse_filter = 2
-theme_type_variation = &"CompactRow"
-
-[node name="Balance" type="HBoxContainer" parent="InventoryRow"]
-mouse_filter = 2
-size_flags_vertical = 4
-theme_type_variation = &"CompactRow"
-
-[node name="Coin" type="TextureRect" parent="InventoryRow/Balance"]
-custom_minimum_size = Vector2(16, 16)
-size_flags_vertical = 4
-texture = ExtResource("credit")
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Amount" type="Label" parent="InventoryRow/Balance"]
-mouse_filter = 2
-theme_type_variation = &"CreditLabel"
-theme_override_font_sizes/font_size = 13
 
 [node name="Trade" type="Button" parent="."]
 visible = false
-custom_minimum_size = Vector2(108, 40)
-mouse_default_cursor_shape = 2
-theme_type_variation = &"PrimaryButton"
+custom_minimum_size = Vector2(112, 0)
+focus_mode = 0
+mouse_filter = 2
+theme_type_variation = &"PromptButton"
 text = "Trade"
 
 [node name="Dimmer" type="ColorRect" parent="."]
@@ -75,6 +45,7 @@ offset_left = -360.0
 offset_top = 112.0
 offset_right = 360.0
 offset_bottom = 278.0
+theme_type_variation = &"DialoguePanel"
 
 [node name="Content" type="VBoxContainer" parent="Overlay/Speech"]
 mouse_filter = 2
@@ -89,7 +60,7 @@ theme_type_variation = &"WideRow"
 custom_minimum_size = Vector2(80, 80)
 size_flags_vertical = 0
 mouse_filter = 2
-theme_type_variation = &"InsetPanel"
+theme_type_variation = &"PortraitFrame"
 
 [node name="Portrait" type="TextureRect" parent="Overlay/Speech/Content/Body/PortraitFrame"]
 unique_name_in_owner = true
@@ -108,11 +79,27 @@ custom_minimum_size = Vector2(0, 40)
 mouse_filter = 2
 alignment = 2
 
-[node name="Continue" type="Label" parent="Overlay/Speech/Content/Footer"]
+[node name="Continue" type="HBoxContainer" parent="Overlay/Speech/Content/Footer"]
+unique_name_in_owner = true
+mouse_filter = 2
+size_flags_vertical = 4
+theme_type_variation = &"CompactRow"
+alignment = 2
+
+[node name="Keycap" type="PanelContainer" parent="Overlay/Speech/Content/Footer/Continue"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_type_variation = &"Keycap"
+
+[node name="Key" type="Label" parent="Overlay/Speech/Content/Footer/Continue/Keycap"]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_type_variation = &"KeyLabel"
+
+[node name="Hint" type="Label" parent="Overlay/Speech/Content/Footer/Continue"]
 unique_name_in_owner = true
 mouse_filter = 2
 theme_type_variation = &"HintLabel"
-horizontal_alignment = 2
 vertical_alignment = 1
 
 [node name="OpenShop" type="Button" parent="Overlay/Speech/Content/Footer"]
@@ -162,6 +149,7 @@ accessibility_name = "Tonic"
 icon = ExtResource("tonic")
 icon_alignment = 1
 mouse_default_cursor_shape = 2
+theme_type_variation = &"SlotButton"
 
 [node name="Shield" type="Button" parent="Overlay/Center/Panel/Content/Stock"]
 unique_name_in_owner = true
@@ -170,6 +158,7 @@ accessibility_name = "Shield"
 icon = ExtResource("shield")
 icon_alignment = 1
 mouse_default_cursor_shape = 2
+theme_type_variation = &"SlotButton"
 
 [node name="Details" type="VBoxContainer" parent="Overlay/Center/Panel/Content"]
 unique_name_in_owner = true
