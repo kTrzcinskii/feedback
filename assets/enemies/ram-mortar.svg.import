@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ily70dce3gqr"
-path="res://.godot/imported/striker-stump.svg-9459fcd5974422c9d5d752beb092d805.ctex"
+uid="uid://ditxitys33ukd"
+path="res://.godot/imported/ram-mortar.svg-24ecdb30bab1e6e18cb2b1a2b1718512.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/environment/props/striker-stump.svg"
-dest_files=["res://.godot/imported/striker-stump.svg-9459fcd5974422c9d5d752beb092d805.ctex"]
+source_file="res://assets/enemies/ram-mortar.svg"
+dest_files=["res://.godot/imported/ram-mortar.svg-24ecdb30bab1e6e18cb2b1a2b1718512.ctex"]
 
 [params]
 

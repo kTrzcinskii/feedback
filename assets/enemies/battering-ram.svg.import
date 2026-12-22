@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b3s5nmp8vfwjh"
-path="res://.godot/imported/striker-head.svg-29f32d2f03d45c0325a51ec8444d34de.ctex"
+uid="uid://6sqshh5l34jt"
+path="res://.godot/imported/battering-ram.svg-a792c44d2c04fdd74697ba63ceb93ca9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/environment/props/striker-head.svg"
-dest_files=["res://.godot/imported/striker-head.svg-29f32d2f03d45c0325a51ec8444d34de.ctex"]
+source_file="res://assets/enemies/battering-ram.svg"
+dest_files=["res://.godot/imported/battering-ram.svg-a792c44d2c04fdd74697ba63ceb93ca9.ctex"]
 
 [params]
 

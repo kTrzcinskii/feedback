@@ -23,8 +23,8 @@
 [ext_resource type="Texture2D" path="res://assets/environment/cobwebs/spider.svg" id="web_spider"]
 [ext_resource type="Texture2D" path="res://assets/environment/props/weapon-rack.svg" id="prop_weapon-rack"]
 [ext_resource type="Texture2D" path="res://assets/environment/props/shield-rack.svg" id="prop_shield-rack"]
-[ext_resource type="Texture2D" path="res://assets/environment/props/striker-stump.svg" id="prop_striker-stump"]
-[ext_resource type="Texture2D" path="res://assets/environment/props/striker-head.svg" id="prop_striker-head"]
+[ext_resource type="Texture2D" path="res://assets/environment/props/ram-wreck.svg" id="prop_ram-wreck"]
+[ext_resource type="Texture2D" path="res://assets/environment/props/ram-head.svg" id="prop_ram-head"]
 [ext_resource type="Texture2D" path="res://assets/environment/props/scrap.svg" id="prop_scrap"]
 [ext_resource type="Texture2D" path="res://assets/environment/props/bones.svg" id="prop_bones"]
 [ext_resource type="Texture2D" path="res://assets/environment/props/helmet-rusty.svg" id="prop_helmet-rusty"]
@@ -493,15 +493,15 @@ centered = false
 [node name="Prop2" type="Sprite2D" parent="Decoration"]
 z_index = -8
 modulate = Color(0.78, 0.82, 0.92, 1)
-position = Vector2(758, -40)
-texture = ExtResource("prop_striker-stump")
+position = Vector2(786, -40)
+texture = ExtResource("prop_ram-wreck")
 centered = false
 
 [node name="Prop3" type="Sprite2D" parent="Decoration"]
 z_index = -8
 modulate = Color(0.78, 0.82, 0.92, 1)
-position = Vector2(800, -42)
-texture = ExtResource("prop_striker-head")
+position = Vector2(862, -46)
+texture = ExtResource("prop_ram-head")
 centered = false
 
 [node name="Prop4" type="Sprite2D" parent="Decoration"]
@@ -522,8 +522,8 @@ centered = false
 [node name="Prop6" type="Sprite2D" parent="Decoration"]
 z_index = -8
 modulate = Color(0.78, 0.82, 0.92, 1)
-position = Vector2(1576, -42)
-texture = ExtResource("prop_striker-head")
+position = Vector2(1576, -46)
+texture = ExtResource("prop_ram-head")
 centered = false
 flip_h = true
 
@@ -545,8 +545,8 @@ flip_h = true
 [node name="Prop9" type="Sprite2D" parent="Decoration"]
 z_index = -8
 modulate = Color(0.78, 0.82, 0.92, 1)
-position = Vector2(2376, -40)
-texture = ExtResource("prop_striker-stump")
+position = Vector2(2352, -40)
+texture = ExtResource("prop_ram-wreck")
 centered = false
 flip_h = true
 

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="40" viewBox="0 0 72 40" fill="none">
+  <!-- Collapsed ram cart missing a wheel. Bottom edge sits on the floor. -->
+  <g transform="rotate(14 40 26)">
+  <path d="M10 14H66V23H10Z" fill="#2b2229"/>
+  <path d="M12 16H64V20H12Z" fill="#5a4746"/>
+  <path d="M18 0L25 2V16H18ZM52 5L58 -1V16H52Z" fill="#2b2229"/>
+  <path d="M20 3L23 4V15H20Z" fill="#5a4746"/>
+  </g>
+  <g transform="translate(6 -8)">
+  <circle cx="12" cy="37" r="11" fill="#2b2229"/>
+  <circle cx="12" cy="37" r="8" fill="#5a4746"/>
+  <path d="M5 37H19M12 30V44" stroke="#86706a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="12" cy="37" r="3" fill="#9bafbf"/>
+  </g>
+  <path d="M50 33L70 30L71 34L52 38Z" fill="#86706a"/>
+</svg>

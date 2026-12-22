@@ -19,11 +19,14 @@ enum Phase { REST, TELEGRAPH, STRIKE, RECOVER }
 		hit_radius = maxf(8.0, value)
 		_update_collision_shape()
 
-const _TEXTURE: Texture2D = preload("res://assets/environment/training-striker.svg")
-## Puts the head on the hit area and the pedestal on a floor 48 px below the origin
-const _TEXTURE_OFFSET: Vector2 = Vector2(-24.0, -16.0)
-## The head's main plate; tints are divided by it so the plate shows the exact phase colour
-const _PLATE_COLOR: Color = Color("566979")
+const _RAM: Texture2D = preload("res://assets/enemies/battering-ram.svg")
+const _CART: Texture2D = preload("res://assets/enemies/ram-cart.svg")
+const _CRADLE: Texture2D = preload("res://assets/enemies/ram-mortar.svg")
+## Sits the ram back on its cart, so its face rather than its log fills the hit area
+const _CART_SETBACK: float = 14.0
+const _WINDUP_PULL: float = 6.0
+## Mid-tone of the art; tints are divided by it so the ram shows the phase colour
+const _PLATE_COLOR: Color = Color("66707a")
 const _BODY_COLOR_TELEGRAPH: Color = Color(1.0, 0.62, 0.28, 1.0)
 const _BODY_COLOR_STRIKE: Color = Color(0.95, 0.25, 0.3, 1.0)
 const _BODY_COLOR_RECOVER: Color = Color(0.3, 0.32, 0.38, 1.0)
@@ -143,10 +146,12 @@ func _draw() -> void:
 	draw_line(path_end, tip_b, _PATH_COLOR, 2.0)
 
 	var tint: Color = Color.WHITE
+	var pull: float = 0.0
 	match phase:
 		Phase.TELEGRAPH:
 			var pulse: float = 0.6 + 0.4 * absf(sin(phase_timer * 12.0))
-			tint = Color(_BODY_COLOR_TELEGRAPH, pulse) / _PLATE_COLOR
+			tint = Color.WHITE.lerp(_BODY_COLOR_TELEGRAPH / _PLATE_COLOR, pulse)
+			pull = _WINDUP_PULL * clampf(phase_timer / telegraph_duration, 0.0, 1.0)
 			var ring_radius: float = lerpf(_BODY_SIZE * 0.7, hit_radius * 2.4,
 					clampf(phase_timer / telegraph_duration, 0.0, 1.0))
 			draw_arc(Vector2.ZERO, ring_radius, 0.0, TAU, 32, Color(_BODY_COLOR_TELEGRAPH, 0.8), 3.0)
@@ -155,6 +160,19 @@ func _draw() -> void:
 		Phase.RECOVER:
 			tint = _BODY_COLOR_RECOVER / _PLATE_COLOR
 
-	draw_texture(_TEXTURE, _TEXTURE_OFFSET, tint)
-	var arm_end: Vector2 = _dir_norm * (_BODY_SIZE * 0.5 + 10.0)
-	draw_line(_dir_norm * (_BODY_SIZE * 0.5 - 6.0), arm_end, Color(1.0, 1.0, 1.0, 0.8), 4.0)
+	tint.a = 1.0
+	var mirror: float = -1.0 if _dir_norm.x < 0.0 else 1.0
+	if _dir_norm.y < -0.5:
+		# Launched straight up: only the ram flies, its cradle stays on the floor
+		_draw_ram(Vector2.ZERO, mirror, tint)
+		draw_texture(_CRADLE, path_start - Vector2(28.0, 0.0))
+	else:
+		draw_set_transform(Vector2(-_CART_SETBACK * mirror, 0.0), 0.0, Vector2(mirror, 1.0))
+		draw_texture(_CART, Vector2(-42.0, 0.0), tint)
+		_draw_ram(-_dir_norm * (_CART_SETBACK + pull), mirror, tint)
+
+
+func _draw_ram(at: Vector2, mirror: float, tint: Color) -> void:
+	draw_set_transform(at, _dir_norm.angle(), Vector2(1.0, mirror))
+	draw_texture(_RAM, Vector2(-56.0, -28.0), tint)
+	draw_set_transform(Vector2.ZERO)
