@@ -1,13 +1,14 @@
 class_name TitleScreen
 extends Control
 
-## First screen: start the game, read the controls or quit.
+## First screen: start the game, read the controls, change accessibility options or quit.
 
 ## Room loaded by Start.
 @export var start_scene: PackedScene
 
 @onready var _controls: ControlsPanel = %ControlsPanel
 @onready var _controls_button: Button = %Controls
+@onready var _accessibility: AccessibilityPanel = %AccessibilityPanel
 
 var _mouse_focus_lost := false
 
@@ -18,6 +19,8 @@ func _ready() -> void:
 	_controls_button.pressed.connect(_open_controls)
 	%Quit.pressed.connect(_quit)
 	_controls.closed.connect(_on_controls_closed)
+	%Accessibility.pressed.connect(_open_accessibility)
+	_accessibility.closed.connect(_on_accessibility_closed)
 	%Start.grab_focus()
 
 
@@ -50,7 +53,9 @@ func _clear_focus_after_mouse() -> void:
 
 func _restore_default_focus() -> void:
 	_mouse_focus_lost = false
-	if not _controls.visible:
+	if _accessibility.visible:
+		_accessibility.focus_default_control()
+	elif not _controls.visible:
 		%Start.grab_focus()
 
 
@@ -78,3 +83,13 @@ func _open_controls() -> void:
 func _on_controls_closed() -> void:
 	%Center.show()
 	_controls_button.grab_focus()
+
+
+func _open_accessibility() -> void:
+	%Center.hide()
+	_accessibility.open()
+
+
+func _on_accessibility_closed() -> void:
+	%Center.show()
+	%Accessibility.grab_focus()

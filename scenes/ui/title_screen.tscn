@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://n84d146bjb7f" path="res://assets/environment/training-hall.svg" id="backdrop"]
 [ext_resource type="PackedScene" path="res://scenes/ui/controls_panel.tscn" id="controls"]
+[ext_resource type="PackedScene" path="res://scenes/ui/accessibility_panel.tscn" id="accessibility"]
 [ext_resource type="Texture2D" uid="uid://5hqmp2cr0mtu" path="res://assets/ui/divider.svg" id="divider"]
 [ext_resource type="Script" uid="uid://dm28xi51fp853" path="res://scripts/ui/title_screen.gd" id="screen"]
 [ext_resource type="PackedScene" uid="uid://b2qe2741mfmrh" path="res://scenes/levels/progression_room_01.tscn" id="start"]
@@ -98,17 +99,29 @@ layout_mode = 2
 focus_neighbor_left = NodePath(".")
 focus_neighbor_top = NodePath("../Start")
 focus_neighbor_right = NodePath(".")
-focus_neighbor_bottom = NodePath("../Quit")
+focus_neighbor_bottom = NodePath("../Accessibility")
 mouse_default_cursor_shape = 2
 theme_type_variation = &"MenuEntry"
 text = "Controls"
+
+[node name="Accessibility" type="Button" parent="Center/Menu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+focus_neighbor_left = NodePath(".")
+focus_neighbor_top = NodePath("../Controls")
+focus_neighbor_right = NodePath(".")
+focus_neighbor_bottom = NodePath("../Quit")
+mouse_default_cursor_shape = 2
+theme_type_variation = &"MenuEntry"
+text = "Accessibility"
 
 [node name="Quit" type="Button" parent="Center/Menu" unique_id=1700207081]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
 focus_neighbor_left = NodePath(".")
-focus_neighbor_top = NodePath("../Controls")
+focus_neighbor_top = NodePath("../Accessibility")
 focus_neighbor_right = NodePath(".")
 focus_neighbor_bottom = NodePath(".")
 mouse_default_cursor_shape = 2
@@ -116,6 +129,18 @@ theme_type_variation = &"MenuEntry"
 text = "Quit"
 
 [node name="ControlsPanel" parent="." unique_id=147701876 instance=ExtResource("controls")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="AccessibilityPanel" parent="." instance=ExtResource("accessibility")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
