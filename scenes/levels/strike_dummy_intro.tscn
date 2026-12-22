@@ -1,0 +1,225 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://cb4u21dhutnsp" path="res://scripts/levels/test_level.gd" id="1_level"]
+[ext_resource type="PackedScene" uid="uid://bjrihl1iy3ey8" path="res://scenes/character.tscn" id="2_player"]
+[ext_resource type="Script" path="res://scripts/enemies/strike_dummy.gd" id="3_dummy"]
+[ext_resource type="PackedScene" path="res://scenes/terrain/floor.tscn" id="4_floor"]
+[ext_resource type="PackedScene" uid="uid://eema2euvy553" path="res://scenes/terrain/wall.tscn" id="5_wall"]
+[ext_resource type="PackedScene" path="res://scenes/levels/level_start.tscn" id="6_start"]
+[ext_resource type="PackedScene" uid="uid://xd4jpyirp3pd" path="res://scenes/terrain/platform.tscn" id="7_platform"]
+
+[node name="StrikeDummyIntro" type="Node2D"]
+script = ExtResource("1_level")
+room_subtitle = "03  /  THE STRIKE DUMMY"
+infinite_health = true
+
+[node name="Labels" type="Node2D" parent="."]
+
+[node name="WatchLabel" type="Label" parent="Labels"]
+offset_left = 224.0
+offset_top = -288.0
+offset_right = 704.0
+offset_bottom = -268.0
+theme_override_colors/font_color = Color(0.494, 0.557, 0.62, 1)
+theme_override_font_sizes/font_size = 13
+text = "01 / MEET THE STRIKE DUMMY"
+
+[node name="WatchDetails" type="Label" parent="Labels"]
+offset_left = 224.0
+offset_top = -264.0
+offset_right = 704.0
+offset_bottom = -200.0
+theme_override_colors/font_color = Color(0.66, 0.73, 0.8, 1)
+theme_override_font_sizes/font_size = 11
+text = "ORANGE GLOW = WIND-UP.   RED = LUNGE.
+IT ONLY HURTS WHILE RED.  YOUR HP REFILLS IN THIS ROOM.
+WAIT FOR THE LUNGE, THEN WALK PAST WHILE IT IS GREY."
+
+[node name="ParryLabel" type="Label" parent="Labels"]
+offset_left = 928.0
+offset_top = -288.0
+offset_right = 1408.0
+offset_bottom = -268.0
+theme_override_colors/font_color = Color(0.494, 0.557, 0.62, 1)
+theme_override_font_sizes/font_size = 13
+text = "02 / PARRY THE LUNGE"
+
+[node name="ParryDetails" type="Label" parent="Labels"]
+offset_left = 928.0
+offset_top = -264.0
+offset_right = 1408.0
+offset_bottom = -200.0
+theme_override_colors/font_color = Color(0.66, 0.73, 0.8, 1)
+theme_override_font_sizes/font_size = 11
+text = "FACE THE DUMMY AND PRESS  E  (OR  J)
+JUST AS THE RED LUNGE REACHES YOU.
+A PARRY TAKES NO DAMAGE AND SHOVES YOU BACK."
+
+[node name="LaunchLabel" type="Label" parent="Labels"]
+offset_left = 1600.0
+offset_top = -288.0
+offset_right = 2080.0
+offset_bottom = -268.0
+theme_override_colors/font_color = Color(0.494, 0.557, 0.62, 1)
+theme_override_font_sizes/font_size = 13
+text = "03 / RIDE THE LUNGE"
+
+[node name="LaunchDetails" type="Label" parent="Labels"]
+offset_left = 1600.0
+offset_top = -264.0
+offset_right = 2080.0
+offset_bottom = -200.0
+theme_override_colors/font_color = Color(0.66, 0.73, 0.8, 1)
+theme_override_font_sizes/font_size = 11
+text = "WALK PAST IT, TURN AROUND AND STAND IN ITS PATH.
+PARRY THE LUNGE AND IT SHOVES YOU FORWARD.
+NOW PARRY AND PRESS  SPACE  RIGHT AFTER: YOU FLY!"
+
+[node name="GapLabel" type="Label" parent="Labels"]
+offset_left = 2496.0
+offset_top = -288.0
+offset_right = 2976.0
+offset_bottom = -268.0
+theme_override_colors/font_color = Color(0.494, 0.557, 0.62, 1)
+theme_override_font_sizes/font_size = 13
+text = "04 / PARRY, THEN JUMP"
+
+[node name="GapDetails" type="Label" parent="Labels"]
+offset_left = 2496.0
+offset_top = -264.0
+offset_right = 2976.0
+offset_bottom = -200.0
+theme_override_colors/font_color = Color(0.66, 0.73, 0.8, 1)
+theme_override_font_sizes/font_size = 11
+text = "THE GAP IS TOO WIDE FOR A NORMAL JUMP.
+PARRY THE LUNGE, THEN PRESS  SPACE  RIGHT AWAY.
+MISSED? CLIMB OUT OF THE DITCH AND TRY AGAIN."
+
+[node name="UpLabel" type="Label" parent="Labels"]
+offset_left = 3328.0
+offset_top = -352.0
+offset_right = 3808.0
+offset_bottom = -332.0
+theme_override_colors/font_color = Color(0.494, 0.557, 0.62, 1)
+theme_override_font_sizes/font_size = 13
+text = "05 / JUMP, PARRY, LAUNCH"
+
+[node name="UpDetails" type="Label" parent="Labels"]
+offset_left = 3328.0
+offset_top = -328.0
+offset_right = 3808.0
+offset_bottom = -264.0
+theme_override_colors/font_color = Color(0.66, 0.73, 0.8, 1)
+theme_override_font_sizes/font_size = 11
+text = "JUMP RIGHT, OFF THE PLATFORM, JUST AS THE DUMMY TURNS RED.
+STRAIGHT AFTER, HOLD  S  AND PRESS  E  TO PARRY DOWN.
+IT LAUNCHES YOU UP: KEEP HOLDING  D  TO REACH THE LEDGE."
+
+[node name="GoalLabel" type="Label" parent="Labels"]
+offset_left = 3920.0
+offset_top = -360.0
+offset_right = 4200.0
+offset_bottom = -340.0
+theme_override_colors/font_color = Color(0.494, 0.557, 0.62, 1)
+theme_override_font_sizes/font_size = 13
+text = "06 / WELL PARRIED  —  YOU'VE GOT IT"
+
+[node name="Floors" type="Node2D" parent="."]
+
+[node name="GroundNear" parent="Floors" instance=ExtResource("4_floor")]
+size = Vector2(2880, 384)
+
+[node name="DitchFloor" parent="Floors" instance=ExtResource("4_floor")]
+position = Vector2(2880, 160)
+size = Vector2(320, 224)
+
+[node name="GroundFar" parent="Floors" instance=ExtResource("4_floor")]
+position = Vector2(3200, 0)
+size = Vector2(656, 384)
+
+[node name="HighLedge" parent="Floors" instance=ExtResource("4_floor")]
+position = Vector2(3856, -256)
+size = Vector2(368, 640)
+
+[node name="UpSteps" type="Node2D" parent="."]
+
+[node name="LaunchPad" parent="UpSteps" instance=ExtResource("7_platform")]
+position = Vector2(3536, -50)
+size = Vector2(128, 28)
+
+[node name="DitchSteps" type="Node2D" parent="."]
+
+[node name="LowStep" parent="DitchSteps" instance=ExtResource("7_platform")]
+position = Vector2(3008, 110)
+size = Vector2(128, 28)
+
+[node name="HighStep" parent="DitchSteps" instance=ExtResource("7_platform")]
+position = Vector2(2928, 58)
+size = Vector2(96, 28)
+
+[node name="Walls" type="Node2D" parent="."]
+
+[node name="LeftWall" parent="Walls" instance=ExtResource("5_wall")]
+position = Vector2(-20, -96)
+size = Vector2(40, 960)
+
+[node name="RightWall" parent="Walls" instance=ExtResource("5_wall")]
+position = Vector2(4244, -256)
+size = Vector2(40, 1280)
+
+[node name="WatchDummy" type="Area2D" parent="."]
+position = Vector2(704, -48)
+script = ExtResource("3_dummy")
+rest_duration = 1.6
+telegraph_duration = 1.4
+strike_direction = Vector2(-1, 0)
+strike_speed = 720.0
+
+[node name="ParryDummy" type="Area2D" parent="."]
+position = Vector2(1408, -48)
+script = ExtResource("3_dummy")
+rest_duration = 1.4
+telegraph_duration = 1.2
+strike_direction = Vector2(-1, 0)
+strike_speed = 720.0
+
+[node name="LaunchDummy" type="Area2D" parent="."]
+position = Vector2(1664, -48)
+script = ExtResource("3_dummy")
+rest_duration = 1.4
+telegraph_duration = 1.0
+strike_speed = 960.0
+impulse_override_ch = 12.0
+
+[node name="GapDummy" type="Area2D" parent="."]
+position = Vector2(2560, -48)
+script = ExtResource("3_dummy")
+telegraph_duration = 1.0
+strike_speed = 960.0
+impulse_override_ch = 12.0
+
+[node name="UpDummy" type="Area2D" parent="."]
+position = Vector2(3740, -48)
+script = ExtResource("3_dummy")
+rest_duration = 1.0
+telegraph_duration = 1.2
+strike_direction = Vector2(0, -1)
+strike_distance = 240.0
+strike_speed = 320.0
+impulse_override_ch = 15.0
+hit_radius = 48.0
+
+[node name="SpawnPoint" parent="." instance=ExtResource("6_start")]
+position = Vector2(96, 8)
+start_id = &"entry"
+
+[node name="CharacterBody2D" parent="." instance=ExtResource("2_player")]
+position = Vector2(96, 8)
+
+[node name="Camera2D" type="Camera2D" parent="CharacterBody2D"]
+position = Vector2(40, -160)
+zoom = Vector2(0.95, 0.95)
+limit_left = -40
+limit_top = -960
+limit_right = 4264
+limit_bottom = 400
