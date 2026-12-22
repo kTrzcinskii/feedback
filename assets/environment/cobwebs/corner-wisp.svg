@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="64" viewBox="0 0 72 64" fill="none">
+  <!-- Fits a top-left corner; flip the sprite for the others. -->
+  <path d="M0 0Q38.0 0.0 69.0 0.0M0 0Q26.8 13.8 48.7 25.0M0 0Q14.3 23.0 25.6 42.1M0 0Q0.0 33.6 0.0 61.0" stroke="#9bafbf" stroke-opacity="0.7" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M5.2 2.7Q3.2 2.9 2.8 4.6M3.4 5.6Q1.9 6.7 0.0 9.2M20.6 0.0Q13.6 3.3 16.0 8.2M8.3 13.7Q3.5 12.5 0.0 17.2M34.1 0.0Q26.6 6.4 25.0 12.8M24.0 12.3Q16.5 15.3 13.3 21.8M12.7 20.8Q5.8 20.6 0.0 31.7M18.2 29.8Q8.7 30.9 0.0 43.4" stroke="#c4d2de" stroke-opacity="0.5" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M15.1 7.7Q10.1 9.4 7.9 13.0M45.8 0.0Q34.6 8.4 33.0 16.9M34.2 17.5Q22.1 20.5 17.7 29.1" stroke="#c4d2de" stroke-opacity="0.25" stroke-width="0.8" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="108" viewBox="0 0 64 108" fill="none">
+  <!-- Suit of armour on a wooden stand. Bottom edge sits on the floor. -->
+  <path d="M29 60H35V104H29Z" fill="#2b2229"/>
+  <path d="M30 60H33V102H30Z" fill="#6b5450"/>
+  <path d="M12 98H52L56 104V108H8V104Z" fill="#2b2229"/>
+  <path d="M13 99H51L54 103H10Z" fill="#6b5450"/>
+  <path d="M16 62H48L52 84L44 88H20L12 84Z" fill="#171f2a"/>
+  <path d="M18 64H31V86H21L14 83Z" fill="#40385c"/>
+  <path d="M33 64H46L50 83L43 86H33Z" fill="#352e4a"/>
+  <path d="M18 64H22L19 84L14 83Z" fill="#66568c"/>
+  <path d="M16 32H48L50 50L44 66H20L14 50Z" fill="#171f2a"/>
+  <path d="M18 34H32V64H21L16 50Z" fill="#647588"/>
+  <path d="M32 34H46L48 50L43 64H32Z" fill="#48596a"/>
+  <path d="M18 34H24L20 50L22 60L16 50Z" fill="#9bafbf"/>
+  <path d="M20 57H44V61H20Z" fill="#2b2229"/>
+  <path d="M29 56H35V62H29Z" fill="#b48a4c"/>
+  <path d="M32 40L37 46L32 52L27 46Z" fill="#171f2a"/>
+  <path d="M32 42L35 46L32 50L29 46Z" fill="#c3a1ff"/>
+  <path d="M4 36L9 29H20L22 40L16 46H5Z" fill="#171f2a"/>
+  <path d="M6 37L10 31H19L20 36H7Z" fill="#9bafbf"/>
+  <path d="M6 38H20L15 44H7Z" fill="#48596a"/>
+  <path d="M5 46H13L12 64H5Z" fill="#171f2a"/>
+  <path d="M7 46H11L10 62H7Z" fill="#48596a"/>
+  <path d="M60 36L55 29H44L42 40L48 46H59Z" fill="#171f2a"/>
+  <path d="M58 37L54 31H45L44 36H57Z" fill="#647588"/>
+  <path d="M58 38H44L49 44H57Z" fill="#48596a"/>
+  <path d="M59 46H51L52 64H59Z" fill="#171f2a"/>
+  <path d="M57 46H53L54 62H57Z" fill="#28323e"/>
+  <path d="M22 10L27 5H38L43 12V27L38 32H26L22 27Z" fill="#171f2a"/>
+  <path d="M24 11L28 7H33V30H27L24 26Z" fill="#647588"/>
+  <path d="M33 7H37L41 13V26L37 30H33Z" fill="#48596a"/>
+  <path d="M24 16H41V20H24Z" fill="#171f2a"/>
+  <path d="M24 11L28 7H30L27 15H24Z" fill="#9bafbf"/>
+  <path d="M32 20H34V30H32Z" fill="#171f2a"/>
+  <path d="M31 7Q30 -1 42 1Q53 3 52 14Q48 7 40 7Z" fill="#40385c"/>
+  <path d="M32 6Q33 1 41 2Q48 3 50 9Q44 5 37 6Z" fill="#66568c"/>
+</svg>

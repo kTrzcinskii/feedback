@@ -124,6 +124,23 @@ func _run() -> void:
 						% [offset, parry_dir, press_delay])
 	_check(not await _jump_over(up, takeoff, 0, -1, Vector2.DOWN, ledge), "step 5: the same jump without a parry does not reach it")
 
+	await _check_labels()
+	for spec: Array in [
+		["WatchSpirit", 240.0, false, watch.global_position.x + 48.0],
+		["ParrySpirit", 230.0, true, -INF],
+		["LaunchSpirit", 250.0, true, launch_spot + 300.0],
+		["GapSpirit", 250.0, true, far_edge + 24.0],
+		["UpSpirit", 260.0, true, ledge.global_position.x],
+	]:
+		await _check_spirit(level.get_node("Spirits/%s" % spec[0]) as ParrySpirit, spec[1], spec[2], spec[3])
+
+	await _reset()
+	var portal := level.get_node("Exit") as LevelExit
+	player.global_position = portal.global_position
+	await _hold(Vector2.ZERO, 30)
+	_check(portal.destination_level == null and is_instance_valid(level) and level.is_inside_tree() and not player.is_dead,
+			"portal: stands at the end and leaves the player in the room while unconnected")
+
 	await _reset()
 	player.global_position = Vector2(watch.global_position.x - watch.strike_distance * 0.5, 0.0)
 	var deaths_at_start := deaths
@@ -173,6 +190,57 @@ func _on_player_damaged(_source: Object, _remaining_hp: int) -> void:
 
 func _on_player_died(_source: Object) -> void:
 	deaths += 1
+
+
+func _check_labels() -> void:
+	await _reset()
+	var room := ROOM.instantiate() as TestLevel
+	var labels := room.get_node("Labels") as RevealLabels
+	room.remove_child(labels)
+	room.free()
+	labels.reach = 100.0
+	labels.fade_duration = 0.1
+	labels.stagger = 0.0
+	root.add_child(labels)
+	var first := labels.get_node("WatchLabel") as Label
+	player.global_position = Vector2(first.position.x - 120.0, 0.0)
+	await _hold(Vector2.ZERO, 20)
+	var hidden: bool = is_zero_approx(first.modulate.a)
+	player.global_position.x = first.position.x - 80.0
+	await _hold(Vector2.ZERO, 30)
+	_check(hidden and is_equal_approx(first.modulate.a, 1.0) and is_zero_approx((labels.get_node("ParryLabel") as Label).modulate.a),
+			"text: a label is hidden until the player reaches it, and later ones stay hidden")
+	var right_wall := level.get_node("Walls/RightWall") as Node2D
+	var wall_face: float = right_wall.global_position.x - (right_wall.get("size") as Vector2).x * 0.5
+	var fits := true
+	for label: Label in labels.get_children():
+		fits = fits and label.position.x > 0.0 and label.position.x + label.get_minimum_size().x < wall_face
+	_check(fits, "text: every label fits between the walls")
+	labels.free()
+
+
+## The spirit must do what its step asks, or it teaches a move that does not work.
+func _check_spirit(spirit: ParrySpirit, watch_from: float, parries_expected: bool, goal_x: float) -> void:
+	await _reset()
+	player.global_position = Vector2(spirit.global_position.x - watch_from, 0.0)
+	var count := spirit.parry_count
+	var furthest := -INF
+	var acted := false
+	for i in 900:
+		await _hold(Vector2.ZERO, 1)
+		if spirit.state == ParrySpirit.State.ACTING:
+			acted = true
+			if spirit.is_on_floor():
+				furthest = maxf(furthest, spirit.global_position.x)
+		elif acted:
+			break
+	_check(acted and spirit.parry_count - count == int(parries_expected) and furthest >= goal_x,
+			"%s: demonstrates its step (reaches x=%.0f)" % [spirit.name, furthest])
+
+	await _hold(Vector2.ZERO, 90)
+	player.global_position.x = spirit.global_position.x - 40.0
+	await _hold(Vector2.ZERO, 40)
+	_check(is_zero_approx(spirit.modulate.a), "%s: fades away when the player steps up" % spirit.name)
 
 
 ## Jump right off the pad `offset` ticks after the lunge starts and parry `press_delay` ticks later (never if negative).

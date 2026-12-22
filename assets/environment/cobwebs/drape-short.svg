@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="76" height="40" viewBox="0 0 76 40" fill="none">
+  <!-- Sags from an edge above it, attached at both ends. -->
+  <path d="M0.0 0Q32.5 14.0 76.0 0M2.4 0Q34.3 46.0 72.1 0" stroke="#9bafbf" stroke-opacity="0.65" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M4.5 0Q35.8 29.1 68.5 0" stroke="#c4d2de" stroke-opacity="0.35" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M57.2 4.8L58.1 7.8M20.4 5.9L21.0 11.2M49.2 6.1L48.3 12.5M18.6 5.6L23.3 12.2M57.7 4.7L57.5 8.2M46.7 13.0L45.1 21.4M28.5 13.7L26.7 21.4M49.4 12.1L49.5 19.6M28.7 13.8L28.4 22.0M25.1 12.8L21.7 19.1" stroke="#c4d2de" stroke-opacity="0.35" stroke-width="0.8" stroke-linecap="round"/>
+  <path d="M44.6 21.6q-1.3 5.7 0.3 11.3M35.8 23.0q1.8 5.0 1.2 10.0M23.0 19.8q1.8 6.8 -1.5 13.5M36.4 23.0q2.5 5.4 -1.2 10.7" stroke="#c4d2de" stroke-opacity="0.4" stroke-width="0.8" stroke-linecap="round"/>
+</svg>

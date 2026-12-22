@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="40" viewBox="0 0 48 40" fill="none">
+  <!-- Pedestal of a training striker with its head knocked off. Bottom edge sits on the floor. -->
+  <path d="M14 8L19 2L23 7L28 0L34 6V30H14Z" fill="#171f2a"/>
+  <path d="M17 9L20 6L23 10L28 4L31 8V28H17Z" fill="#394655"/>
+  <path d="M18 10H21V26H18Z" fill="#647588"/>
+  <path d="M24 12H28V23H24Z" fill="#352e4a"/>
+  <path d="M10 28H38L44 34V40H4V34Z" fill="#202733"/>
+  <path d="M10 29H38L41 33H7Z" fill="#647588"/>
+  <path d="M7 35H41V38H7Z" fill="#394655"/>
+  <path d="M28 1Q36 -2 38 6M24 4Q18 -2 14 3" fill="none" stroke="#66568c" stroke-width="1.4"/>
+</svg>
