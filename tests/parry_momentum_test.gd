@@ -49,6 +49,15 @@ func _run() -> void:
 	_check(is_equal_approx(player.velocity.length(), 3.0 * run_speed),
 			"physical: non-surface impulses are not subject to the surface speed cap")
 
+	for vy: float in [-500.0, 0.0, 900.0]:
+		player.velocity = Vector2(200.0, vy)
+		player.apply_parry_impulse(Vector2(0.0, -800.0))
+		_check(player.velocity.is_equal_approx(Vector2(200.0, -800.0)),
+				"physical: an upward launch is the same from vy=%.0f and keeps sideways speed (%s)" % [vy, player.velocity])
+	player.velocity = Vector2(0.0, -1000.0)
+	player.apply_parry_impulse(Vector2(0.0, -800.0))
+	_check(player.velocity.is_equal_approx(Vector2(0.0, -1000.0)), "physical: a parry never slows a faster player down")
+
 	await _settle(Vector2(24.0, 8.0))
 	await _parry(Vector2.LEFT)
 	_check(_last_category() == &"surface", "wall parry: succeeds against the wall (%s)" % [_last_category()])

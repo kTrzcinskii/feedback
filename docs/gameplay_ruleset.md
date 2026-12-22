@@ -118,7 +118,7 @@ Projectile lifecycle: a projectile (parried or not) is removed as soon as its fl
 When an enemy's physical attack intersects the active parry hitbox:
 
 - The attack is neutralized.
-- The player receives an impulse based on the incoming attack direction (player's existing velocity is increased).
+- The player receives an impulse based on the incoming attack direction that launches them at the same speed however they were moving, even while falling (Section 3.4).
 - The resulting velocity can be used to perform movement manoeuvres, such as crossing gaps or reaching elevated platforms.
 
 #### C. Environmental surface parry
@@ -214,17 +214,17 @@ The player's movement is represented by a velocity vector:
 
 `v = (vx, vy)`
 
-A successful parry applies an impulse that modifies the existing velocity:
+A successful physical attack parry sets the player's speed along the impulse direction, so its strength does not depend on how they were moving:
 
-`v_new = v_old + Δv`
+`v_new = v_old + u * max(0, J - dot(v_old, u))`
 
 Where:
 
 - `v_old` is the velocity before the parry.
-- `Δv` is the velocity change produced by the successful parry.
+- `u` is the unit direction of the impulse and `J` its speed.
 - `v_new` is the resulting velocity.
 
-This means consecutive parries can build upon previously acquired momentum.
+Falling therefore never weakens an upward launch, and rising never strengthens it. Velocity perpendicular to `u` is kept, and a player already moving faster than `J` along `u` is not slowed down. Surface parries follow Section 3.5 instead.
 
 Gravity and air control continue to influence the player after the impulse is applied.
 
