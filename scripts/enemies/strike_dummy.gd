@@ -19,7 +19,11 @@ enum Phase { REST, TELEGRAPH, STRIKE, RECOVER }
 		hit_radius = maxf(8.0, value)
 		_update_collision_shape()
 
-const _BODY_COLOR_REST: Color = Color(0.35, 0.42, 0.55, 1.0)
+const _TEXTURE: Texture2D = preload("res://assets/environment/training-striker.svg")
+## Puts the head on the hit area and the pedestal on a floor 48 px below the origin
+const _TEXTURE_OFFSET: Vector2 = Vector2(-24.0, -16.0)
+## The head's main plate; tints are divided by it so the plate shows the exact phase colour
+const _PLATE_COLOR: Color = Color("566979")
 const _BODY_COLOR_TELEGRAPH: Color = Color(1.0, 0.62, 0.28, 1.0)
 const _BODY_COLOR_STRIKE: Color = Color(0.95, 0.25, 0.3, 1.0)
 const _BODY_COLOR_RECOVER: Color = Color(0.3, 0.32, 0.38, 1.0)
@@ -138,21 +142,19 @@ func _draw() -> void:
 	draw_line(path_end, tip_a, _PATH_COLOR, 2.0)
 	draw_line(path_end, tip_b, _PATH_COLOR, 2.0)
 
-	var body_color: Color = _BODY_COLOR_REST
+	var tint: Color = Color.WHITE
 	match phase:
 		Phase.TELEGRAPH:
 			var pulse: float = 0.6 + 0.4 * absf(sin(phase_timer * 12.0))
-			body_color = Color(_BODY_COLOR_TELEGRAPH, pulse)
+			tint = Color(_BODY_COLOR_TELEGRAPH, pulse) / _PLATE_COLOR
 			var ring_radius: float = lerpf(_BODY_SIZE * 0.7, hit_radius * 2.4,
 					clampf(phase_timer / telegraph_duration, 0.0, 1.0))
 			draw_arc(Vector2.ZERO, ring_radius, 0.0, TAU, 32, Color(_BODY_COLOR_TELEGRAPH, 0.8), 3.0)
 		Phase.STRIKE:
-			body_color = _BODY_COLOR_STRIKE
+			tint = _BODY_COLOR_STRIKE / _PLATE_COLOR
 		Phase.RECOVER:
-			body_color = _BODY_COLOR_RECOVER
+			tint = _BODY_COLOR_RECOVER / _PLATE_COLOR
 
-	draw_rect(Rect2(-_BODY_SIZE * 0.5, -_BODY_SIZE * 0.5, _BODY_SIZE, _BODY_SIZE), body_color)
-	draw_rect(Rect2(-_BODY_SIZE * 0.5, -_BODY_SIZE * 0.5, _BODY_SIZE, _BODY_SIZE),
-			Color(1.0, 1.0, 1.0, 0.35), false, 2.0)
+	draw_texture(_TEXTURE, _TEXTURE_OFFSET, tint)
 	var arm_end: Vector2 = _dir_norm * (_BODY_SIZE * 0.5 + 10.0)
 	draw_line(_dir_norm * (_BODY_SIZE * 0.5 - 6.0), arm_end, Color(1.0, 1.0, 1.0, 0.8), 4.0)
