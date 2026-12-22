@@ -152,9 +152,10 @@ func _draw() -> void:
 			var pulse: float = 0.6 + 0.4 * absf(sin(phase_timer * 12.0))
 			tint = Color.WHITE.lerp(_BODY_COLOR_TELEGRAPH / _PLATE_COLOR, pulse)
 			pull = _WINDUP_PULL * clampf(phase_timer / telegraph_duration, 0.0, 1.0)
-			var ring_radius: float = lerpf(_BODY_SIZE * 0.7, hit_radius * 2.4,
-					clampf(phase_timer / telegraph_duration, 0.0, 1.0))
-			draw_arc(Vector2.ZERO, ring_radius, 0.0, TAU, 32, Color(_BODY_COLOR_TELEGRAPH, 0.8), 3.0)
+			if GameSettings.attack_warning_rings:
+				var ring_radius: float = lerpf(_BODY_SIZE * 0.7, hit_radius * 2.4,
+						clampf(phase_timer / telegraph_duration, 0.0, 1.0))
+				draw_arc(Vector2.ZERO, ring_radius, 0.0, TAU, 32, Color(_BODY_COLOR_TELEGRAPH, 0.8), 3.0)
 		Phase.STRIKE:
 			tint = _BODY_COLOR_STRIKE / _PLATE_COLOR
 		Phase.RECOVER:

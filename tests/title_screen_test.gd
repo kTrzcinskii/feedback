@@ -56,15 +56,18 @@ func _run() -> void:
 
 	var quit := title.get_node("%Quit") as Button
 	_press(KEY_DOWN)
+	_press(KEY_DOWN)
 	_check(quit.has_focus(), "title: arrows navigate after mouse interaction")
 	_press(KEY_UP)
+	_press(KEY_UP)
 	_check(controls_button.has_focus(), "title: arrows return after mouse interaction")
+	_press(KEY_TAB)
 	_press(KEY_TAB)
 	_check(quit.has_focus(), "title: Tab moves the focus down the menu")
 	_press(KEY_TAB)
 	_check(start.has_focus(), "title: Tab wraps back to Start")
-	_press(KEY_TAB)
-	_press(KEY_TAB)
+	for i in 3:
+		_press(KEY_TAB)
 	var quit_motion := InputEventMouseMotion.new()
 	quit_motion.position = quit.get_global_rect().get_center()
 	root.push_input(quit_motion, true)

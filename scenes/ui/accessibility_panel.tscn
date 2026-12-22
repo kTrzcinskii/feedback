@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/divider.svg" id="divider"]
+[ext_resource type="Script" path="res://scripts/ui/accessibility_panel.gd" id="panel"]
+
+[node name="AccessibilityPanel" type="PanelContainer"]
+custom_minimum_size = Vector2(440, 0)
+script = ExtResource("panel")
+
+[node name="Content" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Heading" type="Label" parent="Content"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+text = "ACCESSIBILITY"
+horizontal_alignment = 1
+
+[node name="Divider" type="TextureRect" parent="Content"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("divider")
+stretch_mode = 5
+
+[node name="AttackRingsRow" type="HBoxContainer" parent="Content"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="Content/AttackRingsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+text = "Attack warning rings"
+
+[node name="AttackRings" type="Button" parent="Content/AttackRingsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(88, 0)
+layout_mode = 2
+focus_neighbor_left = NodePath(".")
+focus_neighbor_top = NodePath(".")
+focus_neighbor_right = NodePath(".")
+focus_neighbor_bottom = NodePath("../../Footer/Back")
+mouse_default_cursor_shape = 2
+toggle_mode = true
+text = "On"
+
+[node name="Footer" type="HBoxContainer" parent="Content"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 2
+
+[node name="Back" type="Button" parent="Content/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_neighbor_left = NodePath(".")
+focus_neighbor_top = NodePath("../../AttackRingsRow/AttackRings")
+focus_neighbor_right = NodePath(".")
+focus_neighbor_bottom = NodePath(".")
+mouse_default_cursor_shape = 2
+text = "Back"

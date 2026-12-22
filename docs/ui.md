@@ -86,6 +86,16 @@ from the InputMap through `KeyHints` when it enters the tree, so adding or rebin
 `project.godot` updates the screen by itself. Call `open()` to show it with Back focused; it hides
 itself and emits `closed` on Back or Escape.
 
+## Accessibility screen
+
+`scenes/ui/accessibility_panel.tscn` (`AccessibilityPanel`) opens from the title screen and the
+pause menu. Its options live in `GameSettings` (`scripts/game_settings.gd`), apply at once and are
+saved to `user://settings.cfg`.
+
+| Option | Default | Effect |
+| --- | --- | --- |
+| Attack warning rings | On | the ring around a strike dummy while it winds up |
+
 ## Title screen
 
 `scenes/ui/title_screen.tscn` is the main scene. Its Start button loads the room set in

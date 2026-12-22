@@ -1,7 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="menu"]
 [ext_resource type="PackedScene" path="res://scenes/ui/controls_panel.tscn" id="controls"]
+[ext_resource type="PackedScene" path="res://scenes/ui/accessibility_panel.tscn" id="accessibility"]
 [ext_resource type="Texture2D" path="res://assets/ui/divider.svg" id="divider"]
 
 [node name="PauseMenu" type="Control"]
@@ -81,11 +82,11 @@ mouse_default_cursor_shape = 2
 focus_neighbor_left = NodePath(".")
 focus_neighbor_top = NodePath("../Restart")
 focus_neighbor_right = NodePath(".")
-focus_neighbor_bottom = NodePath("../Quit")
+focus_neighbor_bottom = NodePath("../Accessibility")
 theme_type_variation = &"MenuEntry"
 text = "Controls"
 
-[node name="Quit" type="Button" parent="Center/Panel/Content"]
+[node name="Accessibility" type="Button" parent="Center/Panel/Content"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
@@ -93,11 +94,34 @@ mouse_default_cursor_shape = 2
 focus_neighbor_left = NodePath(".")
 focus_neighbor_top = NodePath("../Controls")
 focus_neighbor_right = NodePath(".")
+focus_neighbor_bottom = NodePath("../Quit")
+theme_type_variation = &"MenuEntry"
+text = "Accessibility"
+
+[node name="Quit" type="Button" parent="Center/Panel/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+focus_neighbor_left = NodePath(".")
+focus_neighbor_top = NodePath("../Accessibility")
+focus_neighbor_right = NodePath(".")
 focus_neighbor_bottom = NodePath(".")
 theme_type_variation = &"MenuEntry"
 text = "Quit to Title"
 
 [node name="ControlsPanel" parent="." instance=ExtResource("controls")]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="AccessibilityPanel" parent="." instance=ExtResource("accessibility")]
 unique_name_in_owner = true
 visible = false
 anchors_preset = 8

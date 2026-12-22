@@ -11,6 +11,7 @@ const _TITLE_SCREEN := "res://scenes/ui/title_screen.tscn"
 
 @onready var _controls: ControlsPanel = %ControlsPanel
 @onready var _controls_button: Button = %Controls
+@onready var _accessibility: AccessibilityPanel = %AccessibilityPanel
 
 
 func _ready() -> void:
@@ -20,6 +21,8 @@ func _ready() -> void:
 	_controls_button.pressed.connect(_open_controls)
 	%Quit.pressed.connect(_on_quit_pressed)
 	_controls.closed.connect(_on_controls_closed)
+	%Accessibility.pressed.connect(_open_accessibility)
+	_accessibility.closed.connect(_on_accessibility_closed)
 
 
 func _exit_tree() -> void:
@@ -39,6 +42,7 @@ func open() -> void:
 func close() -> void:
 	hide()
 	_controls.hide()
+	_accessibility.hide()
 	%Center.show()
 	get_tree().paused = false
 	get_node("/root/CursorManager").set_ui_mode(false)
@@ -58,6 +62,16 @@ func _open_controls() -> void:
 func _on_controls_closed() -> void:
 	%Center.show()
 	_controls_button.grab_focus()
+
+
+func _open_accessibility() -> void:
+	%Center.hide()
+	_accessibility.open()
+
+
+func _on_accessibility_closed() -> void:
+	%Center.show()
+	%Accessibility.grab_focus()
 
 
 func _on_quit_pressed() -> void:

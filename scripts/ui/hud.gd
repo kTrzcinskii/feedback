@@ -97,7 +97,10 @@ func _restore_default_focus() -> void:
 	_mouse_focus_lost = false
 	if _pause_menu.visible:
 		var controls: ControlsPanel = _pause_menu.get_node("%ControlsPanel")
-		if not controls.visible:
+		var accessibility: AccessibilityPanel = _pause_menu.get_node("%AccessibilityPanel")
+		if accessibility.visible:
+			accessibility.focus_default_control()
+		elif not controls.visible:
 			(_pause_menu.get_node("%Resume") as Button).grab_focus()
 	elif _shop != null and _shop.is_open():
 		_shop.focus_default_control()

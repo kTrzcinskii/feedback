@@ -92,6 +92,7 @@ func _run() -> void:
 	_press(KEY_DOWN)
 	_check(menu.get_node("%Controls").has_focus(), "pause: second Down focuses Controls")
 	_press(KEY_DOWN)
+	_press(KEY_DOWN)
 	_check(menu.get_node("%Quit").has_focus(), "pause: arrows navigate to Quit")
 	var motion := InputEventMouseMotion.new()
 	motion.position = (menu.get_node("%Quit") as Button).get_global_rect().get_center()
@@ -105,6 +106,7 @@ func _run() -> void:
 	_check(not root.get_node("/root/CursorManager").is_cursor_visible(),
 			"pause: keyboard navigation hides the cursor")
 	_check(menu.get_node("%Restart").has_focus(), "pause: mouse movement resets arrow focus to Resume")
+	_press(KEY_DOWN)
 	_press(KEY_DOWN)
 	_press(KEY_DOWN)
 	_press(KEY_ENTER)
