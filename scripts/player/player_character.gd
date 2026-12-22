@@ -623,9 +623,11 @@ func _is_one_way_pass_through_side(hit: Dictionary) -> bool:
 	return (hit.get("normal", Vector2.ZERO) as Vector2).dot(solid_side) < 0.7
 
 
-## Momentum and impulse application (v_new = v_old + delta_v)
-func apply_parry_impulse(delta_v: Vector2) -> void:
-	velocity += delta_v
+## Launches at the full impulse speed along its direction however the player was moving (falling, rising, running).
+## Sideways velocity is kept, and a player already moving faster that way is not slowed down (Section 3.4).
+func apply_parry_impulse(impulse: Vector2) -> void:
+	var launch_dir: Vector2 = impulse.normalized()
+	velocity += launch_dir * maxf(0.0, impulse.length() - velocity.dot(launch_dir))
 	has_parry_momentum = true
 	_impulse_applied_this_tick = true
 

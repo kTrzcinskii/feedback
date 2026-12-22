@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="104" height="88" viewBox="0 0 104 88" fill="none">
+  <!-- Freestanding rack of shields and an axe. Bottom edge sits on the floor. -->
+  <path d="M4 10H12V88H4Z" fill="#2b2229"/>
+  <path d="M5 11H9V87H5Z" fill="#4a3a3c"/>
+  <path d="M5 11H7V82H5Z" fill="#6b5450"/>
+  <path d="M92 10H100V88H92Z" fill="#2b2229"/>
+  <path d="M93 11H97V87H93Z" fill="#4a3a3c"/>
+  <path d="M93 11H95V82H93Z" fill="#6b5450"/>
+  <path d="M0 82H18V88H0ZM86 82H104V88H86Z" fill="#2b2229"/>
+  <path d="M1 83H17V85H1ZM87 83H103V85H87Z" fill="#6b5450"/>
+  <path d="M2 20H102V28H2Z" fill="#2b2229"/>
+  <path d="M3 21H101V26H3Z" fill="#4a3a3c"/>
+  <path d="M3 21H101V23H3Z" fill="#6b5450"/>
+  <path d="M2 60H102V68H2Z" fill="#2b2229"/>
+  <path d="M3 61H101V66H3Z" fill="#4a3a3c"/>
+  <path d="M3 61H101V63H3Z" fill="#6b5450"/>
+  <path d="M22.8 18H41.2L54 30.8V49.2L41.2 62H22.8L10 49.2V30.8Z" fill="#171f2a"/>
+  <path d="M23.6 20H40.4L52 31.6V48.4L40.4 60H23.6L12 48.4V31.6Z" fill="#647588"/>
+  <path d="M25.3 24H38.7L48 33.3V46.7L38.7 56H25.3L16 46.7V33.3Z" fill="#28323e"/>
+  <path d="M29.5 34H34.5L38 37.5V42.5L34.5 46H29.5L26 42.5V37.5Z" fill="#171f2a"/>
+  <path d="M30.3 36H33.7L36 38.3V41.7L33.7 44H30.3L28 41.7V38.3Z" fill="#c3a1ff"/>
+  <path d="M56 22H84V46L70 66L56 46Z" fill="#171f2a"/>
+  <path d="M58 24H82V45L70 62L58 45Z" fill="#647588"/>
+  <path d="M61 27H79V44L70 57L61 44Z" fill="#40385c"/>
+  <path d="M69 27H71V56H69ZM61 36H79V38H61Z" fill="#9bafbf"/>
+  <path d="M89 14H92V82H89Z" fill="#6b5450"/>
+  <path d="M82 10H98L102 18L98 30H92V24H89V30H86Z" fill="#171f2a"/>
+  <path d="M85 12H97L100 18L97 27H94V21H86Z" fill="#9bafbf"/>
+  <path d="M20 30L26 36L23 40L29 47" fill="none" stroke="#171f2a" stroke-width="1.5"/>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="34" height="28" viewBox="0 0 34 28" fill="none">
+  <!-- Dented helmet. Bottom edge sits on the floor. -->
+  <g transform="rotate(-9 17 26)">
+  <path d="M4 12L10 4H23L30 11V26H4Z" fill="#171f2a"/>
+  <path d="M6 13L11 6H22L28 12V24H6Z" fill="#6d5048"/>
+  <path d="M11 6H17V24H8V11Z" fill="#8c6a58"/>
+  <path d="M6 14H24V18H6Z" fill="#171f2a"/>
+  <path d="M9 21H11V23H9ZM13 21H15V23H13ZM17 21H19V23H17Z" fill="#171f2a"/>
+  <path d="M22 7L25 11L22 13Z" fill="#647588"/>
+  <path d="M12 6L16 0H24L20 5Z" fill="#40385c"/>
+  </g>
+</svg>

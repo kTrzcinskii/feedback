@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="8" height="16" viewBox="0 0 8 16" fill="none">
+  <!-- One link pair; repeats vertically. -->
+  <path d="M1 1H7V9H1Z M3 3V7H5V3Z" fill="#566979" fill-rule="evenodd"/>
+  <path d="M3 8H5V16H3Z M3 0H5V2H3Z" fill="#394655"/>
+</svg>

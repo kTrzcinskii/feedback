@@ -8,7 +8,7 @@ Rooms can be linked without a central level list:
 
 The shared `LevelTransition` autoload changes the active scene. The destination room's `TestLevel` places its player at the requested marker, carries over HP, and resets movement, parry, and temporary effects. Existing rooms without transition markers continue to use their `SpawnPoint`.
 
-The game starts in `scenes/ui/title_screen.tscn`; its Start button loads `scenes/levels/progression_room_01.tscn`, whose exit leads to `progression_room_02.tscn`. Run the focused check with:
+The game starts in `scenes/ui/title_screen.tscn`; its Start button loads `scenes/levels/progression_room_01.tscn`, whose exit leads to `progression_room_02.tscn`, which in turn exits into `strike_dummy_intro.tscn`. Run the focused check with:
 
 ```text
 godot --headless --path . -s res://tests/level_transition_test.gd

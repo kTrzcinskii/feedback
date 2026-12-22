@@ -1,0 +1,949 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://cb4u21dhutnsp" path="res://scripts/levels/test_level.gd" id="1_level"]
+[ext_resource type="PackedScene" uid="uid://bjrihl1iy3ey8" path="res://scenes/character.tscn" id="2_player"]
+[ext_resource type="Script" path="res://scripts/enemies/strike_dummy.gd" id="3_dummy"]
+[ext_resource type="PackedScene" path="res://scenes/terrain/floor.tscn" id="4_floor"]
+[ext_resource type="PackedScene" uid="uid://eema2euvy553" path="res://scenes/terrain/wall.tscn" id="5_wall"]
+[ext_resource type="PackedScene" path="res://scenes/levels/level_start.tscn" id="6_start"]
+[ext_resource type="PackedScene" uid="uid://xd4jpyirp3pd" path="res://scenes/terrain/platform.tscn" id="7_platform"]
+[ext_resource type="Script" path="res://scripts/levels/reveal_labels.gd" id="8_reveal"]
+[ext_resource type="PackedScene" path="res://scenes/levels/parry_spirit.tscn" id="9_spirit"]
+[ext_resource type="PackedScene" path="res://scenes/terrain/background.tscn" id="10_background"]
+[ext_resource type="PackedScene" path="res://assets/godot/env-pillar.tscn" id="11_pillar"]
+[ext_resource type="PackedScene" path="res://scenes/fixtures/hanging_lantern.tscn" id="12_lantern"]
+[ext_resource type="Texture2D" path="res://assets/environment/cobwebs/corner-dense.svg" id="web_corner-dense"]
+[ext_resource type="Texture2D" path="res://assets/environment/cobwebs/corner-torn.svg" id="web_corner-torn"]
+[ext_resource type="Texture2D" path="res://assets/environment/cobwebs/corner-wide.svg" id="web_corner-wide"]
+[ext_resource type="Texture2D" path="res://assets/environment/cobwebs/corner-tall.svg" id="web_corner-tall"]
+[ext_resource type="Texture2D" path="res://assets/environment/cobwebs/corner-wisp.svg" id="web_corner-wisp"]
+[ext_resource type="Texture2D" path="res://assets/environment/cobwebs/drape-long.svg" id="web_drape-long"]
+[ext_resource type="Texture2D" path="res://assets/environment/cobwebs/drape-short.svg" id="web_drape-short"]
+[ext_resource type="Texture2D" path="res://assets/environment/cobwebs/threads.svg" id="web_threads"]
+[ext_resource type="Texture2D" path="res://assets/environment/cobwebs/spider.svg" id="web_spider"]
+[ext_resource type="Texture2D" path="res://assets/environment/props/weapon-rack.svg" id="prop_weapon-rack"]
+[ext_resource type="Texture2D" path="res://assets/environment/props/shield-rack.svg" id="prop_shield-rack"]
+[ext_resource type="Texture2D" path="res://assets/environment/props/striker-stump.svg" id="prop_striker-stump"]
+[ext_resource type="Texture2D" path="res://assets/environment/props/striker-head.svg" id="prop_striker-head"]
+[ext_resource type="Texture2D" path="res://assets/environment/props/scrap.svg" id="prop_scrap"]
+[ext_resource type="Texture2D" path="res://assets/environment/props/bones.svg" id="prop_bones"]
+[ext_resource type="Texture2D" path="res://assets/environment/props/helmet-rusty.svg" id="prop_helmet-rusty"]
+[ext_resource type="Texture2D" path="res://assets/environment/props/scrape-a.svg" id="prop_scrape-a"]
+[ext_resource type="Texture2D" path="res://assets/environment/props/scrape-b.svg" id="prop_scrape-b"]
+[ext_resource type="Texture2D" path="res://assets/environment/props/armor-stand.svg" id="prop_armor-stand"]
+[ext_resource type="Texture2D" path="res://assets/environment/paintings/mona-lisa.svg" id="art_mona-lisa"]
+[ext_resource type="Texture2D" path="res://assets/environment/paintings/starry-night.svg" id="art_starry-night"]
+[ext_resource type="Texture2D" path="res://assets/environment/paintings/great-wave.svg" id="art_great-wave"]
+[ext_resource type="Texture2D" path="res://assets/environment/paintings/pearl-earring.svg" id="art_pearl-earring"]
+[ext_resource type="PackedScene" path="res://scenes/levels/ornate_level_exit.tscn" id="14_exit"]
+
+[sub_resource type="Gradient" id="GlowGradient"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="Glow"]
+gradient = SubResource("GlowGradient")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="CanvasItemMaterial" id="Additive"]
+blend_mode = 1
+
+[node name="StrikeDummyIntro" type="Node2D"]
+script = ExtResource("1_level")
+room_subtitle = "03  /  THE STRIKE DUMMY"
+infinite_health = true
+
+[node name="Decoration" type="Node2D" parent="."]
+
+[node name="Hall" parent="Decoration" instance=ExtResource("10_background")]
+z_index = -15
+position = Vector2(-60, -768)
+region_rect = Rect2(0, 0, 4340, 1168)
+
+[node name="Pillar1" type="Node2D" parent="Decoration"]
+z_index = -12
+modulate = Color(0.55, 0.6, 0.7, 1)
+position = Vector2(176, 0)
+
+[node name="Tile1" parent="Decoration/Pillar1" instance=ExtResource("11_pillar")]
+position = Vector2(0, -48)
+
+[node name="Tile2" parent="Decoration/Pillar1" instance=ExtResource("11_pillar")]
+position = Vector2(0, -144)
+
+[node name="Tile3" parent="Decoration/Pillar1" instance=ExtResource("11_pillar")]
+position = Vector2(0, -240)
+
+[node name="Tile4" parent="Decoration/Pillar1" instance=ExtResource("11_pillar")]
+position = Vector2(0, -336)
+
+[node name="Tile5" parent="Decoration/Pillar1" instance=ExtResource("11_pillar")]
+position = Vector2(0, -432)
+
+[node name="Tile6" parent="Decoration/Pillar1" instance=ExtResource("11_pillar")]
+position = Vector2(0, -528)
+
+[node name="Tile7" parent="Decoration/Pillar1" instance=ExtResource("11_pillar")]
+position = Vector2(0, -624)
+
+[node name="Tile8" parent="Decoration/Pillar1" instance=ExtResource("11_pillar")]
+position = Vector2(0, -720)
+
+[node name="Pillar2" type="Node2D" parent="Decoration"]
+z_index = -12
+modulate = Color(0.55, 0.6, 0.7, 1)
+position = Vector2(880, 0)
+
+[node name="Tile1" parent="Decoration/Pillar2" instance=ExtResource("11_pillar")]
+position = Vector2(0, -48)
+
+[node name="Tile2" parent="Decoration/Pillar2" instance=ExtResource("11_pillar")]
+position = Vector2(0, -144)
+
+[node name="Tile3" parent="Decoration/Pillar2" instance=ExtResource("11_pillar")]
+position = Vector2(0, -240)
+
+[node name="Tile4" parent="Decoration/Pillar2" instance=ExtResource("11_pillar")]
+position = Vector2(0, -336)
+
+[node name="Tile5" parent="Decoration/Pillar2" instance=ExtResource("11_pillar")]
+position = Vector2(0, -432)
+
+[node name="Tile6" parent="Decoration/Pillar2" instance=ExtResource("11_pillar")]
+position = Vector2(0, -528)
+
+[node name="Tile7" parent="Decoration/Pillar2" instance=ExtResource("11_pillar")]
+position = Vector2(0, -624)
+
+[node name="Tile8" parent="Decoration/Pillar2" instance=ExtResource("11_pillar")]
+position = Vector2(0, -720)
+
+[node name="Pillar3" type="Node2D" parent="Decoration"]
+z_index = -12
+modulate = Color(0.55, 0.6, 0.7, 1)
+position = Vector2(1536, 0)
+
+[node name="Tile1" parent="Decoration/Pillar3" instance=ExtResource("11_pillar")]
+position = Vector2(0, -48)
+
+[node name="Tile2" parent="Decoration/Pillar3" instance=ExtResource("11_pillar")]
+position = Vector2(0, -144)
+
+[node name="Tile3" parent="Decoration/Pillar3" instance=ExtResource("11_pillar")]
+position = Vector2(0, -240)
+
+[node name="Tile4" parent="Decoration/Pillar3" instance=ExtResource("11_pillar")]
+position = Vector2(0, -336)
+
+[node name="Tile5" parent="Decoration/Pillar3" instance=ExtResource("11_pillar")]
+position = Vector2(0, -432)
+
+[node name="Tile6" parent="Decoration/Pillar3" instance=ExtResource("11_pillar")]
+position = Vector2(0, -528)
+
+[node name="Tile7" parent="Decoration/Pillar3" instance=ExtResource("11_pillar")]
+position = Vector2(0, -624)
+
+[node name="Tile8" parent="Decoration/Pillar3" instance=ExtResource("11_pillar")]
+position = Vector2(0, -720)
+
+[node name="Pillar4" type="Node2D" parent="Decoration"]
+z_index = -12
+modulate = Color(0.55, 0.6, 0.7, 1)
+position = Vector2(2448, 0)
+
+[node name="Tile1" parent="Decoration/Pillar4" instance=ExtResource("11_pillar")]
+position = Vector2(0, -48)
+
+[node name="Tile2" parent="Decoration/Pillar4" instance=ExtResource("11_pillar")]
+position = Vector2(0, -144)
+
+[node name="Tile3" parent="Decoration/Pillar4" instance=ExtResource("11_pillar")]
+position = Vector2(0, -240)
+
+[node name="Tile4" parent="Decoration/Pillar4" instance=ExtResource("11_pillar")]
+position = Vector2(0, -336)
+
+[node name="Tile5" parent="Decoration/Pillar4" instance=ExtResource("11_pillar")]
+position = Vector2(0, -432)
+
+[node name="Tile6" parent="Decoration/Pillar4" instance=ExtResource("11_pillar")]
+position = Vector2(0, -528)
+
+[node name="Tile7" parent="Decoration/Pillar4" instance=ExtResource("11_pillar")]
+position = Vector2(0, -624)
+
+[node name="Tile8" parent="Decoration/Pillar4" instance=ExtResource("11_pillar")]
+position = Vector2(0, -720)
+
+[node name="Pillar5" type="Node2D" parent="Decoration"]
+z_index = -12
+modulate = Color(0.55, 0.6, 0.7, 1)
+position = Vector2(3280, 0)
+
+[node name="Tile1" parent="Decoration/Pillar5" instance=ExtResource("11_pillar")]
+position = Vector2(0, -48)
+
+[node name="Tile2" parent="Decoration/Pillar5" instance=ExtResource("11_pillar")]
+position = Vector2(0, -144)
+
+[node name="Tile3" parent="Decoration/Pillar5" instance=ExtResource("11_pillar")]
+position = Vector2(0, -240)
+
+[node name="Tile4" parent="Decoration/Pillar5" instance=ExtResource("11_pillar")]
+position = Vector2(0, -336)
+
+[node name="Tile5" parent="Decoration/Pillar5" instance=ExtResource("11_pillar")]
+position = Vector2(0, -432)
+
+[node name="Tile6" parent="Decoration/Pillar5" instance=ExtResource("11_pillar")]
+position = Vector2(0, -528)
+
+[node name="Tile7" parent="Decoration/Pillar5" instance=ExtResource("11_pillar")]
+position = Vector2(0, -624)
+
+[node name="Tile8" parent="Decoration/Pillar5" instance=ExtResource("11_pillar")]
+position = Vector2(0, -720)
+
+[node name="Glow1" type="Sprite2D" parent="Decoration"]
+z_index = -10
+modulate = Color(0.5, 0.35, 0.95, 0.16)
+material = SubResource("Additive")
+position = Vector2(560, -120)
+scale = Vector2(3, 3)
+texture = SubResource("Glow")
+
+[node name="Glow2" type="Sprite2D" parent="Decoration"]
+z_index = -10
+modulate = Color(0.5, 0.35, 0.95, 0.16)
+material = SubResource("Additive")
+position = Vector2(1264, -120)
+scale = Vector2(3, 3)
+texture = SubResource("Glow")
+
+[node name="Glow3" type="Sprite2D" parent="Decoration"]
+z_index = -10
+modulate = Color(0.5, 0.35, 0.95, 0.16)
+material = SubResource("Additive")
+position = Vector2(1808, -120)
+scale = Vector2(3, 3)
+texture = SubResource("Glow")
+
+[node name="Glow4" type="Sprite2D" parent="Decoration"]
+z_index = -10
+modulate = Color(0.5, 0.35, 0.95, 0.16)
+material = SubResource("Additive")
+position = Vector2(3040, 60)
+scale = Vector2(2.4, 2.4)
+texture = SubResource("Glow")
+
+[node name="Glow5" type="Sprite2D" parent="Decoration"]
+z_index = -10
+modulate = Color(0.5, 0.35, 0.95, 0.16)
+material = SubResource("Additive")
+position = Vector2(3740, -120)
+scale = Vector2(2.6, 2.6)
+texture = SubResource("Glow")
+
+[node name="Glow6" type="Sprite2D" parent="Decoration"]
+z_index = -10
+modulate = Color(0.5, 0.35, 0.95, 0.16)
+material = SubResource("Additive")
+position = Vector2(4030, -330)
+scale = Vector2(2.6, 2.6)
+texture = SubResource("Glow")
+
+[node name="Lantern1" parent="Decoration" instance=ExtResource("12_lantern")]
+z_index = -8
+position = Vector2(324, -768)
+chain_length = 308.0
+
+[node name="Lantern2" parent="Decoration" instance=ExtResource("12_lantern")]
+z_index = -8
+position = Vector2(708, -768)
+chain_length = 408.0
+
+[node name="Lantern3" parent="Decoration" instance=ExtResource("12_lantern")]
+z_index = -8
+position = Vector2(1092, -768)
+chain_length = 308.0
+
+[node name="Lantern4" parent="Decoration" instance=ExtResource("12_lantern")]
+z_index = -8
+position = Vector2(1476, -768)
+chain_length = 418.0
+
+[node name="Lantern5" parent="Decoration" instance=ExtResource("12_lantern")]
+z_index = -8
+position = Vector2(1860, -768)
+chain_length = 308.0
+
+[node name="Lantern6" parent="Decoration" instance=ExtResource("12_lantern")]
+z_index = -8
+position = Vector2(2244, -768)
+chain_length = 408.0
+
+[node name="Lantern7" parent="Decoration" instance=ExtResource("12_lantern")]
+z_index = -8
+position = Vector2(2628, -768)
+chain_length = 298.0
+
+[node name="Lantern8" parent="Decoration" instance=ExtResource("12_lantern")]
+z_index = -8
+position = Vector2(3012, -768)
+chain_length = 438.0
+
+[node name="Lantern9" parent="Decoration" instance=ExtResource("12_lantern")]
+z_index = -8
+position = Vector2(3396, -768)
+chain_length = 268.0
+
+[node name="Lantern10" parent="Decoration" instance=ExtResource("12_lantern")]
+z_index = -8
+position = Vector2(4060, -768)
+chain_length = 228.0
+
+[node name="Cobweb1" type="Sprite2D" parent="Decoration"]
+z_index = -9
+modulate = Color(1, 1, 1, 0.8)
+position = Vector2(0, 0)
+scale = Vector2(0.85, 1.1)
+texture = ExtResource("web_corner-wide")
+centered = false
+offset = Vector2(0, -64)
+flip_v = true
+
+[node name="Cobweb2" type="Sprite2D" parent="Decoration"]
+z_index = -9
+modulate = Color(1, 1, 1, 0.9)
+position = Vector2(342, -483)
+scale = Vector2(0.85, 0.8)
+texture = ExtResource("web_corner-torn")
+centered = false
+offset = Vector2(0, 0)
+
+[node name="Cobweb3" type="Sprite2D" parent="Decoration"]
+z_index = -9
+modulate = Color(1, 1, 1, 0.75)
+position = Vector2(861, 0)
+scale = Vector2(1, 1.1)
+texture = ExtResource("web_corner-wisp")
+centered = false
+offset = Vector2(-72, -64)
+flip_h = true
+flip_v = true
+
+[node name="Cobweb4" type="Sprite2D" parent="Decoration"]
+z_index = -9
+modulate = Color(1, 1, 1, 0.85)
+position = Vector2(1074, -483)
+scale = Vector2(0.6, 0.65)
+texture = ExtResource("web_corner-dense")
+centered = false
+offset = Vector2(-120, 0)
+flip_h = true
+
+[node name="Cobweb5" type="Sprite2D" parent="Decoration"]
+z_index = -9
+modulate = Color(1, 1, 1, 0.9)
+position = Vector2(1494, -483)
+scale = Vector2(0.9, 0.8)
+texture = ExtResource("web_corner-tall")
+centered = false
+offset = Vector2(0, 0)
+
+[node name="Cobweb6" type="Sprite2D" parent="Decoration"]
+z_index = -9
+modulate = Color(1, 1, 1, 0.8)
+position = Vector2(1834, -483)
+scale = Vector2(0.95, 0.8)
+texture = ExtResource("web_threads")
+centered = false
+offset = Vector2(0, 0)
+
+[node name="Cobweb7" type="Sprite2D" parent="Decoration"]
+z_index = -9
+modulate = Color(1, 1, 1, 0.75)
+position = Vector2(2226, -483)
+scale = Vector2(1, 0.95)
+texture = ExtResource("web_corner-torn")
+centered = false
+offset = Vector2(-112, 0)
+flip_h = true
+
+[node name="Cobweb8" type="Sprite2D" parent="Decoration"]
+z_index = -9
+modulate = Color(1, 1, 1, 0.7)
+position = Vector2(2429, 0)
+scale = Vector2(0.55, 0.8)
+texture = ExtResource("web_corner-wide")
+centered = false
+offset = Vector2(-168, -64)
+flip_h = true
+flip_v = true
+
+[node name="Cobweb9" type="Sprite2D" parent="Decoration"]
+z_index = -9
+modulate = Color(1, 1, 1, 0.95)
+position = Vector2(2880, 72)
+scale = Vector2(0.8, 0.72)
+texture = ExtResource("web_corner-dense")
+centered = false
+offset = Vector2(0, 0)
+
+[node name="Cobweb10" type="Sprite2D" parent="Decoration"]
+z_index = -9
+modulate = Color(1, 1, 1, 0.8)
+position = Vector2(2992, 124)
+scale = Vector2(0.95, 0.7)
+texture = ExtResource("web_drape-short")
+centered = false
+offset = Vector2(0, 0)
+
+[node name="Cobweb11" type="Sprite2D" parent="Decoration"]
+z_index = -9
+modulate = Color(1, 1, 1, 0.9)
+position = Vector2(3200, 160)
+scale = Vector2(1.15, 0.9)
+texture = ExtResource("web_corner-wisp")
+centered = false
+offset = Vector2(-72, -64)
+flip_h = true
+flip_v = true
+
+[node name="Cobweb12" type="Sprite2D" parent="Decoration"]
+z_index = -9
+modulate = Color(1, 1, 1, 0.8)
+position = Vector2(3378, -483)
+scale = Vector2(0.8, 1)
+texture = ExtResource("web_corner-wisp")
+centered = false
+offset = Vector2(-72, 0)
+flip_h = true
+
+[node name="Cobweb13" type="Sprite2D" parent="Decoration"]
+z_index = -9
+modulate = Color(1, 1, 1, 0.75)
+position = Vector2(3299, 0)
+scale = Vector2(0.8, 0.65)
+texture = ExtResource("web_corner-tall")
+centered = false
+offset = Vector2(0, -136)
+flip_v = true
+
+[node name="Cobweb14" type="Sprite2D" parent="Decoration"]
+z_index = -9
+modulate = Color(1, 1, 1, 0.8)
+position = Vector2(3476, -36)
+scale = Vector2(0.92, 0.55)
+texture = ExtResource("web_drape-long")
+centered = false
+offset = Vector2(0, 0)
+
+[node name="Cobweb15" type="Sprite2D" parent="Decoration"]
+z_index = -9
+modulate = Color(1, 1, 1, 1)
+position = Vector2(3856, 0)
+scale = Vector2(0.95, 1.1)
+texture = ExtResource("web_corner-dense")
+centered = false
+offset = Vector2(-120, -112)
+flip_h = true
+flip_v = true
+
+[node name="Cobweb16" type="Sprite2D" parent="Decoration"]
+z_index = -9
+modulate = Color(1, 1, 1, 0.9)
+position = Vector2(4224, -256)
+scale = Vector2(1, 1.05)
+texture = ExtResource("web_corner-tall")
+centered = false
+offset = Vector2(-56, -136)
+flip_h = true
+flip_v = true
+
+[node name="Cobweb17" type="Sprite2D" parent="Decoration"]
+z_index = -9
+modulate = Color(1, 1, 1, 1)
+position = Vector2(2962, 72)
+scale = Vector2(1, 0.9)
+texture = ExtResource("web_spider")
+centered = false
+offset = Vector2(0, 0)
+
+[node name="Cobweb18" type="Sprite2D" parent="Decoration"]
+z_index = -9
+modulate = Color(1, 1, 1, 1)
+position = Vector2(2208, -483)
+scale = Vector2(1, 1.4)
+texture = ExtResource("web_spider")
+centered = false
+offset = Vector2(0, 0)
+
+[node name="Prop1" type="Sprite2D" parent="Decoration"]
+z_index = -8
+modulate = Color(0.78, 0.82, 0.92, 1)
+position = Vector2(238, -108)
+texture = ExtResource("prop_armor-stand")
+centered = false
+
+[node name="Prop2" type="Sprite2D" parent="Decoration"]
+z_index = -8
+modulate = Color(0.78, 0.82, 0.92, 1)
+position = Vector2(758, -40)
+texture = ExtResource("prop_striker-stump")
+centered = false
+
+[node name="Prop3" type="Sprite2D" parent="Decoration"]
+z_index = -8
+modulate = Color(0.78, 0.82, 0.92, 1)
+position = Vector2(800, -42)
+texture = ExtResource("prop_striker-head")
+centered = false
+
+[node name="Prop4" type="Sprite2D" parent="Decoration"]
+z_index = -8
+modulate = Color(0.78, 0.82, 0.92, 1)
+position = Vector2(724, -18)
+texture = ExtResource("prop_scrap")
+centered = false
+flip_h = true
+
+[node name="Prop5" type="Sprite2D" parent="Decoration"]
+z_index = -8
+modulate = Color(0.78, 0.82, 0.92, 1)
+position = Vector2(950, -88)
+texture = ExtResource("prop_shield-rack")
+centered = false
+
+[node name="Prop6" type="Sprite2D" parent="Decoration"]
+z_index = -8
+modulate = Color(0.78, 0.82, 0.92, 1)
+position = Vector2(1576, -42)
+texture = ExtResource("prop_striker-head")
+centered = false
+flip_h = true
+
+[node name="Prop7" type="Sprite2D" parent="Decoration"]
+z_index = -8
+modulate = Color(0.78, 0.82, 0.92, 1)
+position = Vector2(1596, -18)
+texture = ExtResource("prop_scrap")
+centered = false
+
+[node name="Prop8" type="Sprite2D" parent="Decoration"]
+z_index = -8
+modulate = Color(0.78, 0.82, 0.92, 1)
+position = Vector2(2190, -100)
+texture = ExtResource("prop_weapon-rack")
+centered = false
+flip_h = true
+
+[node name="Prop9" type="Sprite2D" parent="Decoration"]
+z_index = -8
+modulate = Color(0.78, 0.82, 0.92, 1)
+position = Vector2(2376, -40)
+texture = ExtResource("prop_striker-stump")
+centered = false
+flip_h = true
+
+[node name="Prop10" type="Sprite2D" parent="Decoration"]
+z_index = -8
+modulate = Color(0.78, 0.82, 0.92, 1)
+position = Vector2(2330, -18)
+texture = ExtResource("prop_scrap")
+centered = false
+
+[node name="Prop11" type="Sprite2D" parent="Decoration"]
+z_index = -8
+modulate = Color(0.78, 0.82, 0.92, 1)
+position = Vector2(3066, 130)
+texture = ExtResource("prop_bones")
+centered = false
+
+[node name="Prop12" type="Sprite2D" parent="Decoration"]
+z_index = -8
+modulate = Color(0.78, 0.82, 0.92, 1)
+position = Vector2(3014, 132)
+texture = ExtResource("prop_helmet-rusty")
+centered = false
+
+[node name="Prop13" type="Sprite2D" parent="Decoration"]
+z_index = -8
+modulate = Color(0.78, 0.82, 0.92, 1)
+position = Vector2(3372, -108)
+texture = ExtResource("prop_armor-stand")
+centered = false
+flip_h = true
+
+[node name="Painting1" type="Sprite2D" parent="Decoration"]
+z_index = -10
+modulate = Color(0.74, 0.76, 0.86, 1)
+position = Vector2(76, -205)
+scale = Vector2(0.85, 0.85)
+texture = ExtResource("art_mona-lisa")
+
+[node name="Painting2" type="Sprite2D" parent="Decoration"]
+z_index = -10
+modulate = Color(0.74, 0.76, 0.86, 1)
+position = Vector2(2056, -205)
+scale = Vector2(0.9, 0.9)
+texture = ExtResource("art_starry-night")
+
+[node name="Painting3" type="Sprite2D" parent="Decoration"]
+z_index = -10
+modulate = Color(0.74, 0.76, 0.86, 1)
+position = Vector2(3166, -200)
+scale = Vector2(0.85, 0.85)
+texture = ExtResource("art_great-wave")
+
+[node name="Painting4" type="Sprite2D" parent="Decoration"]
+z_index = -10
+modulate = Color(0.74, 0.76, 0.86, 1)
+position = Vector2(3912, -404)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("art_pearl-earring")
+
+[node name="PortalGlow" type="Sprite2D" parent="Decoration"]
+z_index = -9
+modulate = Color(0.6, 0.4, 1, 0.4)
+material = SubResource("Additive")
+position = Vector2(4140, -304)
+scale = Vector2(1.2, 1.2)
+texture = SubResource("Glow")
+
+[node name="Dust" type="CPUParticles2D" parent="Decoration"]
+z_index = -9
+position = Vector2(2080, -260)
+amount = 160
+lifetime = 9.0
+preprocess = 9.0
+emission_shape = 3
+emission_rect_extents = Vector2(2140, 280)
+direction = Vector2(1, -0.4)
+spread = 60.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 4.0
+initial_velocity_max = 14.0
+scale_amount_min = 1.5
+scale_amount_max = 3.5
+color = Color(0.72, 0.62, 1, 0.35)
+
+[node name="Labels" type="Node2D" parent="."]
+script = ExtResource("8_reveal")
+
+[node name="WatchLabel" type="Label" parent="Labels"]
+offset_left = 224.0
+offset_top = -312.0
+offset_right = 704.0
+offset_bottom = -278.0
+theme_override_colors/font_color = Color(0.78, 0.7, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.08, 0.9)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "01 / MEET THE STRIKE DUMMY"
+
+[node name="WatchDetails" type="Label" parent="Labels"]
+offset_left = 224.0
+offset_top = -272.0
+offset_right = 704.0
+offset_bottom = -196.0
+theme_override_colors/font_color = Color(0.82, 0.88, 0.94, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.08, 0.9)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 14
+text = "ORANGE GLOW = WIND-UP.   RED = LUNGE.
+IT ONLY HURTS WHILE RED.  YOUR HP REFILLS IN THIS ROOM.
+WATCH THE SPIRIT, THEN FOLLOW IT WHILE THE DUMMY IS GREY."
+
+[node name="ParryLabel" type="Label" parent="Labels"]
+offset_left = 928.0
+offset_top = -312.0
+offset_right = 1408.0
+offset_bottom = -278.0
+theme_override_colors/font_color = Color(0.78, 0.7, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.08, 0.9)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "02 / PARRY THE LUNGE"
+
+[node name="ParryDetails" type="Label" parent="Labels"]
+offset_left = 928.0
+offset_top = -272.0
+offset_right = 1408.0
+offset_bottom = -196.0
+theme_override_colors/font_color = Color(0.82, 0.88, 0.94, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.08, 0.9)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 14
+text = "FACE THE DUMMY AND PRESS  E  (OR  J)
+JUST AS THE RED LUNGE REACHES YOU.
+A PARRY TAKES NO DAMAGE AND SHOVES YOU BACK."
+
+[node name="LaunchLabel" type="Label" parent="Labels"]
+offset_left = 1600.0
+offset_top = -312.0
+offset_right = 2080.0
+offset_bottom = -278.0
+theme_override_colors/font_color = Color(0.78, 0.7, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.08, 0.9)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "03 / RIDE THE LUNGE"
+
+[node name="LaunchDetails" type="Label" parent="Labels"]
+offset_left = 1600.0
+offset_top = -272.0
+offset_right = 2080.0
+offset_bottom = -196.0
+theme_override_colors/font_color = Color(0.82, 0.88, 0.94, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.08, 0.9)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 14
+text = "WALK PAST IT, TURN AROUND AND STAND IN ITS PATH.
+PARRY THE LUNGE AND IT SHOVES YOU FORWARD.
+NOW PARRY AND PRESS  SPACE  RIGHT AFTER: YOU FLY!"
+
+[node name="GapLabel" type="Label" parent="Labels"]
+offset_left = 2496.0
+offset_top = -312.0
+offset_right = 2976.0
+offset_bottom = -278.0
+theme_override_colors/font_color = Color(0.78, 0.7, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.08, 0.9)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "04 / PARRY, THEN JUMP"
+
+[node name="GapDetails" type="Label" parent="Labels"]
+offset_left = 2496.0
+offset_top = -272.0
+offset_right = 2976.0
+offset_bottom = -196.0
+theme_override_colors/font_color = Color(0.82, 0.88, 0.94, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.08, 0.9)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 14
+text = "THE GAP IS TOO WIDE FOR A NORMAL JUMP.
+PARRY THE LUNGE, THEN PRESS  SPACE  RIGHT AWAY.
+MISSED? CLIMB OUT OF THE DITCH AND TRY AGAIN."
+
+[node name="UpLabel" type="Label" parent="Labels"]
+offset_left = 3328.0
+offset_top = -376.0
+offset_right = 3808.0
+offset_bottom = -342.0
+theme_override_colors/font_color = Color(0.78, 0.7, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.08, 0.9)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "05 / JUMP, PARRY, LAUNCH"
+
+[node name="UpDetails" type="Label" parent="Labels"]
+offset_left = 3328.0
+offset_top = -336.0
+offset_right = 3808.0
+offset_bottom = -260.0
+theme_override_colors/font_color = Color(0.82, 0.88, 0.94, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.08, 0.9)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 14
+text = "JUMP OFF THE PLATFORM AS IT TURNS RED.
+THEN HOLD  S  AND PRESS  E  TO PARRY DOWN.
+KEEP HOLDING  D  TO REACH THE LEDGE."
+
+[node name="GoalLabel" type="Label" parent="Labels"]
+offset_left = 3996.0
+offset_top = -424.0
+offset_right = 4212.0
+offset_bottom = -368.0
+theme_override_colors/font_color = Color(0.78, 0.7, 1, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.08, 0.9)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "06 / WELL PARRIED!
+YOU'VE GOT IT"
+
+[node name="Floors" type="Node2D" parent="."]
+
+[node name="GroundNear" parent="Floors" instance=ExtResource("4_floor")]
+size = Vector2(2880, 384)
+
+[node name="DitchFloor" parent="Floors" instance=ExtResource("4_floor")]
+position = Vector2(2880, 160)
+size = Vector2(320, 224)
+
+[node name="GroundFar" parent="Floors" instance=ExtResource("4_floor")]
+position = Vector2(3200, 0)
+size = Vector2(656, 384)
+
+[node name="HighLedge" parent="Floors" instance=ExtResource("4_floor")]
+position = Vector2(3856, -256)
+size = Vector2(368, 640)
+
+[node name="UpSteps" type="Node2D" parent="."]
+
+[node name="LaunchPad" parent="UpSteps" instance=ExtResource("7_platform")]
+position = Vector2(3536, -50)
+size = Vector2(128, 28)
+
+[node name="DitchSteps" type="Node2D" parent="."]
+
+[node name="LowStep" parent="DitchSteps" instance=ExtResource("7_platform")]
+position = Vector2(3008, 110)
+size = Vector2(128, 28)
+
+[node name="HighStep" parent="DitchSteps" instance=ExtResource("7_platform")]
+position = Vector2(2928, 58)
+size = Vector2(96, 28)
+
+[node name="Walls" type="Node2D" parent="."]
+
+[node name="LeftWall" parent="Walls" instance=ExtResource("5_wall")]
+position = Vector2(-20, -96)
+size = Vector2(40, 960)
+
+[node name="RightWall" parent="Walls" instance=ExtResource("5_wall")]
+position = Vector2(4244, -256)
+size = Vector2(40, 1280)
+
+[node name="Scrapes" type="Node2D" parent="."]
+
+[node name="Scrape1" type="Sprite2D" parent="Scrapes"]
+position = Vector2(418, 0)
+texture = ExtResource("prop_scrape-a")
+centered = false
+
+[node name="Scrape2" type="Sprite2D" parent="Scrapes"]
+position = Vector2(566, 0)
+texture = ExtResource("prop_scrape-b")
+centered = false
+flip_h = true
+
+[node name="Scrape3" type="Sprite2D" parent="Scrapes"]
+position = Vector2(1122, 0)
+texture = ExtResource("prop_scrape-b")
+centered = false
+
+[node name="Scrape4" type="Sprite2D" parent="Scrapes"]
+position = Vector2(1236, 0)
+texture = ExtResource("prop_scrape-a")
+centered = false
+flip_h = true
+
+[node name="Scrape5" type="Sprite2D" parent="Scrapes"]
+position = Vector2(1690, 0)
+texture = ExtResource("prop_scrape-a")
+centered = false
+
+[node name="Scrape6" type="Sprite2D" parent="Scrapes"]
+position = Vector2(1838, 0)
+texture = ExtResource("prop_scrape-b")
+centered = false
+
+[node name="Scrape7" type="Sprite2D" parent="Scrapes"]
+position = Vector2(2580, 0)
+texture = ExtResource("prop_scrape-b")
+centered = false
+flip_h = true
+
+[node name="Scrape8" type="Sprite2D" parent="Scrapes"]
+position = Vector2(2686, 0)
+texture = ExtResource("prop_scrape-a")
+centered = false
+
+[node name="Scrape9" type="Sprite2D" parent="Scrapes"]
+position = Vector2(3684, 0)
+texture = ExtResource("prop_scrape-b")
+centered = false
+
+[node name="WatchDummy" type="Area2D" parent="."]
+position = Vector2(704, -48)
+script = ExtResource("3_dummy")
+rest_duration = 1.6
+telegraph_duration = 1.4
+strike_direction = Vector2(-1, 0)
+strike_speed = 720.0
+
+[node name="ParryDummy" type="Area2D" parent="."]
+position = Vector2(1408, -48)
+script = ExtResource("3_dummy")
+rest_duration = 1.4
+telegraph_duration = 1.2
+strike_direction = Vector2(-1, 0)
+strike_speed = 720.0
+
+[node name="LaunchDummy" type="Area2D" parent="."]
+position = Vector2(1664, -48)
+script = ExtResource("3_dummy")
+rest_duration = 1.4
+telegraph_duration = 1.0
+strike_speed = 960.0
+impulse_override_ch = 12.0
+
+[node name="GapDummy" type="Area2D" parent="."]
+position = Vector2(2560, -48)
+script = ExtResource("3_dummy")
+telegraph_duration = 1.0
+strike_speed = 960.0
+impulse_override_ch = 12.0
+
+[node name="UpDummy" type="Area2D" parent="."]
+position = Vector2(3740, -48)
+script = ExtResource("3_dummy")
+rest_duration = 1.0
+telegraph_duration = 1.2
+strike_direction = Vector2(0, -1)
+strike_distance = 240.0
+strike_speed = 320.0
+impulse_override_ch = 15.0
+hit_radius = 48.0
+
+[node name="Exit" parent="." instance=ExtResource("14_exit")]
+position = Vector2(4140, -256)
+editor_description = "Not connected yet: set destination_level to the next room."
+
+[node name="Spirits" type="Node2D" parent="."]
+
+[node name="WatchSpirit" parent="Spirits" node_paths=PackedStringArray("dummy") instance=ExtResource("9_spirit")]
+position = Vector2(372, 0)
+demo = 0
+dummy = NodePath("../../WatchDummy")
+
+[node name="ParrySpirit" parent="Spirits" node_paths=PackedStringArray("dummy") instance=ExtResource("9_spirit")]
+position = Vector2(1230, 0)
+demo = 1
+dummy = NodePath("../../ParryDummy")
+
+[node name="LaunchSpirit" parent="Spirits" node_paths=PackedStringArray("dummy") instance=ExtResource("9_spirit")]
+position = Vector2(1856, 0)
+demo = 2
+dummy = NodePath("../../LaunchDummy")
+
+[node name="GapSpirit" parent="Spirits" node_paths=PackedStringArray("dummy") instance=ExtResource("9_spirit")]
+position = Vector2(2752, 0)
+demo = 2
+dummy = NodePath("../../GapDummy")
+
+[node name="UpSpirit" parent="Spirits" node_paths=PackedStringArray("dummy") instance=ExtResource("9_spirit")]
+position = Vector2(3590, -64)
+demo = 3
+dummy = NodePath("../../UpDummy")
+
+[node name="SpawnPoint" parent="." instance=ExtResource("6_start")]
+position = Vector2(96, 8)
+start_id = &"entry"
+
+[node name="CharacterBody2D" parent="." instance=ExtResource("2_player")]
+position = Vector2(96, 8)
+
+[node name="Camera2D" type="Camera2D" parent="CharacterBody2D"]
+position = Vector2(40, -160)
+zoom = Vector2(0.95, 0.95)
+limit_left = -40
+limit_top = -768
+limit_right = 4264
+limit_bottom = 400

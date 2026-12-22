@@ -12,6 +12,8 @@ signal room_entered
 @export var room_subtitle: String = "01  /  THE PROVING HALL"
 ## Extra room around the terrain before projectiles are out of bounds.
 @export_range(0.0, 2000.0, 10.0, "suffix:px") var projectile_bounds_margin: float = 240.0
+## Tutorial rooms: hits still land, but HP refills so practice never forces a restart. Pits still kill.
+@export var infinite_health: bool = false
 
 const _HUD_SCENE := preload("res://scenes/ui/hud.tscn")
 
@@ -55,6 +57,8 @@ func _ready() -> void:
 
 	if player != null:
 		player.player_died.connect(_on_player_died)
+		if infinite_health:
+			player.player_damaged.connect(_refill_health)
 	room_entered.emit()
 
 
@@ -77,6 +81,11 @@ func _apply_transition_spawn(transition: Dictionary) -> void:
 	player.credits = transition["credits"]
 	player.consumable_slots.assign(transition["consumable_slots"])
 	player.hp = clampi(int(transition.get("player_hp", player.max_hp)), 1, player.max_hp)
+
+
+func _refill_health(_source: Object, hp_left: int) -> void:
+	if hp_left > 0:
+		player.hp = player.max_hp
 
 
 func _physics_process(delta: float) -> void:

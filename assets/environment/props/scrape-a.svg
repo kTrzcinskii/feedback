@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="14" viewBox="0 0 160 14" fill="none">
+  <!-- Gouges worn into a floor edge by lunging strikers; top edge aligns with the floor. -->
+  <path d="M28.6 4.7L41.6 3.7L72.1 4.9L46.0 5.7ZM7.9 9.4L13.8 8.6L27.7 8.8L15.8 10.1ZM119.5 9.4L131.0 8.3L158.0 9.3L134.9 10.4ZM18.1 9.7L32.4 8.6L65.7 9.7L37.1 10.8ZM80.6 8.6L87.2 7.8L102.6 8.8L89.4 9.4ZM3.7 5.7L21.1 4.5L61.7 6.3L26.9 6.9ZM85.7 4.9L103.8 4.0L146.2 5.7L109.9 5.9ZM112.3 2.0L126.0 1.2L158.0 1.1L130.6 2.7ZM115.9 7.3L127.5 6.3L154.6 6.8L131.4 8.2Z" fill="#121a22" fill-opacity=".85"/>
+  <path d="M32.9 6.1L59.1 6.5M9.8 10.5L21.7 10.4M123.3 10.8L146.4 11.0M22.8 11.2L51.4 11.4M82.8 9.8L96.0 10.1M9.5 7.3L44.3 7.9M91.7 6.3L128.0 6.9M116.8 3.1L144.3 2.8M119.7 8.6L143.0 8.5" fill="none" stroke="#9bafbf" stroke-opacity=".45" stroke-width=".8"/>
+</svg>

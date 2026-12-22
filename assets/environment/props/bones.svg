@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="92" height="30" viewBox="0 0 92 30" fill="none">
+  <!-- Someone who missed the jump. Bottom edge sits on the floor. -->
+  <path d="M4 12L8 6H20L25 11V20L21 23V28H8V23L4 20Z" fill="#171f2a"/>
+  <path d="M6 12L9 8H19L23 12V19L19 22V26H10V22L6 19Z" fill="#c9c6b8"/>
+  <path d="M6 15V19L10 22V26H19V24H12V20Z" fill="#8f8f8a"/>
+  <path d="M9 13H13V18H9ZM16 13H20V18H16ZM14 19H15.500V21H14Z" fill="#171f2a"/>
+  <path d="M12 23V26M14.500 23V26M17 23V26" fill="none" stroke="#171f2a"/>
+  <path d="M34 28Q31 14 41 13" fill="none" stroke="#8f8f8a" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M41 28Q38 11 48 10" fill="none" stroke="#c9c6b8" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M48 28Q45 12 55 11" fill="none" stroke="#c9c6b8" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M55 28Q52 16 62 15" fill="none" stroke="#8f8f8a" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M32 26H62V28.500H32Z" fill="#5d6168"/>
+  <path d="M66 24L84 18L85 20.500L67 27Z" fill="#c9c6b8"/>
+  <path d="M64 23A2.500 2.500 0 1 1 67 27A2.500 2.500 0 1 1 64 23ZM83 17A2.500 2.500 0 1 1 86 19A2.500 2.500 0 1 1 84 22Z" fill="#c9c6b8"/>
+  <path d="M60 29L78 28V30H60Z" fill="#8f8f8a"/>
+</svg>

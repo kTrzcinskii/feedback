@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="18" viewBox="0 0 72 18" fill="none">
+  <!-- Splinters and plate fragments. Bottom edge sits on the floor. -->
+  <path d="M2 18L6 11L16 9L20 18Z" fill="#171f2a"/>
+  <path d="M5 17L8 12L15 11L17 17Z" fill="#647588"/>
+  <path d="M18 14L40 6L41 9L20 18Z" fill="#4a3a3c"/>
+  <path d="M18 14L40 6L40 7L19 16Z" fill="#6b5450"/>
+  <path d="M34 18L38 12H46L49 18Z" fill="#394655"/>
+  <path d="M38 13H45L46 14H37Z" fill="#9bafbf"/>
+  <path d="M48 15L68 12L70 15L50 18Z" fill="#4a3a3c"/>
+  <path d="M56 18L58 14L62 13L64 18Z" fill="#28323e"/>
+  <path d="M28 18V15H32V18Z" fill="#66568c"/>
+</svg>

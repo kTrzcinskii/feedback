@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="116" height="100" viewBox="0 0 116 100" fill="none">
+  <!-- Freestanding rack; one slot is empty. Bottom edge sits on the floor. -->
+  <path d="M4 10H12V100H4Z" fill="#2b2229"/>
+  <path d="M5 11H9V99H5Z" fill="#4a3a3c"/>
+  <path d="M5 11H7V94H5Z" fill="#6b5450"/>
+  <path d="M104 10H112V100H104Z" fill="#2b2229"/>
+  <path d="M105 11H109V99H105Z" fill="#4a3a3c"/>
+  <path d="M105 11H107V94H105Z" fill="#6b5450"/>
+  <path d="M0 94H18V100H0ZM98 94H116V100H98Z" fill="#2b2229"/>
+  <path d="M1 95H17V97H1ZM99 95H115V97H99Z" fill="#6b5450"/>
+  <path d="M2 70H114V78H2Z" fill="#2b2229"/>
+  <path d="M3 71H113V76H3Z" fill="#4a3a3c"/>
+  <path d="M3 71H113V73H3Z" fill="#6b5450"/>
+  <path d="M24 18H28V94H24Z" fill="#2b2229"/>
+  <path d="M25 18H27V94H25Z" fill="#6b5450"/>
+  <path d="M26 0L32 14L28 21H24L20 14Z" fill="#171f2a"/>
+  <path d="M26 3L26 19H25L22 14Z" fill="#9bafbf"/>
+  <path d="M26 3L30 14L27 19H26Z" fill="#647588"/>
+  <path d="M40 40L40 82L44 88L48 82V40Z" fill="#171f2a"/>
+  <path d="M41 40V81L44 85V40Z" fill="#9bafbf"/>
+  <path d="M44 40V85L47 81V40Z" fill="#647588"/>
+  <path d="M35 35H53V41H35Z" fill="#171f2a"/>
+  <path d="M36 36H52V38H36Z" fill="#647588"/>
+  <path d="M42 23H46V35H42Z" fill="#4a3a3c"/>
+  <path d="M41 18H47V24H41Z" fill="#171f2a"/>
+  <path d="M42 19H46V23H42Z" fill="#66568c"/>
+  <path d="M80 44L80 84L84 90L88 84V44Z" fill="#171f2a"/>
+  <path d="M81 44V83L84 87V44Z" fill="#9bafbf"/>
+  <path d="M84 44V87L87 83V44Z" fill="#647588"/>
+  <path d="M75 39H93V45H75Z" fill="#171f2a"/>
+  <path d="M76 40H92V42H76Z" fill="#647588"/>
+  <path d="M82 27H86V39H82Z" fill="#4a3a3c"/>
+  <path d="M81 22H87V28H81Z" fill="#171f2a"/>
+  <path d="M82 23H86V27H82Z" fill="#8a4f24"/>
+  <path d="M95 24H99V94H95Z" fill="#2b2229"/>
+  <path d="M96 24H98V94H96Z" fill="#6b5450"/>
+  <path d="M97 6L103 20L99 27H95L91 20Z" fill="#171f2a"/>
+  <path d="M97 9L97 25H96L93 20Z" fill="#9bafbf"/>
+  <path d="M97 9L101 20L98 25H97Z" fill="#647588"/>
+  <path d="M2 34H114V42H2Z" fill="#2b2229"/>
+  <path d="M3 35H113V40H3Z" fill="#4a3a3c"/>
+  <path d="M3 35H113V37H3Z" fill="#6b5450"/>
+  <path d="M60 40H68V46H66V42H62V46H60Z" fill="#171f2a"/>
+</svg>

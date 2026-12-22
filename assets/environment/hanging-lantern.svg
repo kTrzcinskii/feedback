@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="60" viewBox="0 0 40 60" fill="none">
+  <!-- Hangs from its top centre; the glow is added by the scene. -->
+  <path d="M17 0H23V8H17Z" fill="#394655"/>
+  <path d="M14 6H26L36 16V20H4V16Z" fill="#171f2a"/>
+  <path d="M15 8H25L33 16H7Z" fill="#566979"/>
+  <path d="M15 8H25L27 10H13Z" fill="#9bafbf"/>
+  <path d="M6 20H34V46H6Z" fill="#171f2a"/>
+  <path d="M9 21H31V45H9Z" fill="#8a4f24"/>
+  <path d="M11 24H29V45H11Z" fill="#d98a3a"/>
+  <path d="M15 29H25V45H15Z" fill="#ffc766"/>
+  <path d="M18 33L20 28L22 33V42H18Z" fill="#fff3cf"/>
+  <path d="M6 20H9V46H6ZM31 20H34V46H31ZM19 20H21V26H19Z" fill="#394655"/>
+  <path d="M4 45H36V49L31 53H9L4 49Z" fill="#202733"/>
+  <path d="M6 46H34V48H6Z" fill="#647588"/>
+  <path d="M17 53H23V56L20 60L17 56Z" fill="#394655"/>
+</svg>
