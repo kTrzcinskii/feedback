@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="48" viewBox="-42 0 72 48" fill="none">
+  <!-- Cart the ram rides on. Bottom edge sits on the floor. -->
+  <path d="M-40 22H22V31H-40Z" fill="#2b2229"/>
+  <path d="M-38 24H20V28H-38Z" fill="#5a4746"/>
+  <path d="M-30 8H-24V24H-30ZM8 8H14V24H8Z" fill="#2b2229"/>
+  <circle cx="-26" cy="37" r="11" fill="#2b2229"/>
+  <circle cx="-26" cy="37" r="8" fill="#5a4746"/>
+  <path d="M-33 37H-19M-26 30V44" stroke="#86706a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="-26" cy="37" r="3" fill="#9bafbf"/>
+  <circle cx="10" cy="37" r="11" fill="#2b2229"/>
+  <circle cx="10" cy="37" r="8" fill="#5a4746"/>
+  <path d="M3 37H17M10 30V44" stroke="#86706a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="10" cy="37" r="3" fill="#9bafbf"/>
+</svg>

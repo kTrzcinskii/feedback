@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="48" viewBox="-28 0 56 48" fill="none">
+  <!-- Fixed cradle for a ram that launches straight up. Bottom edge sits on the floor. -->
+  <path d="M-26 48V40L-18 34H18L26 40V48Z" fill="#171f2a"/>
+  <path d="M-23 46V41L-17 36H17L23 41V46Z" fill="#48596a"/>
+  <path d="M-17 36H17L19 38H-19Z" fill="#9bafbf"/>
+  <path d="M-20 8H-12L-10 36H-20ZM12 8H20V36H10Z" fill="#2b2229"/>
+  <path d="M-18 10H-14L-12 34H-18ZM14 10H18V34H12Z" fill="#5a4746"/>
+  <path d="M-18 10H-16V34H-18ZM14 10H16V34H14Z" fill="#86706a"/>
+  <path d="M-21 18H-11V23H-21ZM11 18H21V23H11Z" fill="#647588"/>
+</svg>

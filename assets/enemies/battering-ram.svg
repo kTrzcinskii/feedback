@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="104" height="56" viewBox="-56 -28 104 56" fill="none">
+  <!-- Ram log facing right; the game mirrors or turns it toward the lunge. -->
+  <path d="M-48 -11H14V11H-48Z" fill="#2b2229"/>
+  <path d="M-46 -9H14V9H-46Z" fill="#5a4746"/>
+  <path d="M-46 -9H14V-4H-46Z" fill="#86706a"/>
+  <path d="M-36 -12H-30V12H-36ZM-10 -12H-4V12H-10Z" fill="#171f2a"/>
+  <path d="M-35 -10H-31V10H-35ZM-9 -10H-5V10H-9Z" fill="#647588"/>
+  <path d="M8 -17H24L40 -8V8L24 17H8Z" fill="#171f2a"/>
+  <path d="M11 -14H23L37 -6V0H11Z" fill="#647588"/>
+  <path d="M11 0H37V6L23 14H11Z" fill="#48596a"/>
+  <path d="M11 -14H23L37 -6L31 -6L21 -10H11Z" fill="#9bafbf"/>
+  <path d="M27 -6L33 -3V0L26 -1Z" fill="#171f2a"/>
+  <path d="M28 -4L32 -2V-1L28 -2Z" fill="#c3a1ff"/>
+  <path d="M30 6H37" stroke="#171f2a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M20 -12Q8 -26 0 -14Q-4 -4 8 -2Q15 -3 12 -9" stroke="#171f2a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M20 -12Q8 -26 0 -14Q-4 -4 8 -2Q15 -3 12 -9" stroke="#b8b09a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
