@@ -1,3 +1,4 @@
+@tool
 class_name StrikeDummy
 extends Area2D
 
@@ -7,13 +8,21 @@ enum Phase { REST, TELEGRAPH, STRIKE, RECOVER }
 @export var rest_duration: float = 1.2
 @export var telegraph_duration: float = 0.8
 @export var recover_duration: float = 1.0
-@export var strike_direction: Vector2 = Vector2.RIGHT
-@export var strike_distance: float = 288.0
+## Lunge direction; the art turns to match it in the editor as well as at play
+@export var strike_direction: Vector2 = Vector2.RIGHT:
+	set(value):
+		strike_direction = value
+		_update_direction()
+@export var strike_distance: float = 288.0:
+	set(value):
+		strike_distance = value
+		queue_redraw()
 @export var strike_speed: float = 1440.0
 
 @export_group("Combat")
 ## Impulse granted to the player on parry in CH/s; below 0 uses the player default
 @export var impulse_override_ch: float = -1.0
+## Radius of the hit area; the prefab's hit circle is scaled to show it in the editor
 @export var hit_radius: float = 24.0:
 	set(value):
 		hit_radius = maxf(8.0, value)
@@ -56,20 +65,24 @@ var _has_art: bool = false
 
 
 func _ready() -> void:
-	add_to_group("parryable_attacks")
-	add_to_group("resettable")
 	if _cart == null or _ram == null or _cradle == null or _collision == null:
 		push_error("StrikeDummy '%s' is missing the nodes of res://scenes/enemies/strike_dummy.tscn" % name)
 		set_physics_process(false)
 		return
 	_has_art = true
-	_origin = global_position
-	prev_global_position = global_position
-	_dir_norm = strike_direction.normalized() if strike_direction.length_squared() > 1e-6 else Vector2.RIGHT
-	_strike_travel = 0.0
+	_update_direction()
 	_update_collision_shape()
 	_update_visuals()
 	queue_redraw()
+	if Engine.is_editor_hint():
+		# The editor only shows the art laid out for this dummy's strike; the cycle runs at play
+		set_physics_process(false)
+		return
+	add_to_group("parryable_attacks")
+	add_to_group("resettable")
+	_origin = global_position
+	prev_global_position = global_position
+	_strike_travel = 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -142,13 +155,21 @@ func _enter_phase(next: Phase) -> void:
 	queue_redraw()
 
 
-## A fresh shape per dummy, so overriding hit_radius on one instance leaves the others alone.
+## The prefab's circle keeps its design-time radius; the node is scaled to the hit area instead,
+## so each instance shows its own radius in the editor without touching the shared shape resource.
 func _update_collision_shape() -> void:
 	if _collision == null:
 		return
-	var circle := CircleShape2D.new()
-	circle.radius = hit_radius
-	_collision.shape = circle
+	var circle := _collision.shape as CircleShape2D
+	if circle == null or circle.radius <= 0.0:
+		return
+	_collision.scale = Vector2.ONE * (hit_radius / circle.radius)
+
+
+func _update_direction() -> void:
+	_dir_norm = strike_direction.normalized() if strike_direction.length_squared() > 1e-6 else Vector2.RIGHT
+	_update_visuals()
+	queue_redraw()
 
 
 ## Moves and tints the prefab's art to match the phase.
@@ -188,7 +209,8 @@ func _update_visuals() -> void:
 
 ## Only the overlays that depend on the strike are drawn; the art itself is made of sprite nodes.
 func _draw() -> void:
-	var path_start: Vector2 = _origin - global_position
+	# In the editor the dummy sits at its origin, which the editor moves with the node
+	var path_start: Vector2 = Vector2.ZERO if Engine.is_editor_hint() else _origin - global_position
 	var path_end: Vector2 = path_start + _dir_norm * strike_distance
 	draw_dashed_line(path_start, path_end, path_color, 2.0, 10.0)
 	var tip_a: Vector2 = path_end - _dir_norm * 12.0 + _dir_norm.orthogonal() * 6.0
