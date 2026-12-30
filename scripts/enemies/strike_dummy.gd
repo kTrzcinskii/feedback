@@ -54,24 +54,24 @@ var phase_timer: float = 0.0
 var prev_global_position: Vector2 = Vector2.ZERO
 
 ## The art lives in res://scenes/enemies/strike_dummy.tscn; the script only moves and tints it.
-@onready var _cart: Sprite2D = $Cart as Sprite2D
-@onready var _ram: Node2D = $Ram as Node2D
-@onready var _cradle: Sprite2D = $Cradle as Sprite2D
-@onready var _collision: CollisionShape2D = $CollisionShape2D as CollisionShape2D
+## Looked up lazily (not @onready) so the setters can lay the art out before _ready: when the editor
+## reloads this script it re-applies every property but never calls _ready again.
+var _cart: Sprite2D = null
+var _ram: Node2D = null
+var _cradle: Sprite2D = null
+var _collision: CollisionShape2D = null
 
 var _origin: Vector2 = Vector2.ZERO
 var _dir_norm: Vector2 = Vector2.RIGHT
 var _strike_start: Vector2 = Vector2.ZERO
 var _strike_travel: float = 0.0
-var _has_art: bool = false
 
 
 func _ready() -> void:
-	if _cart == null or _ram == null or _cradle == null or _collision == null:
+	if not _fetch_art():
 		push_error("StrikeDummy '%s' is missing the nodes of res://scenes/enemies/strike_dummy.tscn" % name)
 		set_physics_process(false)
 		return
-	_has_art = true
 	_update_direction()
 	_update_collision_shape()
 	_update_visuals()
@@ -160,7 +160,7 @@ func _enter_phase(next: Phase) -> void:
 ## The prefab's circle keeps its design-time radius; the node is scaled to the hit area instead,
 ## so each instance shows its own radius in the editor without touching the shared shape resource.
 func _update_collision_shape() -> void:
-	if _collision == null:
+	if not _fetch_art():
 		return
 	var circle := _collision.shape as CircleShape2D
 	if circle == null or circle.radius <= 0.0:
@@ -172,6 +172,18 @@ func _update_direction() -> void:
 	_dir_norm = _direction_vector(strike_direction)
 	_update_visuals()
 	queue_redraw()
+
+
+## True once the prefab's nodes are all present. Re-reads them while any is still missing,
+## since the setters run before the scene's children exist.
+func _fetch_art() -> bool:
+	if _ram != null and _cart != null and _cradle != null and _collision != null:
+		return true
+	_cart = get_node_or_null("Cart") as Sprite2D
+	_ram = get_node_or_null("Ram") as Node2D
+	_cradle = get_node_or_null("Cradle") as Sprite2D
+	_collision = get_node_or_null("CollisionShape2D") as CollisionShape2D
+	return _ram != null and _cart != null and _cradle != null and _collision != null
 
 
 ## Anything but a known direction lunges right.
@@ -189,7 +201,7 @@ static func _direction_vector(direction: Direction) -> Vector2:
 
 ## Moves and tints the prefab's art to match the phase.
 func _update_visuals() -> void:
-	if not _has_art:
+	if not _fetch_art():
 		return
 	var vertical: bool = absf(_dir_norm.y) > 0.5
 	var mirror: float = -1.0 if _dir_norm.x < 0.0 else 1.0
