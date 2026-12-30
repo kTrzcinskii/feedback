@@ -864,14 +864,14 @@ centered = false
 position = Vector2(704, -48)
 rest_duration = 1.6
 telegraph_duration = 1.4
-strike_direction = Vector2(-1, 0)
+strike_direction = 1
 strike_speed = 720.0
 
 [node name="ParryDummy" parent="." instance=ExtResource("3_dummy")]
 position = Vector2(1408, -48)
 rest_duration = 1.4
 telegraph_duration = 1.2
-strike_direction = Vector2(-1, 0)
+strike_direction = 1
 strike_speed = 720.0
 
 [node name="LaunchDummy" parent="." instance=ExtResource("3_dummy")]
@@ -891,7 +891,7 @@ impulse_override_ch = 12.0
 position = Vector2(3740, -48)
 rest_duration = 1.0
 telegraph_duration = 1.2
-strike_direction = Vector2(0, -1)
+strike_direction = 2
 strike_distance = 240.0
 strike_speed = 320.0
 impulse_override_ch = 15.0

@@ -3,13 +3,15 @@ class_name StrikeDummy
 extends Area2D
 
 enum Phase { REST, TELEGRAPH, STRIKE, RECOVER }
+## Where the lunge goes. Sideways dummies ride a cart; an upward one launches from a cradle.
+enum Direction { RIGHT, LEFT, UP }
 
 @export_group("Strike Cycle")
 @export var rest_duration: float = 1.2
 @export var telegraph_duration: float = 0.8
 @export var recover_duration: float = 1.0
 ## Lunge direction; the art turns to match it in the editor as well as at play
-@export var strike_direction: Vector2 = Vector2.RIGHT:
+@export var strike_direction: Direction = Direction.RIGHT:
 	set(value):
 		strike_direction = value
 		_update_direction()
@@ -167,9 +169,20 @@ func _update_collision_shape() -> void:
 
 
 func _update_direction() -> void:
-	_dir_norm = strike_direction.normalized() if strike_direction.length_squared() > 1e-6 else Vector2.RIGHT
+	_dir_norm = _direction_vector(strike_direction)
 	_update_visuals()
 	queue_redraw()
+
+
+## Anything but a known direction lunges right.
+static func _direction_vector(direction: Direction) -> Vector2:
+	match direction:
+		Direction.LEFT:
+			return Vector2.LEFT
+		Direction.UP:
+			return Vector2.UP
+		_:
+			return Vector2.RIGHT
 
 
 ## Moves and tints the prefab's art to match the phase.
