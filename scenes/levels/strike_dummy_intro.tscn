@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cb4u21dhutnsp" path="res://scripts/levels/test_level.gd" id="1_level"]
 [ext_resource type="PackedScene" uid="uid://bjrihl1iy3ey8" path="res://scenes/character.tscn" id="2_player"]
-[ext_resource type="Script" path="res://scripts/enemies/strike_dummy.gd" id="3_dummy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/strike_dummy.tscn" id="3_dummy"]
 [ext_resource type="PackedScene" path="res://scenes/terrain/floor.tscn" id="4_floor"]
 [ext_resource type="PackedScene" uid="uid://eema2euvy553" path="res://scenes/terrain/wall.tscn" id="5_wall"]
 [ext_resource type="PackedScene" path="res://scenes/levels/level_start.tscn" id="6_start"]
@@ -860,40 +860,35 @@ position = Vector2(3684, 0)
 texture = ExtResource("prop_scrape-b")
 centered = false
 
-[node name="WatchDummy" type="Area2D" parent="."]
+[node name="WatchDummy" parent="." instance=ExtResource("3_dummy")]
 position = Vector2(704, -48)
-script = ExtResource("3_dummy")
 rest_duration = 1.6
 telegraph_duration = 1.4
 strike_direction = Vector2(-1, 0)
 strike_speed = 720.0
 
-[node name="ParryDummy" type="Area2D" parent="."]
+[node name="ParryDummy" parent="." instance=ExtResource("3_dummy")]
 position = Vector2(1408, -48)
-script = ExtResource("3_dummy")
 rest_duration = 1.4
 telegraph_duration = 1.2
 strike_direction = Vector2(-1, 0)
 strike_speed = 720.0
 
-[node name="LaunchDummy" type="Area2D" parent="."]
+[node name="LaunchDummy" parent="." instance=ExtResource("3_dummy")]
 position = Vector2(1664, -48)
-script = ExtResource("3_dummy")
 rest_duration = 1.4
 telegraph_duration = 1.0
 strike_speed = 960.0
 impulse_override_ch = 12.0
 
-[node name="GapDummy" type="Area2D" parent="."]
+[node name="GapDummy" parent="." instance=ExtResource("3_dummy")]
 position = Vector2(2560, -48)
-script = ExtResource("3_dummy")
 telegraph_duration = 1.0
 strike_speed = 960.0
 impulse_override_ch = 12.0
 
-[node name="UpDummy" type="Area2D" parent="."]
+[node name="UpDummy" parent="." instance=ExtResource("3_dummy")]
 position = Vector2(3740, -48)
-script = ExtResource("3_dummy")
 rest_duration = 1.0
 telegraph_duration = 1.2
 strike_direction = Vector2(0, -1)

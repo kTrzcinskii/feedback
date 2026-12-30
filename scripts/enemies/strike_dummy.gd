@@ -19,44 +19,56 @@ enum Phase { REST, TELEGRAPH, STRIKE, RECOVER }
 		hit_radius = maxf(8.0, value)
 		_update_collision_shape()
 
-const _RAM: Texture2D = preload("res://assets/enemies/battering-ram.svg")
-const _CART: Texture2D = preload("res://assets/enemies/ram-cart.svg")
-const _CRADLE: Texture2D = preload("res://assets/enemies/ram-mortar.svg")
-## Sits the ram back on its cart, so its face rather than its log fills the hit area
-const _CART_SETBACK: float = 14.0
-const _WINDUP_PULL: float = 6.0
+@export_group("Look")
 ## Mid-tone of the art; tints are divided by it so the ram shows the phase colour
-const _PLATE_COLOR: Color = Color("66707a")
-const _BODY_COLOR_TELEGRAPH: Color = Color(1.0, 0.62, 0.28, 1.0)
-const _BODY_COLOR_STRIKE: Color = Color(0.95, 0.25, 0.3, 1.0)
-const _BODY_COLOR_RECOVER: Color = Color(0.3, 0.32, 0.38, 1.0)
-const _PATH_COLOR: Color = Color(0.55, 0.62, 0.72, 0.5)
-const _BODY_SIZE: float = 48.0
+@export var plate_tone: Color = Color("66707a")
+@export var telegraph_color: Color = Color(1.0, 0.62, 0.28, 1.0)
+@export var strike_color: Color = Color(0.95, 0.25, 0.3, 1.0)
+@export var recover_color: Color = Color(0.3, 0.32, 0.38, 1.0)
+@export var path_color: Color = Color(0.55, 0.62, 0.72, 0.5)
+## Sits the ram back on its cart, so its face rather than its log fills the hit area
+@export var cart_setback: float = 14.0
+## How far the wind-up pulls the ram back along the cart
+@export var windup_pull: float = 6.0
+## How fast the ram returns to its origin while recovering (lerp rate per second)
+@export var recover_return_speed: float = 6.0
+
+## Warning ring radius at the start of the wind-up; it grows to hit_radius * _RING_REACH
+const _RING_START_RADIUS: float = 33.6
+const _RING_REACH: float = 2.4
+const _PULSE_SPEED: float = 12.0
 
 var phase: Phase = Phase.REST
 var phase_timer: float = 0.0
 var prev_global_position: Vector2 = Vector2.ZERO
 
+## The art lives in res://scenes/enemies/strike_dummy.tscn; the script only moves and tints it.
+@onready var _cart: Sprite2D = $Cart as Sprite2D
+@onready var _ram: Node2D = $Ram as Node2D
+@onready var _cradle: Sprite2D = $Cradle as Sprite2D
+@onready var _collision: CollisionShape2D = $CollisionShape2D as CollisionShape2D
+
 var _origin: Vector2 = Vector2.ZERO
 var _dir_norm: Vector2 = Vector2.RIGHT
 var _strike_start: Vector2 = Vector2.ZERO
 var _strike_travel: float = 0.0
-var _collision: CollisionShape2D = null
+var _has_art: bool = false
 
 
 func _ready() -> void:
 	add_to_group("parryable_attacks")
 	add_to_group("resettable")
-	monitoring = false
-	monitorable = false
+	if _cart == null or _ram == null or _cradle == null or _collision == null:
+		push_error("StrikeDummy '%s' is missing the nodes of res://scenes/enemies/strike_dummy.tscn" % name)
+		set_physics_process(false)
+		return
+	_has_art = true
 	_origin = global_position
 	prev_global_position = global_position
 	_dir_norm = strike_direction.normalized() if strike_direction.length_squared() > 1e-6 else Vector2.RIGHT
 	_strike_travel = 0.0
-	_collision = CollisionShape2D.new()
-	_collision.name = "CollisionShape2D"
-	add_child(_collision)
 	_update_collision_shape()
+	_update_visuals()
 	queue_redraw()
 
 
@@ -81,11 +93,12 @@ func _physics_process(delta: float) -> void:
 				_strike_travel = minf(_strike_travel + strike_speed * delta, strike_distance)
 				global_position = _strike_start + _dir_norm * _strike_travel
 		Phase.RECOVER:
-			global_position = global_position.lerp(_origin, clampf(delta * 6.0, 0.0, 1.0))
+			global_position = global_position.lerp(_origin, clampf(delta * recover_return_speed, 0.0, 1.0))
 			if phase_timer >= recover_duration:
 				global_position = _origin
 				_enter_phase(Phase.REST)
 
+	_update_visuals()
 	queue_redraw()
 
 
@@ -125,9 +138,11 @@ func reset_state() -> void:
 func _enter_phase(next: Phase) -> void:
 	phase = next
 	phase_timer = 0.0
+	_update_visuals()
 	queue_redraw()
 
 
+## A fresh shape per dummy, so overriding hit_radius on one instance leaves the others alone.
 func _update_collision_shape() -> void:
 	if _collision == null:
 		return
@@ -136,44 +151,52 @@ func _update_collision_shape() -> void:
 	_collision.shape = circle
 
 
-func _draw() -> void:
-	var path_start: Vector2 = _origin - global_position
-	var path_end: Vector2 = path_start + _dir_norm * strike_distance
-	draw_dashed_line(path_start, path_end, _PATH_COLOR, 2.0, 10.0)
-	var tip_a: Vector2 = path_end - _dir_norm * 12.0 + _dir_norm.orthogonal() * 6.0
-	var tip_b: Vector2 = path_end - _dir_norm * 12.0 - _dir_norm.orthogonal() * 6.0
-	draw_line(path_end, tip_a, _PATH_COLOR, 2.0)
-	draw_line(path_end, tip_b, _PATH_COLOR, 2.0)
-
+## Moves and tints the prefab's art to match the phase.
+func _update_visuals() -> void:
+	if not _has_art:
+		return
+	var launched_up: bool = _dir_norm.y < -0.5
+	var mirror: float = -1.0 if _dir_norm.x < 0.0 else 1.0
 	var tint: Color = Color.WHITE
 	var pull: float = 0.0
 	match phase:
 		Phase.TELEGRAPH:
-			var pulse: float = 0.6 + 0.4 * absf(sin(phase_timer * 12.0))
-			tint = Color.WHITE.lerp(_BODY_COLOR_TELEGRAPH / _PLATE_COLOR, pulse)
-			pull = _WINDUP_PULL * clampf(phase_timer / telegraph_duration, 0.0, 1.0)
-			if GameSettings.attack_warning_rings:
-				var ring_radius: float = lerpf(_BODY_SIZE * 0.7, hit_radius * 2.4,
-						clampf(phase_timer / telegraph_duration, 0.0, 1.0))
-				draw_arc(Vector2.ZERO, ring_radius, 0.0, TAU, 32, Color(_BODY_COLOR_TELEGRAPH, 0.8), 3.0)
+			var pulse: float = 0.6 + 0.4 * absf(sin(phase_timer * _PULSE_SPEED))
+			tint = Color.WHITE.lerp(telegraph_color / plate_tone, pulse)
+			pull = windup_pull * clampf(phase_timer / telegraph_duration, 0.0, 1.0)
 		Phase.STRIKE:
-			tint = _BODY_COLOR_STRIKE / _PLATE_COLOR
+			tint = strike_color / plate_tone
 		Phase.RECOVER:
-			tint = _BODY_COLOR_RECOVER / _PLATE_COLOR
-
+			tint = recover_color / plate_tone
 	tint.a = 1.0
-	var mirror: float = -1.0 if _dir_norm.x < 0.0 else 1.0
-	if _dir_norm.y < -0.5:
+
+	_ram.modulate = tint
+	_cart.modulate = tint
+	_ram.rotation = _dir_norm.angle()
+	_ram.scale = Vector2(1.0, mirror)
+	_cart.visible = not launched_up
+	_cradle.visible = launched_up
+	if launched_up:
 		# Launched straight up: only the ram flies, its cradle stays on the floor
-		_draw_ram(Vector2.ZERO, mirror, tint)
-		draw_texture(_CRADLE, path_start - Vector2(28.0, 0.0))
+		_ram.position = Vector2.ZERO
+		_cradle.position = _origin - global_position
 	else:
-		draw_set_transform(Vector2(-_CART_SETBACK * mirror, 0.0), 0.0, Vector2(mirror, 1.0))
-		draw_texture(_CART, Vector2(-42.0, 0.0), tint)
-		_draw_ram(-_dir_norm * (_CART_SETBACK + pull), mirror, tint)
+		_cart.position = Vector2(-cart_setback * mirror, 0.0)
+		_cart.scale = Vector2(mirror, 1.0)
+		_ram.position = -_dir_norm * (cart_setback + pull)
 
 
-func _draw_ram(at: Vector2, mirror: float, tint: Color) -> void:
-	draw_set_transform(at, _dir_norm.angle(), Vector2(1.0, mirror))
-	draw_texture(_RAM, Vector2(-56.0, -28.0), tint)
-	draw_set_transform(Vector2.ZERO)
+## Only the overlays that depend on the strike are drawn; the art itself is made of sprite nodes.
+func _draw() -> void:
+	var path_start: Vector2 = _origin - global_position
+	var path_end: Vector2 = path_start + _dir_norm * strike_distance
+	draw_dashed_line(path_start, path_end, path_color, 2.0, 10.0)
+	var tip_a: Vector2 = path_end - _dir_norm * 12.0 + _dir_norm.orthogonal() * 6.0
+	var tip_b: Vector2 = path_end - _dir_norm * 12.0 - _dir_norm.orthogonal() * 6.0
+	draw_line(path_end, tip_a, path_color, 2.0)
+	draw_line(path_end, tip_b, path_color, 2.0)
+
+	if phase == Phase.TELEGRAPH and GameSettings.attack_warning_rings:
+		var windup: float = clampf(phase_timer / telegraph_duration, 0.0, 1.0)
+		var ring_radius: float = lerpf(_RING_START_RADIUS, hit_radius * _RING_REACH, windup)
+		draw_arc(Vector2.ZERO, ring_radius, 0.0, TAU, 32, Color(telegraph_color, 0.8), 3.0)

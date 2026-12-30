@@ -3,6 +3,7 @@
 extends SceneTree
 
 const ROOM := preload("res://scenes/levels/collision_test_room.tscn")
+const STRIKE_DUMMY := preload("res://scenes/enemies/strike_dummy.tscn")
 
 var failures: int = 0
 var room: TestLevel
@@ -24,7 +25,7 @@ func _run() -> void:
 ## #66: the last tick of the dummy's lunge can still hit or be parried.
 func _case_66() -> void:
 	await _room()
-	var dummy := StrikeDummy.new()
+	var dummy := STRIKE_DUMMY.instantiate() as StrikeDummy
 	dummy.rest_duration = 0.1
 	dummy.telegraph_duration = 0.1
 	dummy.position = Vector2(1000, -200)
