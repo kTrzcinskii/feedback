@@ -29,6 +29,11 @@ enum Direction { RIGHT, LEFT, UP, DOWN }
 	set(value):
 		hit_radius = maxf(8.0, value)
 		_update_collision_shape()
+## How far the centre of the ram's face is from its pivot; the hit area is centred there
+@export_range(0.0, 64.0, 1.0, "suffix:px") var face_offset: float = 24.0:
+	set(value):
+		face_offset = maxf(0.0, value)
+		_update_visuals()
 
 @export_group("Look")
 ## Mid-tone of the art; tints are divided by it so the ram shows the phase colour
@@ -133,6 +138,11 @@ func get_hit_radius() -> float:
 	return hit_radius
 
 
+## Centre of the hit area relative to this node, so hits are measured from the ram's face rather than its log.
+func get_hit_offset() -> Vector2:
+	return _ram_offset(absf(_dir_norm.y) > 0.5, 0.0) + _dir_norm * face_offset
+
+
 func can_damage_player(_player: PlayerCharacter) -> bool:
 	return phase == Phase.STRIKE
 
@@ -226,13 +236,21 @@ func _update_visuals() -> void:
 	_cradle.visible = vertical
 	if vertical:
 		# Only the ram flies; its cradle stays put on the floor, or upside down on the ceiling
-		_ram.position = Vector2.ZERO
 		_cradle.position = _origin - global_position
 		_cradle.scale = Vector2(1.0, -1.0 if _dir_norm.y > 0.0 else 1.0)
 	else:
 		_cart.position = Vector2(-cart_setback * mirror, 0.0)
 		_cart.scale = Vector2(mirror, 1.0)
-		_ram.position = -_dir_norm * (cart_setback + pull)
+	_ram.position = _ram_offset(vertical, pull)
+	# The hit circle sits on the ram's face
+	_collision.position = _ram.position + _dir_norm * face_offset
+
+
+## Where the ram's pivot sits relative to this node: on its cart for sideways lunges, on the spot for vertical ones.
+func _ram_offset(vertical: bool, pull: float) -> Vector2:
+	if vertical:
+		return Vector2.ZERO
+	return -_dir_norm * (cart_setback + pull)
 
 
 ## Only the overlays that depend on the strike are drawn; the art itself is made of sprite nodes.

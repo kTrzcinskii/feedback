@@ -895,7 +895,6 @@ strike_direction = 2
 strike_distance = 240.0
 strike_speed = 320.0
 impulse_override_ch = 15.0
-hit_radius = 48.0
 
 [node name="Exit" parent="." instance=ExtResource("14_exit")]
 position = Vector2(4140, -256)

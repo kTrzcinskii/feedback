@@ -39,8 +39,9 @@ func _run() -> void:
 	var launch := level.get_node("LaunchDummy") as StrikeDummy
 	var gap := level.get_node("GapDummy") as StrikeDummy
 	var spawn_x: float = start.global_position.x
-	_check(watch.get_impulse_direction().x < 0.0
-			and watch.global_position.x - watch.strike_distance - watch.hit_radius > spawn_x + 32.0,
+	# Hits come from the ram's face, so that is where the lunge reaches
+	var watch_reach: float = watch.global_position.x + watch.get_hit_offset().x - watch.strike_distance - watch.hit_radius
+	_check(watch.get_impulse_direction().x < 0.0 and watch_reach > spawn_x + 32.0,
 			"step 1: the first dummy lunges toward the player but cannot reach the spawn")
 	for dummy: StrikeDummy in [watch, parry_dummy]:
 		_check(dummy.strike_speed < 1440.0 and dummy.telegraph_duration > 0.8,
@@ -56,7 +57,7 @@ func _run() -> void:
 	var jump_height: float = player.jump_velocity_ch * player.jump_velocity_ch / (2.0 * player.gravity_ch) * ch
 	_check(far_edge - near_edge > jump_range, "step 4: gap %.0f px is wider than a normal jump (%.0f px)"
 			% [far_edge - near_edge, jump_range])
-	var gap_lunge_end: float = gap.global_position.x + gap.strike_distance
+	var gap_lunge_end: float = gap.global_position.x + gap.get_hit_offset().x + gap.strike_distance
 	_check(gap.get_impulse_direction().x > 0.0 and gap_lunge_end < near_edge,
 			"step 4: the gap dummy lunges toward the gap and stops short of the edge")
 	var ditch_top: float = ditch.global_position.y
@@ -115,9 +116,11 @@ func _run() -> void:
 	var pad := level.get_node("UpSteps/LaunchPad") as Node2D
 	var takeoff := pad.global_position + Vector2((pad.get("size") as Vector2).x * 0.5 - 10.0, -14.0)
 	var ledge := level.get_node("Floors/HighLedge") as Node2D
-	# Fixed press times, as a human will not hit the perfect tick; by 28 ticks the player is already falling
-	for offset: int in [-9, 0, 6]:
-		for press_delay: int in [10, 18, 28]:
+	# Fixed press times, as a human will not hit the perfect tick; by 28 ticks the player is already falling.
+	# The ram hits with its face, so the jump must happen by the time it turns red (offset 0 at the latest);
+	# jumping up to 12 ticks early is fine.
+	for offset: int in [-12, -6, 0]:
+		for press_delay: int in [12, 18, 28]:
 			for parry_dir: Vector2 in [Vector2.DOWN, Vector2(1, 1)]:
 				_check(await _jump_over(up, takeoff, offset, press_delay, parry_dir, ledge),
 						"step 5: jump %+d ticks from the lunge, parry %s %d ticks later, reaches the high ledge"
