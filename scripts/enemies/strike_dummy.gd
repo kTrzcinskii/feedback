@@ -3,8 +3,8 @@ class_name StrikeDummy
 extends Area2D
 
 enum Phase { REST, TELEGRAPH, STRIKE, RECOVER }
-## Where the lunge goes. Sideways dummies ride a cart; an upward one launches from a cradle.
-enum Direction { RIGHT, LEFT, UP }
+## Where the lunge goes. Sideways dummies ride a cart; vertical ones launch from a cradle on the floor or ceiling.
+enum Direction { RIGHT, LEFT, UP, DOWN }
 
 @export_group("Strike Cycle")
 @export var rest_duration: float = 1.2
@@ -181,6 +181,8 @@ static func _direction_vector(direction: Direction) -> Vector2:
 			return Vector2.LEFT
 		Direction.UP:
 			return Vector2.UP
+		Direction.DOWN:
+			return Vector2.DOWN
 		_:
 			return Vector2.RIGHT
 
@@ -189,7 +191,7 @@ static func _direction_vector(direction: Direction) -> Vector2:
 func _update_visuals() -> void:
 	if not _has_art:
 		return
-	var launched_up: bool = _dir_norm.y < -0.5
+	var vertical: bool = absf(_dir_norm.y) > 0.5
 	var mirror: float = -1.0 if _dir_norm.x < 0.0 else 1.0
 	var tint: Color = Color.WHITE
 	var pull: float = 0.0
@@ -208,12 +210,13 @@ func _update_visuals() -> void:
 	_cart.modulate = tint
 	_ram.rotation = _dir_norm.angle()
 	_ram.scale = Vector2(1.0, mirror)
-	_cart.visible = not launched_up
-	_cradle.visible = launched_up
-	if launched_up:
-		# Launched straight up: only the ram flies, its cradle stays on the floor
+	_cart.visible = not vertical
+	_cradle.visible = vertical
+	if vertical:
+		# Only the ram flies; its cradle stays put on the floor, or upside down on the ceiling
 		_ram.position = Vector2.ZERO
 		_cradle.position = _origin - global_position
+		_cradle.scale = Vector2(1.0, -1.0 if _dir_norm.y > 0.0 else 1.0)
 	else:
 		_cart.position = Vector2(-cart_setback * mirror, 0.0)
 		_cart.scale = Vector2(mirror, 1.0)
