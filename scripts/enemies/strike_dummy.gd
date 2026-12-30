@@ -77,12 +77,10 @@ func _ready() -> void:
 		push_error("StrikeDummy '%s' is missing the nodes of res://scenes/enemies/strike_dummy.tscn" % name)
 		set_physics_process(false)
 		return
-	_update_direction()
-	_update_collision_shape()
-	_update_visuals()
-	queue_redraw()
 	if Engine.is_editor_hint():
 		# The editor only shows the art laid out for this dummy's strike; the cycle runs at play
+		_update_direction()
+		_update_collision_shape()
 		set_physics_process(false)
 		return
 	add_to_group("parryable_attacks")
@@ -90,6 +88,8 @@ func _ready() -> void:
 	_origin = global_position
 	prev_global_position = global_position
 	_strike_travel = 0.0
+	_update_direction()
+	_update_collision_shape()
 
 
 func _physics_process(delta: float) -> void:
@@ -235,8 +235,9 @@ func _update_visuals() -> void:
 	_cart.visible = not vertical
 	_cradle.visible = vertical
 	if vertical:
-		# Only the ram flies; its cradle stays put on the floor, or upside down on the ceiling
-		_cradle.position = _origin - global_position
+		# Only the ram flies; its cradle stays put on the floor, or upside down on the ceiling.
+		# The editor shows the dummy at rest, so its cradle sits at the node's own origin.
+		_cradle.position = Vector2.ZERO if Engine.is_editor_hint() else _origin - global_position
 		_cradle.scale = Vector2(1.0, -1.0 if _dir_norm.y > 0.0 else 1.0)
 	else:
 		_cart.position = Vector2(-cart_setback * mirror, 0.0)
