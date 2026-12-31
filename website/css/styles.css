@@ -57,10 +57,8 @@
   --nav-h: 60px;
 
   --tex-panel: url("../assets/img/ui/panel.svg");
-  --tex-inset: url("../assets/img/ui/panel_inset.svg");
   --tex-button: url("../assets/img/ui/button.svg");
   --tex-primary: url("../assets/img/ui/button_primary.svg");
-  --tex-keycap: url("../assets/img/ui/keycap.svg");
 
   --aura: radial-gradient(circle, rgba(195, 161, 255, 0.55) 0%, rgba(195, 161, 255, 0.12) 24%, transparent 48%),
           radial-gradient(circle, rgba(147, 129, 178, 0.42) 0%, rgba(147, 129, 178, 0.14) 55%, transparent 100%),
