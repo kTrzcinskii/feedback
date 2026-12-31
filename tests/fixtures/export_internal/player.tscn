@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://b5f2g4xiki1at"]
+
+[ext_resource type="Script" uid="uid://d3fhtqjuk7pct" path="res://tests/fixtures/export_internal/player.gd" id="1"]
+
+[node name="Player" type="CharacterBody2D" unique_id=1449212938]
+script = ExtResource("1")
