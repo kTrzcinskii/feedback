@@ -38,6 +38,9 @@ func _run() -> void:
 	var parry_dummy := level.get_node("ParryDummy") as StrikeDummy
 	var launch := level.get_node("LaunchDummy") as StrikeDummy
 	var gap := level.get_node("GapDummy") as StrikeDummy
+	var path_homes := {}
+	for dummy: StrikeDummy in [watch, parry_dummy, launch, gap]:
+		path_homes[dummy.name] = (dummy.get_node("TutorialPath") as Node2D).global_position
 	var spawn_x: float = start.global_position.x
 	# Hits come from the ram's face, so that is where the lunge reaches
 	var watch_reach: float = watch.global_position.x + watch.get_hit_offset().x - watch.strike_distance - watch.hit_radius
@@ -74,6 +77,12 @@ func _run() -> void:
 	await _walk_and_parry(parry_dummy, Vector2.RIGHT)
 	await _hold(Vector2.ZERO, 30)
 	_check(parries == 1 and hits == 0, "step 2: walking in and parrying the lunge takes no hit")
+
+	var paths_sit_still := true
+	for dummy: StrikeDummy in [watch, parry_dummy, launch, gap]:
+		var path := dummy.get_node("TutorialPath") as Node2D
+		paths_sit_still = paths_sit_still and path.global_position.is_equal_approx(path_homes[dummy.name])
+	_check(paths_sit_still, "tutorial paths sit at the dummies' rest spots while the dummies lunge")
 
 	await _reset()
 	var launch_spot: float = launch.global_position.x + launch.strike_distance - 96.0

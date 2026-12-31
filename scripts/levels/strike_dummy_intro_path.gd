@@ -9,14 +9,18 @@ const DIRECTION_VECTORS := [
 ]
 const PATH_COLOR := Color(0.55, 0.62, 0.72, 0.5)
 
+var _rest_spot: Vector2 = Vector2.ZERO
 
 func _ready() -> void:
+	_rest_spot = global_position
 	queue_redraw()
 
 
 func _process(_delta: float) -> void:
 	if Engine.is_editor_hint():
 		queue_redraw()
+	else:
+		global_position = _rest_spot
 
 
 func _draw() -> void:
