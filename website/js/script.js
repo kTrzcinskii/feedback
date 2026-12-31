@@ -10,6 +10,38 @@
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
   const supportsDialog = typeof HTMLDialogElement !== 'undefined' && 'showModal' in HTMLDialogElement.prototype;
 
+  /* -------------------------------------------------- Localization */
+  const translations = window.FEEDBACK_TRANSLATIONS || {};
+
+  const languageButtons = $$('[data-language]');
+  const setLanguage = (language) => {
+    const languageTranslations = translations[language];
+    if (!languageTranslations) {
+      console.error(`Missing translation dictionary for language: ${language}`);
+      return;
+    }
+    document.documentElement.lang = language;
+    localStorage.setItem('feedback-language', language);
+    languageButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.language === language)));
+
+    for (const element of $$('[data-i18n-key]')) {
+      const translated = languageTranslations[element.dataset.i18nKey];
+      if (!translated) continue;
+      const attribute = element.dataset.i18nAttr;
+      if (attribute === 'data-label') {
+        element.dataset.label = translated;
+      } else if (attribute) {
+        element.setAttribute(attribute, translated);
+      } else {
+        element.textContent = translated;
+      }
+    }
+  };
+
+  languageButtons.forEach((button) => button.addEventListener('click', () => setLanguage(button.dataset.language)));
+  const savedLanguage = localStorage.getItem('feedback-language');
+  if (savedLanguage && translations[savedLanguage]) setLanguage(savedLanguage);
+
   /* ------------------------------------------------- Mobile navigation */
   const nav = $('.nav');
   const toggle = $('.nav__toggle');
@@ -78,20 +110,6 @@
     reveals.forEach((el) => el.classList.add('is-visible'));
   }
 
-  /* --------------------------------------- Deferred merchant sprite sheets */
-  const cast = $('#cast');
-  if (cast && 'IntersectionObserver' in window) {
-    const near = new IntersectionObserver((entries, obs) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        cast.classList.add('is-near');
-        obs.disconnect();
-      }
-    }, { rootMargin: '600px 0px' });
-    near.observe(cast);
-  } else if (cast) {
-    cast.classList.add('is-near');
-  }
-
   if (!supportsDialog) return; // links fall back to opening the media directly
 
   /* ------------------------------------------------------------ Lightbox */
@@ -102,6 +120,35 @@
     const img = $('.lightbox__img', lightbox);
     const caption = $('.lightbox__caption', lightbox);
     let index = 0;
+    let scrollPosition = null;
+    let opener = null;
+    let overflowStyles = null;
+
+    const lockScroll = () => {
+      if (!scrollPosition) return;
+      overflowStyles = {
+        html: document.documentElement.style.overflow
+      };
+      document.documentElement.style.overflow = 'hidden';
+    };
+
+    const restorePosition = () => {
+      if (!scrollPosition) return;
+      const previousBehavior = document.documentElement.style.scrollBehavior;
+      document.documentElement.style.scrollBehavior = 'auto';
+      window.scrollTo(scrollPosition.x, scrollPosition.y);
+      document.documentElement.style.scrollBehavior = previousBehavior;
+    };
+
+    const restoreScroll = () => {
+      if (!scrollPosition) return;
+      if (overflowStyles) {
+        document.documentElement.style.overflow = overflowStyles.html;
+        overflowStyles = null;
+      }
+      restorePosition();
+      scrollPosition = null;
+    };
 
     const show = (i) => {
       index = (i + shots.length) % shots.length;
@@ -109,15 +156,23 @@
       const thumb = $('img', link);
       img.src = link.getAttribute('href');
       img.alt = thumb ? thumb.alt : '';
-      const label = thumb ? thumb.alt.replace(/^Placeholder screenshot:\s*/i, '') : '';
+      const label = thumb ? thumb.alt.replace(/^(?:Placeholder screenshot|Przykładowy zrzut):\s*/i, '') : '';
       caption.textContent = `${index + 1} / ${shots.length}${label ? ` — ${label}` : ''}`;
     };
 
     shots.forEach((link, i) => {
+      link.addEventListener('pointerdown', () => {
+        scrollPosition = { x: window.scrollX, y: window.scrollY };
+      });
       link.addEventListener('click', (event) => {
         event.preventDefault();
         show(i);
+        opener = link;
+        if (!scrollPosition) scrollPosition = { x: window.scrollX, y: window.scrollY };
+        lockScroll();
         lightbox.showModal();
+        document.documentElement.style.overflow = 'hidden';
+        restorePosition();
       });
     });
     $('[data-prev]', lightbox).addEventListener('click', () => show(index - 1));
@@ -129,6 +184,18 @@
     lightbox.addEventListener('click', (event) => {
       if (event.target === lightbox) lightbox.close();
     });
+    lightbox.addEventListener('close', () => {
+      const position = scrollPosition;
+      restoreScroll();
+      requestAnimationFrame(() => {
+        if (!position) return;
+        const previousBehavior = document.documentElement.style.scrollBehavior;
+        document.documentElement.style.scrollBehavior = 'auto';
+        window.scrollTo(position.x, position.y);
+        document.documentElement.style.scrollBehavior = previousBehavior;
+        opener?.focus({ preventScroll: true });
+      });
+    });
   }
 
   /* ------------------------------------------------------------- Trailer */
@@ -136,16 +203,39 @@
   const video = trailer ? $('video', trailer) : null;
 
   if (trailer && video) {
+    let trailerScrollPosition = null;
+    let trailerOverflow = null;
+
+    const lockTrailerScroll = () => {
+      trailerScrollPosition = { x: window.scrollX, y: window.scrollY };
+      trailerOverflow = document.documentElement.style.overflow;
+      document.documentElement.style.overflow = 'hidden';
+    };
+
+    const restoreTrailerScroll = () => {
+      if (!trailerScrollPosition) return;
+      document.documentElement.style.overflow = trailerOverflow;
+      const previousBehavior = document.documentElement.style.scrollBehavior;
+      document.documentElement.style.scrollBehavior = 'auto';
+      window.scrollTo(trailerScrollPosition.x, trailerScrollPosition.y);
+      document.documentElement.style.scrollBehavior = previousBehavior;
+      trailerScrollPosition = null;
+      trailerOverflow = null;
+    };
+
     $$('[data-open-trailer]').forEach((link) => {
       link.addEventListener('click', (event) => {
         event.preventDefault();
+        lockTrailerScroll();
         trailer.showModal();
-        video.play().catch(() => { /* autoplay refused: the controls are there */ });
+        document.documentElement.style.overflow = 'hidden';
+        video.play().catch((error) => console.error('Unable to autoplay trailer', error));
       });
     });
     trailer.addEventListener('close', () => {
       video.pause();
       video.currentTime = 0;
+      requestAnimationFrame(restoreTrailerScroll);
     });
   }
 

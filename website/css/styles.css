@@ -1,9 +1,3 @@
-/* ==========================================================================
-   FEEDBACK — website stylesheet
-   Pure CSS, no build step. The palette, type and frames are taken from the
-   game's own UI theme (assets/ui/hud_theme.tres, docs/ui.md).
-   ========================================================================== */
-
 /* ---------------------------------------------------------------- Fonts */
 @font-face {
   font-family: "Cinzel";
@@ -38,7 +32,6 @@
 
 /* ---------------------------------------------------------------- Tokens */
 :root {
-  /* Palette from docs/ui.md */
   --ink: #0b0f14;
   --deep: #141c26;
   --slate: #1a2430;
@@ -51,29 +44,24 @@
   --coral: #ef917d;
   --steel-light: #9bafbf;
 
-  /* Derived */
   --line: #2f3d4c;
   --well: #0f151d;
   --text: #e0ebf5;
   --text-dim: #a3b8c9;
   --text-bright: #f2eefc;
 
-  /* Type */
   --font-display: "Cinzel", "Times New Roman", serif;
   --font-body: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
 
-  /* Layout */
   --container: 1120px;
   --nav-h: 60px;
 
-  /* 9-slice frames from the game's UI */
   --tex-panel: url("../assets/img/ui/panel.svg");
   --tex-inset: url("../assets/img/ui/panel_inset.svg");
   --tex-button: url("../assets/img/ui/button.svg");
   --tex-primary: url("../assets/img/ui/button_primary.svg");
   --tex-keycap: url("../assets/img/ui/keycap.svg");
 
-  /* The parry aura: core + halo + rim, as in parry_aura.gdshader */
   --aura: radial-gradient(circle, rgba(195, 161, 255, 0.55) 0%, rgba(195, 161, 255, 0.12) 24%, transparent 48%),
           radial-gradient(circle, rgba(147, 129, 178, 0.42) 0%, rgba(147, 129, 178, 0.14) 55%, transparent 100%),
           radial-gradient(circle, transparent 0 66%, rgba(195, 161, 255, 0.28) 68% 70%, transparent 73%);
@@ -110,7 +98,6 @@ button { font: inherit; color: inherit; }
 .skip-link:focus { transform: none; }
 
 .container { width: min(var(--container), 100% - 48px); margin-inline: auto; }
-.container--narrow { max-width: 760px; }
 
 /* ------------------------------------------------------------ Utilities */
 .eyebrow {
@@ -195,6 +182,13 @@ button { font: inherit; color: inherit; }
 .nav__menu a:not(.btn):hover, .nav__menu a:not(.btn).is-active { color: var(--text-bright); }
 .nav__menu a:not(.btn):hover::after, .nav__menu a:not(.btn).is-active::after { transform: scaleX(1); }
 .nav__cta { margin-left: 6px; }
+.nav__language { display: flex; align-items: center; gap: 6px; color: var(--steel); font: 600 12px/1 var(--font-body); }
+.nav__language button {
+  padding: 6px 2px; border: 0; background: transparent; color: var(--steel-light);
+  cursor: pointer; font: inherit; letter-spacing: 0.12em;
+}
+.nav__language button[aria-pressed="true"] { color: var(--violet); }
+.nav__language button:hover, .nav__language button:focus-visible { color: var(--text-bright); }
 .nav__toggle {
   display: none; position: relative; width: 44px; height: 44px;
   background: transparent; border: 0; cursor: pointer;
@@ -269,29 +263,31 @@ button { font: inherit; color: inherit; }
   background-size: auto 100%;
 }
 .dio-floor {
-  position: absolute; left: -80px; right: -80px; top: 160px; height: 56px;
+  position: absolute; left: -80px; right: -40px; top: 160px; height: 56px;
   background: url("../assets/img/environment/training-ledge.svg") repeat-x left top / 384px 56px;
   filter: brightness(0.8);
+  transform: translateX(18px);
 }
 .dio-aura {
-  position: absolute; left: 26px; top: -38px; width: 260px; height: 260px;
+  position: absolute; left: 60px; top: -4px; width: 200px; height: 200px;
   background: var(--aura); opacity: 0; pointer-events: none;
+  border-radius: 50%;
   animation: dio-aura 3s linear infinite;
 }
 .dio-actor { position: absolute; top: 0; width: 192px; height: 192px; }
-.dio-knight { left: 48px; }
-.dio-sentinel { left: 400px; transform: scaleX(-1); }
+.dio-knight { left: 64px; }
+.dio-sentinel { left: 384px; transform: scaleX(-1); }
 .dio-bolt, .dio-burst { position: absolute; top: 4px; width: 192px; height: 192px; }
 .dio-bolt { left: 0; animation: dio-bolt-run 3s linear infinite, dio-bolt-gate 3s linear infinite; opacity: 0; }
 .dio-burst { left: 76px; animation: dio-burst-gate 3s linear infinite; opacity: 0; }
 
 .sp--knight-idle    { background-image: url("../assets/img/sheets/player-idle.svg");      animation: dio-frames-4 0.4s steps(4, end) infinite, dio-knight-idle-gate 3s linear infinite; }
-.sp--knight-parry   { background-image: url("../assets/img/sheets/player-parry.svg");     animation: dio-frames-6 3s linear infinite, dio-knight-parry-gate 3s linear infinite; opacity: 0; }
+.sp--knight-parry   { background-image: url("../assets/img/sheets/player-parry.svg");     animation: dio-knight-parry-frames 3s linear infinite, dio-knight-parry-gate 3s linear infinite; opacity: 0; }
 .sp--sentinel-idle  { background-image: url("../assets/img/sheets/sentinel-idle.svg");    animation: dio-frames-4 0.4s steps(4, end) infinite, dio-sentinel-idle-gate 3s linear infinite; }
-.sp--sentinel-shoot { background-image: url("../assets/img/sheets/sentinel-shoot.svg");   animation: dio-frames-6 3s linear infinite, dio-sentinel-shoot-gate 3s linear infinite; opacity: 0; }
-.sp--sentinel-hurt  { background-image: url("../assets/img/sheets/sentinel-hurt.svg");    animation: dio-frames-4 3s linear infinite, dio-sentinel-hurt-gate 3s linear infinite; opacity: 0; }
+.sp--sentinel-shoot { background-image: url("../assets/img/sheets/sentinel-shoot.svg");   animation: dio-sentinel-shoot-frames 3s linear infinite, dio-sentinel-shoot-gate 3s linear infinite; opacity: 0; }
+.sp--sentinel-hurt  { background-image: url("../assets/img/sheets/sentinel-hurt.svg");    animation: dio-sentinel-hurt-frames 3s linear infinite, dio-sentinel-hurt-gate 3s linear infinite; opacity: 0; }
 .sp--bolt           { background-image: url("../assets/img/sheets/projectile-fly.svg");   animation: dio-frames-4 0.4s steps(4, end) infinite, dio-bolt-flip 3s linear infinite; }
-.sp--burst          { background-image: url("../assets/img/sheets/parry-fx-burst.svg");   animation: dio-frames-6 3s linear infinite, dio-burst-gate 3s linear infinite; }
+.sp--burst          { background-image: url("../assets/img/sheets/parry-fx-burst.svg");   animation: dio-burst-frames 3s linear infinite, dio-burst-gate 3s linear infinite; }
 
 /* Frame strips: 96 x 96 frames shown at 192 x 192. One 3 s loop at the game's 10 fps.
    0.0 s  Sentinel shoots (6 frames)
@@ -341,6 +337,11 @@ button { font: inherit; color: inherit; }
   0%, 36.667% { background-position: 0 0; animation-timing-function: steps(4, end); }
   46.667%     { background-position: -768px 0; }
   46.668%, 100% { background-position: 0 0; }
+}
+@keyframes dio-burst-frames {
+  0%, 23.333% { background-position: 0 0; animation-timing-function: steps(6, end); }
+  40%         { background-position: -1152px 0; }
+  40.001%, 100% { background-position: 0 0; }
 }
 @keyframes dio-bolt-gate {
   0%      { opacity: 0; animation-timing-function: steps(1, end); }
@@ -416,15 +417,16 @@ button { font: inherit; color: inherit; }
 
 /* Timing diagram in the "Timing, not spam" card */
 .timing { display: grid; gap: 6px; width: 168px; margin-bottom: 18px; }
-.timing__row { position: relative; height: 12px; background: var(--well); border: 1px solid var(--line); }
+.timing__row { position: relative; height: 12px; margin-bottom: 16px; background: var(--well); border: 1px solid var(--line); }
 .timing__bar { display: block; height: 100%; }
 .timing__bar--window { width: 31%; background: var(--violet); box-shadow: 0 0 8px rgba(195, 161, 255, 0.6); }
 .timing__bar--hit    { width: 15%; background: var(--teal); }
 .timing__bar--miss   { width: 54%; background: var(--coral); }
 .timing__row::after {
   content: attr(data-label);
-  position: absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%);
-  font: 500 11px/1 var(--font-body); letter-spacing: 0.06em; color: var(--steel-light); white-space: nowrap;
+  position: absolute; left: 0; top: calc(100% + 4px); transform: none;
+  width: 168px;
+  font: 500 11px/1.2 var(--font-body); letter-spacing: 0.06em; color: var(--steel-light); white-space: normal;
 }
 
 /* ----------------------------------------------------------------- Media */
@@ -459,72 +461,22 @@ button { font: inherit; color: inherit; }
 .shot img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: 2px solid var(--line); }
 .shot:hover, .shot:focus-visible { outline-color: var(--violet); transform: translateY(-2px); }
 
-/* ------------------------------------------------------------------ Cast */
-.cast { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-.cast--merchants { grid-template-columns: repeat(4, 1fr); }
-.cast__sub {
-  font: 700 22px/1.2 var(--font-display); text-transform: uppercase; letter-spacing: 0.06em;
-  color: var(--amber); text-align: center; margin: 64px 0 28px;
-}
-.cast__card { text-align: center; }
-.cast__frame {
-  position: relative; width: 168px; height: 168px; margin: 0 auto 18px;
-  border: 8px solid transparent; border-image: var(--tex-inset) 8 fill / 8px stretch;
-  overflow: hidden;
-}
-.cast__frame .sp { inset: auto; left: 50%; top: 50%; width: 144px; height: 144px; margin: -72px 0 0 -72px; }
-.sp--knight       { background-image: url("../assets/img/sheets/player-idle.svg");             animation: cast-frames-4 0.4s steps(4, end) infinite; }
-.sp--sentinel     { background-image: url("../assets/img/sheets/sentinel-idle.svg");            animation: cast-frames-4 0.4s steps(4, end) infinite; }
-/* The merchant sheets are large (~150 KB each); js/script.js defers them until the cast is near. */
-.cast--merchants .sp { background-image: var(--sheet); }
-.js #cast:not(.is-near) .cast--merchants .sp { background-image: none; }
-.sp--bone-peddler { --sheet: url("../assets/img/sheets/merchant-bone-peddler-idle.svg"); animation: cast-frames-16 1.6s steps(16, end) infinite; }
-.sp--feathercap   { --sheet: url("../assets/img/sheets/merchant-feathercap-idle.svg");   animation: cast-frames-16 1.6s steps(16, end) infinite; }
-.sp--kit          { --sheet: url("../assets/img/sheets/merchant-kit-idle.svg");          animation: cast-frames-16 1.6s steps(16, end) infinite; }
-.sp--prism-moth   { --sheet: url("../assets/img/sheets/merchant-prism-moth-idle.svg");   animation: cast-frames-16 1.6s steps(16, end) infinite; }
-.cast__frame--ram { overflow: hidden; }
-/* The strike dummy is three sprites; offsets from scenes/enemies/strike_dummy.tscn, shown at 2x. */
-.cast__ram { position: absolute; left: 50%; top: 50%; width: 216px; height: 160px; margin: -80px 0 0 -108px; transform: scale(0.66); }
-.cast__ram-part { position: absolute; }
-.cast__ram-part--ram    { left: 0;    top: 0; }
-.cast__ram-part--cart   { left: 60px; top: 64px; }
-.cast__ram-part--cradle { left: 104px; top: 64px; }
-.cast__card p.cast__stats { margin-top: 12px; font: 600 12px/1 var(--font-body); letter-spacing: 0.16em; text-transform: uppercase; color: var(--amber); }
-@keyframes cast-frames-4  { from { background-position: 0 0; } to { background-position: -576px 0; } }
-@keyframes cast-frames-16 { from { background-position: 0 0; } to { background-position: -2304px 0; } }
-
-/* -------------------------------------------------------------- Controls */
-.controls { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 28px; }
-.control {
-  display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  padding: 12px 18px; border: 8px solid transparent; border-image: var(--tex-panel) 8 fill / 8px stretch;
-}
-.control dt { font: 600 14px/1 var(--font-body); letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim); }
-.control dd { display: flex; align-items: center; gap: 6px; }
-.control--parry dt { color: var(--violet); }
-.control--parry kbd { filter: drop-shadow(0 0 6px rgba(195, 161, 255, 0.6)); }
-.control__or { font-size: 12px; color: var(--steel); margin: 0 4px; }
-kbd {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-width: 20px; height: 18px; padding: 0 7px;
-  border: 4px solid transparent; border-width: 4px 7px 7px;
-  border-image: var(--tex-keycap) 4 7 7 fill / 4px 7px 7px stretch;
-  font: 500 13px/1 var(--font-body); color: #ebf0f6;
-}
-
 /* ---------------------------------------------------------------- Footer */
-.footer { background: var(--deep); border-top: 1px solid var(--line); padding: 56px 0 48px; text-align: center; }
-.footer__gallery { display: flex; justify-content: center; align-items: flex-end; gap: 22px; margin-bottom: 36px; }
-.footer__gallery img { height: 84px; width: auto; filter: brightness(0.85); }
-.footer__title { font: 700 24px/1 var(--font-display); letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-bright); margin: 22px 0 8px; }
-.footer p { color: var(--text-dim); font-size: 14px; }
-.footer p.footer__small { margin-top: 10px; font-size: 13px; color: var(--steel-light); }
-.footer__small a { color: var(--steel-light); }
+.footer { background: var(--deep); border-top: 1px solid var(--line); padding: 32px 0; text-align: center; }
+.footer .divider { display: block; margin: 22px auto; }
+.footer__title { font: 700 24px/1 var(--font-display); letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-bright); margin: 0 0 8px; }
+.footer__copyright { color: var(--text-dim); font-size: 13px; }
+.footer__typefaces { margin-top: 10px; color: var(--steel-light); font-size: 13px; }
+.footer__typefaces a { color: var(--steel-light); }
 
 /* --------------------------------------------------------------- Dialogs */
-dialog { padding: 0; border: 0; background: transparent; color: var(--text); max-width: 100vw; max-height: 100vh; }
+dialog {
+  padding: 0; border: 0; background: transparent; color: var(--text);
+  max-width: 100vw; max-height: 100vh;
+  overflow-x: hidden; overflow-y: auto;
+}
 dialog::backdrop { background: rgba(7, 10, 14, 0.92); }
-.lightbox { position: relative; width: min(1200px, 96vw); }
+.lightbox { width: min(1200px, 96vw); }
 .lightbox__img { width: 100%; max-height: 86vh; object-fit: contain; border: 2px solid var(--steel); }
 .lightbox__caption { text-align: center; margin-top: 12px; color: var(--text-dim); font-size: 14px; }
 .lightbox__nav, .lightbox__close {
@@ -532,46 +484,70 @@ dialog::backdrop { background: rgba(7, 10, 14, 0.92); }
   background: rgba(11, 15, 20, 0.85); color: var(--text-bright); border: 1px solid var(--steel); cursor: pointer;
   transition: border-color 0.15s, color 0.15s, background 0.15s;
 }
+.lightbox__controls { display: contents; }
 .lightbox__nav:hover, .lightbox__close:hover { border-color: var(--violet); color: var(--violet); }
 .lightbox__nav { top: 50%; width: 46px; height: 64px; transform: translateY(-50%); font-size: 36px; line-height: 1; }
-.lightbox__nav--prev { left: -8px; }
-.lightbox__nav--next { right: -8px; }
-.lightbox__close { top: -10px; right: -10px; width: 40px; height: 40px; font-size: 26px; line-height: 1; z-index: 1; }
+.lightbox__nav span {
+  display: block;
+  width: 1em;
+  text-align: center;
+  font-family: Arial, sans-serif;
+  font-size: 36px;
+  line-height: 1;
+}
+.lightbox__nav--prev { left: 8px; }
+.lightbox__nav--next { right: 8px; }
+.lightbox__close { top: 8px; right: 8px; width: 40px; height: 40px; font-size: 26px; line-height: 1; z-index: 1; }
+.lightbox__close span {
+  display: block;
+  width: 1em;
+  transform: translateY(-1px);
+  text-align: center;
+  font-family: Arial, sans-serif;
+  font-size: 30px;
+  line-height: 1;
+}
 .video-dialog { width: min(1120px, 96vw); }
 .video-dialog__video { width: 100%; max-height: 86vh; background: #000; border: 2px solid var(--steel); }
 
 /* ------------------------------------------------------------ Responsive */
 @media (max-width: 980px) {
   .features, .pillars { grid-template-columns: repeat(2, 1fr); }
-  .cast--merchants { grid-template-columns: repeat(2, 1fr); }
   .gallery { grid-template-columns: repeat(2, 1fr); }
 }
-@media (max-width: 820px) {
+@media (max-width: 850px) {
   .nav__toggle { display: block; }
   .nav__menu {
-    position: absolute; top: calc(var(--nav-h) + 8px); right: 0; left: 0; z-index: 60;
+    position: absolute; top: calc(var(--nav-h) + 8px); left: auto; right: 0; z-index: 60;
+    width: 385px; transform: none;
     display: none; flex-direction: column; align-items: stretch; gap: 4px;
     padding: 16px; border: 12px solid transparent; border-image: var(--tex-panel) 12 fill / 12px stretch;
-    background: var(--slate);
+    background: var(--slate); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
   }
   .nav__toggle[aria-expanded="true"] + .nav__menu { display: flex; }
-  .nav__menu a:not(.btn) { padding: 12px 10px; }
+  .nav__menu a:not(.btn) { padding: 12px 10px; text-align: center; }
+  .nav__menu li { text-align: center; }
   .nav__cta { margin: 8px 0 0; }
   .nav__cta .btn { width: 100%; }
+  .nav__language { justify-content: center; padding: 10px 0 4px; }
   .section { padding: 80px 0; }
 }
-@media (max-width: 700px) {
+@media (max-width: 800px) {
   .diorama { height: 140px; transform: scale(0.62); transform-origin: top center; }
-  .pillars, .features, .cast { grid-template-columns: 1fr; }
+  .pillars, .features { grid-template-columns: 1fr; }
   .gallery { grid-template-columns: 1fr; }
-  .controls { grid-template-columns: 1fr; }
   .trailer__play { width: 64px; height: 64px; }
-  .footer__gallery { gap: 12px; }
-  .footer__gallery img { height: 52px; }
-  .lightbox__nav { top: auto; bottom: -56px; transform: none; }
-  .lightbox__nav--prev { left: 0; } .lightbox__nav--next { right: 0; }
+  .lightbox { padding-bottom: 72px; }
+  .lightbox__controls {
+    position: absolute; left: 0; right: 0; bottom: 8px;
+    display: flex; justify-content: space-between; padding: 0 8px;
+  }
+  .lightbox__nav { position: static; transform: none; }
 }
-@media (max-width: 460px) {
+@media (max-width: 425px) {
+  .nav__menu { width: calc(100vw - 40px); }
+}
+@media (max-width: 510px) {
   .diorama { height: 110px; transform: scale(0.48); }
   .hero__actions .btn { width: 100%; }
   .container { width: calc(100% - 40px); }
@@ -582,12 +558,10 @@ dialog::backdrop { background: rgba(7, 10, 14, 0.92); }
   html { scroll-behavior: auto; }
   .js .reveal { opacity: 1; transform: none; transition: none; }
   .hero__backdrop, .card, .shot, .trailer, .trailer__play, .btn { animation: none; transition: none; }
-  /* Show the parry at its climax instead of animating. */
   .diorama__stage, .dio-aura, .dio-bolt { animation: none; }
   .sp--knight-idle, .sp--sentinel-shoot, .sp--sentinel-hurt { animation: none; opacity: 0; }
   .sp--knight-parry, .dio-burst { animation: none; opacity: 1; }
   .sp--knight-parry { background-position: -576px 0; }
   .sp--burst { animation: none; background-position: -576px 0; }
   .dio-aura { opacity: 0.7; transform: scale(1.1); }
-  .cast__frame .sp { animation: none; }
 }
