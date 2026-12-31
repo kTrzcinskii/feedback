@@ -30,7 +30,7 @@ window/stretch/aspect="expand"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/feedback_emitter/plugin.cfg")
+enabled=PackedStringArray("res://addons/export_internal/plugin.cfg", "res://addons/feedback_emitter/plugin.cfg")
 
 [gui]
 

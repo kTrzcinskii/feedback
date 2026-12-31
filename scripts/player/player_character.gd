@@ -507,9 +507,10 @@ func _resolve_active_parry_against_attacks() -> void:
 			continue
 
 		var hit_radius: float = float(attack.call("get_hit_radius")) if attack.has_method("get_hit_radius") else 12.0
-		var start_pos: Vector2 = attack.get(
+		var prev_pos: Vector2 = attack.get(
 				"prev_global_position") if ("prev_global_position" in attack) else attack.global_position
-		var end_pos: Vector2 = attack.global_position
+		var start_pos: Vector2 = attack_hit_center(attack, prev_pos)
+		var end_pos: Vector2 = attack_hit_center(attack, attack.global_position)
 
 		if is_segment_in_parry_sector(start_pos, end_pos, hit_radius):
 			var parried_ok: bool = true
@@ -699,9 +700,10 @@ func _resolve_unparried_attacks_and_hazards() -> void:
 			continue
 
 		var hit_radius: float = float(attack.call("get_hit_radius")) if attack.has_method("get_hit_radius") else 12.0
-		var start_pos: Vector2 = attack.get(
+		var prev_pos: Vector2 = attack.get(
 				"prev_global_position") if ("prev_global_position" in attack) else attack.global_position
-		var end_pos: Vector2 = attack.global_position
+		var start_pos: Vector2 = attack_hit_center(attack, prev_pos)
+		var end_pos: Vector2 = attack_hit_center(attack, attack.global_position)
 		var dist: float = Geometry2D.get_closest_point_to_segment(origin, start_pos, end_pos).distance_to(origin)
 
 		if dist <= (hurtbox_radius + hit_radius):
@@ -728,6 +730,14 @@ func _resolve_unparried_attacks_and_hazards() -> void:
 			take_damage(1, enemy, false)
 			if is_dead:
 				return
+
+
+## Where an attack can hit from: its own hit centre when it says where that is (a ram hits with its
+## face, not its log), otherwise its origin. p_origin is the attack's position this tick or the last.
+static func attack_hit_center(attack: Node2D, p_origin: Vector2) -> Vector2:
+	if attack.has_method("get_hit_offset"):
+		return p_origin + (attack.call("get_hit_offset") as Vector2)
+	return p_origin
 
 
 ## Checks whether a point or swept segment [seg_start, seg_end] with
