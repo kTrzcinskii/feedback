@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="128" viewBox="0 0 96 128" fill="none" shape-rendering="crispEdges">
+  <!-- Pixel homage to Vermeer's "Girl with a Pearl Earring" (public domain). -->
+  <path d="M0 0H96V128H0Z" fill="#171f2a"/>
+  <path d="M1 1H95V127H1Z" fill="#7a5a34"/>
+  <path d="M1 1H95V3H3V127H1Z" fill="#b48a4c"/>
+  <path d="M5 5H91V123H5Z" fill="#4c3724"/>
+  <path d="M7 7H89V121H7Z" fill="#171f2a"/>
+  <path d="M0 0h7v7h-7Z" fill="#b48a4c"/>
+  <path d="M2 2h3v3h-3Z" fill="#7a5a34"/>
+  <path d="M89 0h7v7h-7Z" fill="#b48a4c"/>
+  <path d="M91 2h3v3h-3Z" fill="#7a5a34"/>
+  <path d="M0 121h7v7h-7Z" fill="#b48a4c"/>
+  <path d="M2 123h3v3h-3Z" fill="#7a5a34"/>
+  <path d="M89 121h7v7h-7Z" fill="#b48a4c"/>
+  <path d="M91 123h3v3h-3Z" fill="#7a5a34"/>
+  <path d="M8 8h80v4h-80ZM8 12h80v4h-80ZM8 16h32v4h-32ZM60 16h28v4h-28ZM8 20h24v4h-24ZM68 20h20v4h-20ZM8 24h20v4h-20ZM72 24h16v4h-16ZM8 28h16v4h-16ZM76 28h12v4h-12ZM8 32h16v4h-16ZM76 32h12v4h-12ZM8 36h20v4h-20ZM76 36h12v4h-12ZM8 40h16v4h-16ZM76 40h12v4h-12ZM8 44h16v4h-16ZM76 44h12v4h-12ZM8 48h16v4h-16ZM76 48h12v4h-12ZM8 52h16v4h-16ZM76 52h12v4h-12ZM8 56h16v4h-16ZM76 56h12v4h-12ZM8 60h16v4h-16ZM76 60h12v4h-12ZM8 64h20v4h-20ZM76 64h12v4h-12ZM8 68h24v4h-24ZM76 68h12v4h-12ZM8 72h28v4h-28ZM76 72h12v4h-12ZM8 76h36v4h-36ZM72 76h16v4h-16ZM8 80h28v4h-28ZM72 80h16v4h-16ZM8 84h28v4h-28ZM72 84h16v4h-16ZM8 88h20v4h-20ZM76 88h12v4h-12ZM8 92h16v4h-16ZM80 92h8v4h-8ZM8 96h12v4h-12ZM84 96h4v4h-4ZM8 100h12v4h-12ZM84 100h4v4h-4ZM8 104h8v4h-8ZM8 108h8v4h-8ZM8 112h8v4h-8ZM8 116h8v4h-8Z" fill="#12181a"/>
+  <path d="M40 16h4v4h-4ZM32 20h20v4h-20ZM28 24h28v4h-28ZM32 28h20v4h-20ZM40 32h4v4h-4Z" fill="#7ea6d8"/>
+  <path d="M44 16h16v4h-16ZM52 20h16v4h-16ZM56 24h16v4h-16ZM24 28h8v4h-8ZM52 28h8v4h-8ZM72 28h4v4h-4ZM24 32h16v4h-16ZM44 32h16v4h-16ZM28 36h32v4h-32ZM28 40h36v4h-36Z" fill="#3f6db4"/>
+  <path d="M60 28h12v4h-12ZM60 32h4v4h-4ZM60 36h4v4h-4Z" fill="#e0b84c"/>
+  <path d="M64 32h12v4h-12ZM64 36h12v4h-12ZM64 44h12v4h-12ZM64 48h12v4h-12ZM64 52h12v4h-12ZM64 60h12v4h-12ZM68 64h8v4h-8ZM68 68h8v4h-8ZM64 76h8v4h-8ZM64 80h8v4h-8ZM64 84h8v4h-8Z" fill="#d8ad42"/>
+  <path d="M24 40h4v4h-4ZM24 44h8v4h-8ZM36 44h16v4h-16ZM24 48h8v4h-8ZM40 48h8v4h-8ZM24 52h16v4h-16ZM44 52h8v4h-8ZM24 56h16v4h-16ZM44 56h8v4h-8ZM24 60h28v4h-28ZM28 64h8v4h-8ZM48 64h4v4h-4ZM32 68h8v4h-8ZM48 68h4v4h-4ZM36 72h12v4h-12Z" fill="#e8bd94"/>
+  <path d="M64 40h12v4h-12ZM64 56h12v4h-12ZM64 72h12v4h-12Z" fill="#a88030"/>
+  <path d="M32 44h4v4h-4Z" fill="#f4e4d0"/>
+  <path d="M52 44h12v4h-12ZM56 48h8v4h-8ZM52 52h12v4h-12ZM52 56h12v4h-12ZM52 60h12v4h-12ZM52 64h8v4h-8ZM52 68h8v4h-8Z" fill="#c89468"/>
+  <path d="M32 48h8v4h-8ZM48 48h8v4h-8Z" fill="#2a1c18"/>
+  <path d="M40 52h4v4h-4ZM40 56h4v4h-4Z" fill="#f4d4b0"/>
+  <path d="M36 64h12v4h-12Z" fill="#b8403c"/>
+  <path d="M60 64h4v4h-4Z" fill="#ffffff"/>
+  <path d="M64 64h4v4h-4ZM60 68h4v4h-4Z" fill="#e8eef2"/>
+  <path d="M40 68h8v4h-8Z" fill="#d8605a"/>
+  <path d="M64 68h4v4h-4Z" fill="#8a98a4"/>
+  <path d="M48 72h16v4h-16ZM44 76h20v4h-20ZM44 80h20v4h-20Z" fill="#c08a62"/>
+  <path d="M36 80h8v4h-8ZM36 84h28v4h-28Z" fill="#e6dfce"/>
+  <path d="M28 88h12v4h-12ZM60 88h16v4h-16ZM24 92h8v4h-8ZM48 92h32v4h-32ZM20 96h8v4h-8ZM52 96h32v4h-32ZM20 100h8v4h-8ZM52 100h32v4h-32ZM16 104h8v4h-8ZM56 104h32v4h-32ZM16 108h8v4h-8ZM56 108h32v4h-32ZM16 112h8v4h-8ZM56 112h32v4h-32ZM16 116h8v4h-8ZM56 116h32v4h-32Z" fill="#8a6a34"/>
+  <path d="M40 88h20v4h-20Z" fill="#c8bfa8"/>
+  <path d="M32 92h16v4h-16ZM28 96h24v4h-24ZM28 100h24v4h-24ZM24 104h32v4h-32ZM24 108h32v4h-32ZM24 112h32v4h-32ZM24 116h32v4h-32Z" fill="#a8823f"/>
+</svg>

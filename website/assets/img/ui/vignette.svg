@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+ <!-- Screen-edge vignette for full-screen menus; stretch to the viewport. -->
+ <defs><radialGradient id="vignette" cx="50%" cy="50%" r="72%"><stop stop-color="#070a0e" stop-opacity="0"/><stop offset="0.55" stop-color="#070a0e" stop-opacity="0"/><stop offset="1" stop-color="#070a0e" stop-opacity="0.88"/></radialGradient></defs>
+ <path fill="url(#vignette)" d="M0 0h512v512H0z"/>
+</svg>
