@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+ <!-- Panel frame, 9-slice with 12 px margins. -->
+ <path fill="#1a2430" stroke="#0b0f14" stroke-width="1" d="M7 0.5H41L47.5 7V41L41 47.5H7L0.5 41V7Z"/>
+ <path fill="none" stroke="#647588" stroke-width="2" d="M8.24 3.5H39.76L44.5 8.24V39.76L39.76 44.5H8.24L3.5 39.76V8.24Z"/>
+ <path fill="none" stroke="#2f3d4c" stroke-width="1" d="M10.08 4.5H37.92"/>
+ <path fill="none" stroke="#151c25" stroke-width="1" d="M10.08 43.5H37.92"/>
+ <path fill="#9bafbf" d="M7 7h2v2h-2Z"/>
+ <path fill="#9bafbf" d="M39 7h2v2h-2Z"/>
+ <path fill="#9bafbf" d="M7 39h2v2h-2Z"/>
+ <path fill="#9bafbf" d="M39 39h2v2h-2Z"/>
+</svg>
